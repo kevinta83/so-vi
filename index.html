@@ -802,7 +802,7 @@ body.padopen{padding-bottom:300px}body.padopen .tabbar{visibility:hidden}
 'use strict';
 let data={settings:{budget:'3.000.000',roundUnit:'1.000.000',version:3},months:{},current:null,todo:{due:[],stmt:[],promo:[]},imgs:{},sp:{cfg:null,tx:{},learn:{n:{},t:{}}}};
 let view=/phanbo/.test(location.hash||'')?'month':'spend',openSec='assets',ready=false;
-const pend={},timers={},chain={};let syncErr=false,deferRender=false;
+const pend={},timers={},chain={};let syncErr=false,syncMsg='',deferRender=false;
 const LS='phanbo-ui-v1';
 
 /* ---------- tiện ích ---------- */
@@ -954,8 +954,8 @@ function flush(k){
   const payload=payloadOf(k);
   const body=payload?JSON.stringify(payload):null,sum=payload&&isMonthKey(k)?summaryOf(payload):null;
   chain[k]=(chain[k]||Promise.resolve()).then(()=>beSave(k,body,sum))
-    .then(t=>{syncErr=false;if(typeof t==='number')stamps[k]=t;else delete stamps[k];if(pend[k]===stamp)delete pend[k];saveCache();setSync();})
-    .catch(()=>{syncErr=true;setSync();clearTimeout(flush.retry);flush.retry=setTimeout(flushAll,20000);});
+    .then(t=>{syncErr=false;syncMsg='';if(typeof t==='number')stamps[k]=t;else delete stamps[k];if(pend[k]===stamp)delete pend[k];saveCache();setSync();})
+    .catch(e=>{syncErr=true;syncMsg=String((e&&e.message)||e||'');setSync();clearTimeout(flush.retry);flush.retry=setTimeout(flushAll,20000);});
 }
 function flushAll(){if(noStore)return;Object.keys(pend).forEach(k=>{clearTimeout(timers[k]);flush(k);});}
 function setSync(){
@@ -1016,9 +1016,9 @@ async function boot(){
       flushAll();
       const sm={};keys().forEach(k=>sm[k]=summaryOf(data.months[k]));gs('saveSummaries',sm).catch(()=>{});
       gs('appUrl').then(u=>{if(u&&data.settings.gasUrl!==u){data.settings.gasUrl=u;touch('settings');}}).catch(()=>{});
-    }catch(e){
-      if(!ready)stateMsg('Chưa tải được dữ liệu','<p>Kiểm tra kết nối mạng và đăng nhập Google, rồi mở lại trang.</p>');
-      else{syncErr=true;setSync();}
+    }catch(e){syncMsg=String((e&&e.message)||e||'');
+      if(!ready)stateMsg('Chưa tải được dữ liệu','<p>'+esc(syncMsg?'Lỗi: '+syncMsg+'. ':'')+'Kiểm tra kết nối mạng'+(WEB?', link và mã bí mật trong Thêm > Cài đặt > Kết nối Google Sheets':' và đăng nhập Google')+', rồi mở lại trang.</p>'+(WEB?'<p><button class="b pri" data-act="api-cfg">Nhập link và mã</button></p>':''));
+      else{syncErr=true;setSync();toast('Chưa tải được dữ liệu: '+syncMsg);}
     }
     return;
   }
@@ -1622,7 +1622,10 @@ app.addEventListener('click',async e=>{
   case'td-days':await editCardDays();break;
   case'pr-open':openPromo();break;
   case'start-alloc':await startAlloc(m);break;
-  case'retry':flushAll();break;
+  case'retry':{if(HOST!=='gas'){flushAll();break;}toast('Đang thử lại…');
+    try{const docs=await gs('loadAll');if(applyDocs(docs))rerender();saveCache();syncErr=false;syncMsg='';setSync();flushAll();toast('Đã kết nối lại');}
+    catch(e){syncErr=true;syncMsg=String((e&&e.message)||e||'');setSync();toast('Chưa lưu được: '+syncMsg+(/mã bí mật/i.test(syncMsg)?'. Kiểm tra API_KEY trong Apps Script và mã trong Thêm > Cài đặt.':''));}
+    break;}
   case'first-month':{const k=todayISO().slice(0,7);data.months[k]=blankMonth(k);data.current=k;touch(k);render();break;}
   case'new-month':{const ks=keys(),last=data.months[ks[ks.length-1]],k=nextKey(last.key);last.closed=true;touch(last.key);data.months[k]=makeMonth(k,last);data.current=k;view='month';openSec='assets';touch(k);render();window.scrollTo(0,0);
     const msg='Đã tạo '+monthLabel(k)+'. Quỹ và khoản anh Dũng đã chuyển sang.';if(HOST==='claude')await remindBackup(last.key,msg);else toast(msg);break;}
@@ -2431,7 +2434,7 @@ function wavEncode(chunks,rate,to){let n=0;chunks.forEach(c=>n+=c.length);const 
   new Int16Array(buf,44).set(pcm);return new Blob([buf],{type:'audio/wav'});}
 function jsonLoose(t){t=String(t||'').replace(/```json|```/g,'').trim();const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)return null;try{return JSON.parse(t.slice(a,b+1));}catch(e){return null;}}
 async function spVoiceSave(b64,mime){setVoice('AI đang nghe và tách khoản chi…');const b=$('spMic');if(b)b.classList.add('busy');
-  try{const txt=await gs('aiVoice',b64,mime,spPrompt('',[],true)),res=jsonLoose(txt),items=res&&spFromAI(res,[]);
+  try{const txt=await Promise.race([gs('aiVoice',b64,mime,spPrompt('',[],true)),new Promise((_,rj)=>setTimeout(()=>rj(new Error('quá 90 giây chưa có trả lời từ Apps Script')),90000))]),res=jsonLoose(txt),items=res&&spFromAI(res,[]);
     if(!items){setVoice('AI chưa nghe ra khoản chi nào'+(res&&res.heard?': “'+res.heard+'”':'')+'. Giữ nút và nói lại, ví dụ: Phở bò 40K.');return;}
     spSaveItems(items);if(res.heard)setVoice('Nghe được: “'+String(res.heard).slice(0,140)+'”');}
   catch(e){setVoice('AI chưa chạy được: '+String((e&&e.message)||e).slice(0,160));}
