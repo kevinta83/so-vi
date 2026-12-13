@@ -659,6 +659,41 @@ body.padopen{padding-bottom:300px}body.padopen .tabbar{visibility:hidden}
 .hchips .spwc{padding-top:2px}
 @media (max-width:700px){.hchips{margin:12px -14px 0;padding:4px 10px 2px}}
 @media (max-width:1020px){main,.page,main.sp{padding-bottom:calc(140px + env(safe-area-inset-bottom))!important}}
+
+/* 13/12 vòng 11: màn thẻ và thiết lập hoàn tiền gọn */
+.secf{gap:10px!important}.secf label{gap:3px!important}
+.secf .sel{font-size:11px!important;letter-spacing:.04em}
+.secf input:not([type=checkbox]):not([type=file]),.secf select{padding:8px 10px!important;font-size:15px!important;border-radius:10px!important;min-width:0;width:100%}
+.setop{display:grid;grid-template-columns:128px minmax(0,1fr);gap:12px;align-items:start}.setop.noimg{grid-template-columns:1fr}
+.setopf{display:grid;gap:8px}.setopf .row2{gap:8px!important}
+.setop .secard{justify-items:start;gap:4px}
+.setop .secard .cth{width:128px!important;height:81px!important;border-radius:8px!important;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.setop .secup{right:4px;bottom:4px;padding:2px 7px;font-size:11px}.setop .secup svg{width:12px;height:12px}
+.row3{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px}
+.secf .seh{font-size:12px;margin-top:-4px}
+.secf .segg button{padding:5px 2px}.secf .segg button b{font-size:13.5px}.secf .segg button span{font-size:11px}
+.sehd{margin-top:2px}.serl{gap:4px!important}
+.serule{padding:4px 10px!important;border-radius:10px!important;gap:4px!important}
+.serow{grid-template-columns:30px minmax(0,1fr) auto 40px!important;gap:10px!important;padding:2px 0!important}
+.seic{width:30px!important;height:30px!important;font-size:15px!important}.seic svg{width:18px;height:18px}
+.sern{font-size:14px!important;line-height:1.25}.sern small{font-size:11px!important}
+.sepct{font-size:17px!important}.sepct small{font-size:11px!important}
+.serow .sw{width:40px!important;height:24px!important}.serow .sw i{border-radius:12px}.serow .sw i::after{width:18px!important;height:18px!important}.serow .sw input:checked+i::after{left:19px!important}
+.sprog{padding:10px 12px!important;gap:6px!important;margin-top:8px!important}
+.sprog .prw{font-size:13px}.sprog .sphint{font-size:12px}
+.sphb{margin:2px 0!important;padding:7px 10px!important;font-size:12.5px}
+.sprl2{display:grid;border-top:1px solid var(--line2)}
+.spr2{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;gap:4px 8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line2)}.spr2:last-child{border-bottom:0}
+.spr2 .ri{width:24px;height:24px;font-size:15px;display:grid;place-items:center}.spr2 .ri svg{width:18px;height:18px}
+.spr2 .rn{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spr2 .rn b{font-weight:600}.spr2 .rn i{font-style:normal;color:var(--brand);font-weight:700}
+.spr2 .rs{font-size:11.5px;color:var(--ink3);white-space:nowrap}
+.spr2 .ra{font-size:13.5px;white-space:nowrap;text-align:right;color:var(--pos,#1E8E3E)}.spr2 .ra small{font-weight:400;color:var(--ink3);font-size:11px}
+.spr2.z .ra{color:var(--ink3);font-weight:500}
+.spr2 .rb{grid-column:2/-1;margin-top:-2px}.spr2 .rb>*{height:4px!important}
+.spsum{padding:6px 2px!important;border-radius:12px!important}.spsum span{font-size:11.5px!important}.spsum b{font-size:14px!important}
+.spnotes{margin:8px 2px;font-size:12px;color:var(--ink3)}.spnotes summary{cursor:pointer}.spnotes p{margin:4px 0 0}
+.spdh{margin:2px 0 6px!important}
+.spdh>div{min-width:0}.spdh>div span,.spdh>div b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -1712,21 +1747,21 @@ const SP_CATS=[['an','Ăn uống','🍜'],['tu','Tạm ứng','i:loan'],['xe','X
 const SP_PRESETS={
   stepup:{label:'VPBank StepUp',re:/step ?up/i,stmtDay:20,cycle:'stmt',tiers:[0,10e6,100e6],goal:1,cap:0,minSpend:0,minTx:0,rules:[
     {id:'on',n:'Chi tiêu trực tuyến',r:[6,15,15],c:[3e5,7e5,15e5],cats:[],tags:['online'],xt:['shopee']},{id:'an',n:'Ăn uống',r:[2,4,4],c:[1e5,2e5,2e5],cats:['an'],tags:['food']},
-    {id:'no',n:'Không hoàn (xăng, điện nước, viễn thông, ví, NEO)',r:[0],c:[0],cats:[],tags:['fuel','utility','telecom','ewallet']},{id:'k',n:'Khác',r:[0.1],c:[0],cats:['*'],free:true}],
+    {id:'k',n:'Khác',r:[0.1],c:[0],cats:['*'],free:true},{id:'no',n:'Loại trừ (xăng, điện nước, viễn thông, ví, NEO)',r:[0],c:[0],cats:[],tags:['fuel','utility','telecom','ewallet']}],
     note:'Thể lệ VPBank hiệu lực 21/11/2026. Bậc theo tổng chi kỳ sao kê: dưới 10tr, 10–100tr, từ 100tr. Online không gồm Shopee, Shopee Food. Xăng, điện nước không được hoàn nhưng vẫn tính vào tổng chi để lên bậc. Tiền hoàn về tài khoản hoàn tiền trên NEO từ ngày 20–30 tháng T+2.'},
-  vibmax:{label:'VIB Max Card (gói Elite)',re:/vib.*max|max card/i,stmtDay:25,cycle:'stmt',tiers:[],cap:15e5,minSpend:0,minTx:0,rules:[
+  vibmax:{label:'VIB Max Card',plans:[{id:'starter',n:'Starter',r:0.5,cap:5e5},{id:'plus',n:'Plus',r:5,cap:5e5},{id:'pro',n:'Pro',r:8,cap:1e6},{id:'elite',n:'Elite',r:10,cap:15e5}],planRules:['ms','dl','an','gt','onl'],plan:'elite',re:/vib.*max|max card/i,stmtDay:25,cycle:'stmt',tiers:[],cap:15e5,minSpend:0,minTx:0,rules:[
     {id:'ms',n:'Mua sắm',r:[10],c:[0],cats:['ms','tt'],tags:['shop','fashion']},{id:'dl',n:'Du lịch',r:[10],c:[0],cats:['dl'],tags:['travel']},
     {id:'an',n:'Ẩm thực',r:[10],c:[0],cats:['an'],tags:['food']},{id:'gt',n:'Giải trí',r:[10],c:[0],cats:['gt'],tags:['movie','ent']},
     {id:'onl',n:'Trực tuyến',r:[10],c:[0],cats:[],tags:['online']},{id:'k',n:'Khác',r:[0.1],c:[0],cats:['*']}],
-    note:'Gói Elite: 10% cho lĩnh vực đang chọn, tối đa 1,5tr/kỳ (Plus 5%/500k, Pro 8%/1tr). Đổi lĩnh vực bất cứ lúc nào trong app Max, nhưng giao dịch chưa ghi sổ mà lĩnh vực mới không khớp thì mất hoàn. App bật cả 5 lĩnh vực theo cách anh dùng.'},
+    note:'Gói hội viên (theo trang VIB): Starter 0,5%/tối đa 500K, Plus 5%/500K, Pro 8%/1tr, Elite 10%/1,5tr mỗi kỳ sao kê; ngoài danh mục 0,1%. Đổi lĩnh vực bất cứ lúc nào trong app Max, nhưng giao dịch chưa ghi sổ mà lĩnh vực mới không khớp thì mất hoàn. App bật cả 5 lĩnh vực theo cách anh dùng.'},
   amex:{label:'Sacombank Platinum Amex',re:/amex|american/i,stmtDay:6,cycle:'stmt',tiers:[],cap:1e6,minSpend:0,minTx:0,rules:[
     {id:'dl',n:'Du lịch (vé máy bay, khách sạn, đại lý)',r:[20],c:[0],cats:['dl'],tags:['travel']},{id:'pos',n:'Quẹt thẻ ở nước ngoài',r:[10],c:[0],cats:[],tags:['foreign']},
-    {id:'onl',n:'Online ở nước ngoài',r:[5],c:[0],cats:[],tags:['foreignonline']},{id:'no',n:'Không hoàn (điện nước, vàng, chứng khoán)',r:[0],c:[0],cats:[],tags:['utility','gold','stock']},{id:'k',n:'Khác',r:[0.5],c:[0],cats:['*']}],
+    {id:'onl',n:'Online ở nước ngoài',r:[5],c:[0],cats:[],tags:['foreignonline']},{id:'k',n:'Khác',r:[0.5],c:[0],cats:['*']},{id:'no',n:'Loại trừ (điện nước, vàng, chứng khoán)',r:[0],c:[0],cats:[],tags:['utility','gold','stock']}],
     note:'Tối đa 1tr/kỳ. Anh dùng chủ yếu mua vé Vietnam Airlines (tạm ứng công tác) để lấy 20%. Không hoàn: hóa đơn điện nước (4900), vàng (5944), chứng khoán, giao dịch bằng VND ở web nước ngoài. Hoàn vào thẻ ngày 20–25 tháng sau.'},
   spark:{label:'Techcombank Spark (Lương+ từ 40tr)',re:/spark|tcb|techcom/i,stmtDay:6,cycle:'month',tiers:[],cap:1e6,minSpend:0,minTx:0,rules:[
     {id:'dl',n:'Du lịch',r:[12],c:[0],cats:['dl'],tags:['travel']},{id:'tt',n:'Thời trang',r:[12],c:[0],cats:['tt'],tags:['fashion']},{id:'st',n:'Siêu thị',r:[6],c:[0],cats:['st'],tags:['market']},
     {id:'nh',n:'Nhà hàng',r:[6],c:[0],cats:['an'],tags:['food']},{id:'onl',n:'Online',r:[6],c:[0],cats:[],tags:['online']},
-    {id:'no',n:'Không hoàn (điện nước, viễn thông, ví)',r:[0],c:[0],cats:[],tags:['utility','telecom','ewallet']},{id:'k',n:'Khác',r:[0.1],c:[0],cats:['*']}],
+    {id:'k',n:'Khác',r:[0.1],c:[0],cats:['*']},{id:'no',n:'Loại trừ (điện nước, viễn thông, ví)',r:[0],c:[0],cats:[],tags:['utility','telecom','ewallet']}],
     note:'Điểm U-Point (đổi trên OneU), tính theo tháng dương lịch. Mức 12%/6% cần chuyển từ 40tr/tháng vào Lương+ (áp dụng tháng sau). Lương+ 20–40tr: 10%/4%, tối đa 700k. Không Lương+: 8%/2%, tối đa 500k.'},
   mdigi:{label:'MSB mDigi',re:/mdigi/i,stmtDay:20,cycle:'stmt',tiers:[],cap:3e5,minSpend:0,minTx:0,rules:[
     {id:'fb',n:'Ăn uống, fastfood (MCC 5812–5814)',r:[20],c:[0],cats:['an'],tags:['food']}],
@@ -1746,7 +1781,7 @@ const SP_PRESETS={
 };
 let spTab='book',spMonth=todayISO().slice(0,7),spWal='',spRefD='',spCard=null,spRepCat='',spEd=null;
 const spF={id:null,t:'e',amt:'',d:todayISO(),n:'',c:'an',w:'',k:'',b:'',ex:false};
-function spPreset(key){const p=SP_PRESETS[key];return p?{preset:key,stmtDay:p.stmtDay,cycle:p.cycle,tiers:p.tiers.slice(),goal:p.goal,cap:p.cap,minSpend:p.minSpend,minTx:p.minTx,rules:clone(p.rules),note:p.note}:null;}
+function spPreset(key){const p=SP_PRESETS[key];return p?{preset:key,stmtDay:p.stmtDay,cycle:p.cycle,tiers:p.tiers.slice(),goal:p.goal,plan:p.plan,cap:p.cap,minSpend:p.minSpend,minTx:p.minTx,rules:clone(p.rules),note:p.note}:null;}
 function spMatch(name){for(const k in SP_PRESETS)if(SP_PRESETS[k].re.test(name||''))return k;return null;}
 function spEmptyCfg(){return{cycle:'stmt',stmtDay:0,tiers:[],cap:0,minSpend:0,minTx:0,rules:[],note:''};}
 function ensureSpCfg(){
@@ -1757,7 +1792,7 @@ function ensureSpCfg(){
   cfg.ver=3;data.sp.cfg=cfg;touch('sp-cfg');return cfg;
 }
 /* bản đầu chưa có nhãn: chép nhãn từ mẫu, VIB Max bật cả 5 lĩnh vực */
-function spMigrate(cfg){if(cfg.ver>=5)return cfg;if(cfg.ver>=4){/* chỉ chạy bước v5 */}else if(!(cfg.ver>=3)){if(!(cfg.ver>=2)){
+function spMigrate(cfg){if(cfg.ver>=6)return cfg;if(cfg.ver>=4){/* chỉ chạy bước v5, v6 */}else if(!(cfg.ver>=3)){if(!(cfg.ver>=2)){
   Object.keys(cfg.cards||{}).forEach(id=>{const c=cfg.cards[id],p=c&&c.preset&&spPreset(c.preset);if(!p)return;
     if(['vibmax','prime','amex','spark'].includes(c.preset)){c.rules=p.rules;}else c.rules.forEach(r=>{const q=p.rules.find(x=>x.id===r.id);if(q){if(q.tags)r.tags=q.tags;if(q.xt)r.xt=q.xt;}});
     if(has(p.goal))c.goal=p.goal;c.note=p.note;});}
@@ -1768,7 +1803,10 @@ function spMigrate(cfg){if(cfg.ver>=5)return cfg;if(cfg.ver>=4){/* chỉ chạy 
   /* v5 (13/12 21:30): VIB Boundless có thể lệ tích dặm */
   if(!(cfg.ver>=5)){Object.keys(cfg.cards||{}).forEach(id=>{const c=cfg.cards[id],w=(cfg.wallets||[]).find(x=>x.id===id)||cardsNow().find(x=>x.id===id);
     if(c&&!(c.rules||[]).length&&w&&SP_PRESETS.vibb.re.test(w.name||'')){const q=spPreset('vibb');q.stmtDay=+c.stmtDay||27;if(c.l4)q.l4=c.l4;cfg.cards[id]=q;}});}
-  cfg.ver=5;touch('sp-cfg');return cfg;}
+  /* v6 (13/12 22:41): "Không hoàn" đổi thành "Loại trừ", đưa xuống cuối danh sách */
+  Object.keys(cfg.cards||{}).forEach(id=>{const c=cfg.cards[id];if(!c||!(c.rules||[]).length)return;const z=r=>Math.max(0,...(Array.isArray(r.r)?r.r:[+r.r||0]).map(Number))===0;
+    c.rules.forEach(r=>{if(/^Không hoàn/.test(r.n||''))r.n=r.n.replace(/^Không hoàn/,'Loại trừ');});c.rules=c.rules.filter(r=>!z(r)).concat(c.rules.filter(z));});
+  cfg.ver=6;touch('sp-cfg');return cfg;}
 const CAT_IC={'i:loan':'<svg class="icsv" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-14 12 12)"><rect x="6" y="8.2" width="12.5" height="7" rx="1.2" fill="#43A047"/><rect x="7.2" y="9.3" width="10.1" height="4.8" rx=".7" fill="#81C784"/><circle cx="12.25" cy="11.7" r="1.6" fill="#2E7D32"/></g><path d="M0.6 2.8h5.2c1.3 0 2.2.4 3 .9l3.6 2.1c.7.4.5 1.3-.3 1.3H8.9c.4.5.4 1.2-.1 1.6L6.4 10.3c-.6.4-1.4.3-1.8-.3L3.4 8.3H.6z" fill="#FFC83D" stroke="#E09B00" stroke-width=".6" stroke-linejoin="round"/><path d="M23.4 21.2h-5.6c-1.4 0-2.6-.4-3.7-1l-4.4-2.4c-.8-.5-.5-1.6.4-1.6h4.1l-1.3-2.1c-.4-.7.3-1.4 1-1l3.3 2.1c.5.3 1 .5 1.6.5h4.6z" fill="#FFC83D" stroke="#E09B00" stroke-width=".6" stroke-linejoin="round"/><path d="M6.4 4.3l3.4 2M5.6 5.6l3.2 1.9M17.6 19.7l-3.6-2M18.5 18.3l-3.3-1.9" stroke="#E09B00" stroke-width=".55" stroke-linecap="round" fill="none"/></svg>',
  'i:env':'<svg class="icsv" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14.5" rx="2.2" fill="#E53935"/><path d="M2.6 18.6 10.3 12.4M21.4 18.6 13.7 12.4" stroke="#B71C1C" stroke-width="1" fill="none" opacity=".55"/><path d="M2.5 7.2a2.2 2.2 0 0 1 2.2-2.2h14.6a2.2 2.2 0 0 1 2.2 2.2L12 13.6z" fill="#C62828"/><circle cx="12" cy="12.6" r="2.1" fill="#FFC53D"/></svg>'};
 function catE(e){return CAT_IC[e]||esc(e);}
@@ -1846,7 +1884,7 @@ function spForm(){
     catGrid(cats,f.c);
   if(f.t==='e'&&cfg&&cfg.rules.length){const ar=autoRule(cfg,f.c,tagsOf(f.n)),selId=f.k||'';
     h+='<div class="sprl"><label class="sprsel"><span class="ic" aria-hidden="true">↩︎</span><select id="spRule" aria-label="Mục hoàn tiền của thẻ"><option value="" id="spAutoR"'+(!selId?' selected':'')+'>Tự động: '+(ar?esc(ruleShort(ar))+' '+rateAt(ar,+cfg.goal||0)+'%':'không hoàn')+'</option>'+
-      cfg.rules.map(r=>'<option value="'+esc(r.id)+'"'+(selId===r.id?' selected':'')+'>'+esc(r.n)+' '+fmtPct(r)+'</option>').join('')+'<option value="-"'+(selId==='-'?' selected':'')+'>Không hoàn</option></select></label><button type="button" class="spexb'+(f.ex?' on':'')+'" data-act="sp-ex" aria-pressed="'+(f.ex?'true':'false')+'" title="Giao dịch không tính hoàn tiền">'+(f.ex?'✓ Loại trừ':'Loại trừ')+'</button></div>';}
+      cfg.rules.filter(r=>selId===r.id||Math.max(0,...(Array.isArray(r.r)?r.r:[+r.r||0]).map(Number))>0).map(r=>'<option value="'+esc(r.id)+'"'+(selId===r.id?' selected':'')+'>'+esc(r.n)+' '+fmtPct(r)+'</option>').join('')+(selId==='-'?'<option value="-" selected>Không hoàn</option>':'')+'</select></label><button type="button" class="spexb'+(f.ex?' on':'')+'" data-act="sp-ex" aria-pressed="'+(f.ex?'true':'false')+'" title="Giao dịch không tính hoàn tiền">'+(f.ex?'✓ Loại trừ':'Loại trừ')+'</button></div>';}
   if(f.id&&f.t==='e'&&cfg&&cfg.rules.length){const ft=findTx(f.id);h+='<p class="sphint">Hoàn tiền giao dịch này: '+(ft&&has(ft.t.cb)?'gõ tay '+fmt(+ft.t.cb)+'đ':'app tự tính')+' <button class="lnk" data-act="sp-cb">Sửa số hoàn thực tế</button></p>';}
   h+='<div class="spacts">'+(f.id?'<button class="b" data-act="sp-del" style="color:var(--card)">Xóa</button><button class="b" data-act="sp-cancel">Hủy</button>':'')+'<button class="b pri" data-act="sp-save">'+IC.check+(f.id?'Lưu thay đổi':'Lưu')+'</button></div></section>';
   return h;}
@@ -1899,18 +1937,21 @@ function spSortMode(){try{const v=localStorage.getItem('sp-sort')||'';return SP_
 function cardGoalTi(c,o){const n=Math.max(0,(c.tiers||[]).length-1);return Math.min(Math.max(o.tier||0,has(c.goal)?+c.goal:(o.tier||0)),n);}
 function cardMaxCb(id,o){const c=spCardCfg(id);return c?tierMax(c,cardGoalTi(c,o))||0:0;}
 function cardTopRate(id,o){const c=spCardCfg(id);if(!c)return 0;const ti=cardGoalTi(c,o);return Math.max(0,...(c.rules||[]).map(r=>rateAt(r,ti)));}
+function cardPlans(c){const p=c&&c.preset&&SP_PRESETS[c.preset];return p&&p.plans?p:null;}
+function cardPlanOn(c){const P=cardPlans(c);if(!P)return'';if(c.plan&&P.plans.some(x=>x.id===c.plan))return c.plan;const m=P.plans.filter(x=>x.cap===+c.cap&&(c.rules||[]).some(r=>P.planRules.includes(r.id)&&rateAt(Object.assign({},r,{off:false}),0)===x.r));return m.length?m[0].id:'';}
+function applyPlan(c,id){const P=cardPlans(c),x=P&&P.plans.find(q=>q.id===id);if(!x)return;c.plan=id;c.cap=x.cap;(c.rules||[]).forEach(r=>{if(P.planRules.includes(r.id))r.r=[x.r];});}
 function renderCardDetail(id){const w=spWallet(id);if(!w){spCard=null;return renderCards();}
   const c=spCardCfg(id),p=periodOf(id,refISO()),o=cbCalc(id,p),ts=txIn(p.from,p.to).filter(t=>t.w===id);
   let h='<div class="spdh"><button class="b icon" data-act="sp-back" aria-label="Quay lại">‹</button>'+cardThumb(w)+'<div><b>'+esc(wFull(w))+'</b><span>'+(c&&c.preset&&SP_PRESETS[c.preset]?esc(SP_PRESETS[c.preset].label):w.kind==='debit'?'Thẻ ghi nợ':'Thẻ tín dụng')+'</span></div><button class="b icon spgear" data-act="sp-cfg" data-id="'+esc(id)+'" aria-label="Thiết lập hoàn tiền" title="Thiết lập hoàn tiền">'+IC.gear+'</button></div>'+
     '<div class="spmbar"><button class="b icon" data-act="sp-ref" data-d="-1" aria-label="Kỳ trước">‹</button><b>'+prd(p)+'</b><button class="b icon" data-act="sp-ref" data-d="1" aria-label="Kỳ sau">›</button></div>'+
     '<div class="spsum"><div><span>Đã chi</span><b class="neg">'+fmt(o.spend)+'đ</b></div><div><span>Hoàn tiền</span><b class="pos">'+fmt(o.total)+'đ</b></div><div><span>Hoàn tối đa</span><b>'+((c&&tierMax(c,Math.min(Math.max(o.tier,has(c.goal)?+c.goal:o.tier),Math.max(0,(c.tiers||[]).length-1))))?fmt(tierMax(c,Math.min(Math.max(o.tier,has(c.goal)?+c.goal:o.tier),Math.max(0,(c.tiers||[]).length-1))))+'đ':'—')+'</b></div></div>';
   if(!o.has)h+='<p class="empty" style="padding:10px 4px">Thẻ này chưa có thiết lập hoàn tiền. Bấm Thiết lập hoàn tiền để thêm.</p>';
-  else{const gi=Math.min(Math.max(o.tier,has(c.goal)?+c.goal:o.tier),Math.max(0,(c.tiers||[]).length-1)),gm=tierMax(c,gi);h+='<div class="sprog">'+(gm?'<div class="prw"><span>Tiến độ hoàn tiền</span><b>'+fmt(Math.min(o.total,gm))+' / '+fmt(gm)+'đ</b></div>'+bar(o.total,gm):'')+
+  else{const gi=Math.min(Math.max(o.tier,has(c.goal)?+c.goal:o.tier),Math.max(0,(c.tiers||[]).length-1)),gm=tierMax(c,gi);h+='<div class="sprog">'+(gm?'<div class="prw"><span>Tiến độ hoàn</span><b>'+fmt(Math.min(o.total,gm))+' / '+fmt(gm)+'đ</b></div>'+bar(o.total,gm):'')+
       (c.tiers&&c.tiers.length>1?'<p class="sphint">Bậc chi tiêu hiện tại: '+(o.tier+1)+' ('+(o.tier+1<c.tiers.length?'từ '+fmtTr(+c.tiers[o.tier])+' đến dưới '+fmtTr(+c.tiers[o.tier+1]):'từ '+fmtTr(+c.tiers[o.tier]))+')</p>':'')+
       '<div class="sphb">'+hintHtml(cbHints(id,o))+'</div>'+(!o.ok?'<p class="sphint warn">⚠ '+esc(o.why)+'. Chưa đạt thì không được hoàn.</p>':'')+
-      o.rules.filter(x=>x.rate>0||x.spent>0).map(x=>{const m=((SP_MCC[c.preset]||{}).rules||{})[x.r.id],mc=m?(m.m==='*'?'MCC: mọi mã'+(m.how?' · '+m.how:''):'MCC: '+mccShort(m.m)):'';
-        return'<div class="spr"><span class="ri" aria-hidden="true">'+ruleIcon(x.r)+'</span><div><div class="prw"><b class="rn">'+esc(x.r.n.split(' (')[0])+' ('+x.rate+'%'+(gi!==o.tier&&rateAt(x.r,gi)!==x.rate?' → '+rateAt(x.r,gi)+'%':'')+')</b><b class="ra">'+fmt(x.cb)+'đ'+(capAt(x.r,gi)?' / '+fmt(capAt(x.r,gi))+'đ':'')+'</b></div>'+(capAt(x.r,gi)?bar(x.cb,capAt(x.r,gi)):'')+'<span class="sphint">Đã chi '+fmt(x.spent)+'đ'+(x.r.free?' · không tính vào hạn mức chung':'')+'</span>'+(mc?'<span class="sphint mcc">'+esc(mc)+'</span>':'')+'</div></div>';}).join('')+'</div>';
-    if(c.note)h+='<p class="pnote">ⓘ '+esc(c.note)+'</p>';}
+      '<div class="sprl2">'+o.rules.filter(x=>x.rate>0||x.spent>0).map(x=>{const cp=capAt(x.r,gi),pct=(x.rate+'%'+(gi!==o.tier&&rateAt(x.r,gi)!==x.rate?'→'+rateAt(x.r,gi)+'%':'')).replace(/\./g,',');
+        return'<div class="spr2'+(x.spent?'':' z')+'"><span class="ri" aria-hidden="true">'+ruleIcon(x.r)+'</span><span class="rn"><b>'+esc(x.r.n.split(' (')[0])+'</b> <i>'+pct+'</i></span><span class="rs">'+(x.spent?'chi '+KS(x.spent):'')+'</span><b class="ra">'+(x.cb?'+'+fmt(x.cb)+'đ':'0đ')+(cp?'<small>/'+KS(cp)+'</small>':'')+'</b>'+(cp&&x.cb?'<span class="rb">'+bar(x.cb,cp)+'</span>':'')+'</div>';}).join('')+'</div></div>';
+    if(c.note)h+='<details class="spnotes"><summary>Thể lệ đã lưu</summary><p>'+esc(c.note)+'</p></details>';}
   return h+(ts.length?spList(ts,false):'<p class="empty" style="padding:10px 4px">Chưa có giao dịch nào trong kỳ này.</p>');}
 function renderReport(){const ts=spMonthTx(),ex=ts.filter(t=>t.t!=='i'),tot=ex.reduce((s,t)=>s+(+t.a||0),0),by={};
   ex.forEach(t=>by[t.c]=(by[t.c]||0)+(+t.a||0));const cats=Object.keys(by).sort((a,b)=>by[b]-by[a]),max=cats.length?by[cats[0]]:0;
@@ -1996,11 +2037,15 @@ function drawSpCfg(){const e=spEd,c=e.c,cats=spCats('e');
   const img=e.img!==undefined?e.img:data.imgs[cardImgId(e.id)],per=(()=>{const d=+c.stmtDay;if(!d)return'';const p=periodOf(e.id,todayISO());return p?prd(p):'';})();
   const L=(t,req)=>'<span class="sel">'+t+(req?'<i>*</i>':'')+'</span>';
   let h='<div class="tdf secf">';
-  if(e.id!=='cash')h+='<div class="secard"><label class="secimg" title="Bấm để chọn ảnh thẻ">'+(okImg(img)?'<img class="cth photo" src="'+esc(img)+'" alt="Ảnh thẻ">':cardThumb({id:e.id,name:e.name}))+
-    '<span class="secup">'+IC.up+(okImg(img)||SP_CARDIMG[cardPreset({id:e.id,name:e.name})]?'Đổi ảnh':'Tải ảnh thẻ')+'</span><input type="file" accept="image/*" id="seImg" hidden></label>'+(okImg(img)?'<button type="button" class="lnk secdel" data-se="imgdel">Xóa ảnh</button>':'')+'</div>';
-  h+=(e.budget?'<label>'+L('Tên thẻ')+'<input value="'+esc(e.name)+'" disabled></label>':'<label>'+L('Tên thẻ',1)+'<input id="seName" value="'+esc(e.name)+'" placeholder="Ví dụ: mDigi"></label><label>'+L('Loại')+'<select id="seKind">'+[['credit','Thẻ tín dụng'],['debit','Thẻ ghi nợ'],['cash','Tiền mặt, tài khoản']].map(([k,l])=>'<option value="'+k+'"'+(e.kind===k?' selected':'')+'>'+l+'</option>').join('')+'</select></label>')+
-    '<div class="row2"><label>'+L('Ngày sao kê',1)+'<input id="seDay" type="number" min="1" max="31" inputmode="numeric" value="'+esc(c.stmtDay||'')+'"><span class="seh">'+(per?'Kỳ sao kê: '+per:'')+'</span></label><label>'+L('Kỳ hoàn tiền',1)+'<select id="seCycle"><option value="stmt"'+(c.cycle!=='month'?' selected':'')+'>Kỳ sao kê</option><option value="month"'+(c.cycle==='month'?' selected':'')+'>Tháng dương lịch</option></select><span class="seh">'+(c.cycle==='month'?'Kỳ hoàn tiền: theo tháng':per?'Kỳ hoàn tiền: '+per:'')+'</span></label></div>'+
-    '<div class="row2">'+(e.id!=='cash'?'<label>'+L('4 số cuối')+'<input id="seL4" inputmode="numeric" maxlength="4" value="'+esc(c.l4||'')+'" placeholder="Ví dụ 1234"></label>':'')+'<label>'+L('Nhóm thẻ')+'<select id="seGrp">'+SP_GRPS.map(([g,lb])=>'<option value="'+g+'"'+(e.grp===g?' selected':'')+'>'+g+'. '+lb+'</option>').join('')+'</select></label></div>';
+  const imgH=e.id!=='cash'?'<div class="secard"><label class="secimg" title="Bấm để chọn ảnh thẻ">'+(okImg(img)?'<img class="cth photo" src="'+esc(img)+'" alt="Ảnh thẻ">':cardThumb({id:e.id,name:e.name}))+
+    '<span class="secup">'+IC.up+(okImg(img)||SP_CARDIMG[cardPreset({id:e.id,name:e.name})]?'Đổi':'Tải ảnh')+'</span><input type="file" accept="image/*" id="seImg" hidden></label>'+(okImg(img)?'<button type="button" class="lnk secdel" data-se="imgdel">Xóa ảnh</button>':'')+'</div>':'';
+  h+='<div class="setop'+(imgH?'':' noimg')+'">'+imgH+'<div class="setopf">'+(e.budget?'<label>'+L('Tên thẻ')+'<input value="'+esc(e.name)+'" disabled></label>':'<label>'+L('Tên thẻ',1)+'<input id="seName" value="'+esc(e.name)+'" placeholder="Ví dụ: mDigi"></label>')+
+    '<div class="row2">'+(e.id!=='cash'?'<label>'+L('4 số cuối')+'<input id="seL4" inputmode="numeric" maxlength="4" value="'+esc(c.l4||'')+'" placeholder="1234"></label>':'')+
+    (e.budget?'':'<label>'+L('Loại')+'<select id="seKind">'+[['credit','Tín dụng'],['debit','Ghi nợ'],['cash','Tiền mặt']].map(([k,l])=>'<option value="'+k+'"'+(e.kind===k?' selected':'')+'>'+l+'</option>').join('')+'</select></label>')+'</div></div></div>'+
+    '<div class="row3"><label>'+L('Ngày sao kê',1)+'<input id="seDay" type="number" min="1" max="31" inputmode="numeric" value="'+esc(c.stmtDay||'')+'"></label><label>'+L('Kỳ hoàn',1)+'<select id="seCycle"><option value="stmt"'+(c.cycle!=='month'?' selected':'')+'>Kỳ sao kê</option><option value="month"'+(c.cycle==='month'?' selected':'')+'>Tháng</option></select></label>'+
+    '<label>'+L('Nhóm thẻ')+'<select id="seGrp">'+SP_GRPS.map(([g,lb])=>'<option value="'+g+'"'+(e.grp===g?' selected':'')+'>Nhóm '+g+'</option>').join('')+'</select></label></div>'+
+    (per?'<span class="seh">Kỳ '+(c.cycle==='month'?'hoàn tiền theo tháng · kỳ sao kê ':'sao kê và hoàn tiền: ')+per+'</span>':'');
+  {const P=cardPlans(c);if(P){const on=cardPlanOn(c);h+='<div>'+L('Gói hội viên')+'<div class="segg" role="radiogroup" aria-label="Gói hội viên">'+P.plans.map(x=>'<button type="button" role="radio" aria-checked="'+(on===x.id)+'" class="'+(on===x.id?'on':'')+'" data-se="plan" data-p="'+x.id+'"><b>'+esc(x.n)+'</b><span>'+String(x.r).replace('.',',')+'% · '+(x.cap>=1e6?String(x.cap/1e6).replace('.',',')+'tr':KS(x.cap))+'</span></button>').join('')+'</div></div>';}}
   if((c.tiers||[]).length>1)h+='<div>'+L('Mốc hoàn tối đa anh nhắm tới')+'<div class="segg" role="radiogroup" aria-label="Mốc hoàn tối đa">'+c.tiers.map((t,i)=>{const on=(has(c.goal)?+c.goal:c.tiers.length-1)===i,mx=tierMax(c,i);return'<button type="button" role="radio" aria-checked="'+on+'" class="'+(on?'on':'')+'" data-se="goal" data-g="'+i+'"><b>'+(mx?KS(mx):'—')+'</b><span>'+(+t?'chi từ '+KS(+t):'dưới '+KS(+c.tiers[1]))+'</span></button>';}).join('')+'</div></div>';
   const gi=Math.min(has(c.goal)?+c.goal:0,Math.max(0,(c.tiers||[]).length-1)),COL=['#8BC34A','#29A3E8','#11998E','#F5A524','#E5533D','#8E6BE8','#607D8B'];
   h+='<div class="sehd">'+L('Danh mục hoàn tiền')+'</div><div class="serl">';
@@ -2091,6 +2136,7 @@ $('spOv').addEventListener('click',async e=>{if(e.target===$('spOv'))return clos
   if(spEd&&(spEd.mcc||spEd.pick))return closeSp();
   if(a==='rx'&&spEd&&spEd.c){readSpCfg();const i=+b.getAttribute('data-ri');spEd.open=spEd.open===i?null:i;drawSpCfg();return;}
   if(a==='imgdel'&&spEd&&spEd.c){readSpCfg();spEd.img=null;drawSpCfg();return;}
+  if(a==='plan'&&spEd&&spEd.c){readSpCfg();applyPlan(spEd.c,b.getAttribute('data-p'));drawSpCfg();return;}
   if(a==='goal'&&spEd&&spEd.c){readSpCfg();spEd.c.goal=+b.getAttribute('data-g');drawSpCfg();return;}
   if(spEd&&spEd.cats){
     if(a==='save'){readSpCats();const cfg=spCfg();cfg.cats=spEd.cats;touch('sp-cfg');closeSp();render();toast('Đã lưu danh mục');}
@@ -2391,8 +2437,8 @@ const MG={air:'3000-3350,4511',hotel:'3501-3999,7011',agency:'4722,4411,7512,335
   shop:'5200,5251,5261,5262,5311,5331,5399,5712,5719,5722,5732,5733,5734,5735,5941,5942,5943,5945,5946,5947,5964,5965,5977,5992,5993,5999',
   ent:'7832,7841,7922,7929,7932,7933,7941,7991,7992,7993,7994,7996,7997,7998',fin:'4829,6010,6011,6012,6050,6051,6211,6300,6513,6530,6538,6540',gamble:'7800-7802,7995,9406',gov:'9211-9950'};
 const SP_MCC={
-  stepup:{src:'Thể lệ VPBank StepUp hiệu lực 21/11/2026',exc:'6011,5172,5541,5542,5983,4812,4814,4816,4899,4900,5271',
-    rules:{on:{m:'*',x:'5960,6300',how:'khi thanh toán online (trừ Shopee, ShopeeFood)'},an:{m:'5811-5814,5921'},k:{m:'*'}}},
+  stepup:{src:'Thể lệ VPBank StepUp hiệu lực 21/11/2026',url:'https://www.vpbank.com.vn/-/media/vpbank-latest/1retail/cards/credit-cards/thang-11/The-le-tinh-nang-the-Step-Up-2026.pdf',exc:'6011,5172,5541,5542,5983,4812,4814,4816,4899,4900,5271,2012,6051,6540',
+    rules:{on:{m:'*',x:'5960,6300',xn:'bảo hiểm',how:'khi thanh toán online (trừ Shopee, ShopeeFood)'},an:{m:'5811-5814,5921'},k:{m:'*'}}},
   vibmax:{src:'VIB Max Card. Trang VIB không mở được từ đây, MCC lấy theo nhóm chuẩn quốc tế',approx:true,url:'https://www.vib.com.vn/vn/max-card/diem-thuong-hoan-tien',exc:MG.fin+','+MG.gamble+','+MG.gov,
     rules:{ms:{m:MG.shop+','+MG.fashion},dl:{m:MG.air+','+MG.hotel+','+MG.agency},an:{m:MG.dine},gt:{m:MG.ent},onl:{m:'*',how:'khi thanh toán online'},k:{m:'*'}}},
   amex:{src:'Thể lệ Sacombank Platinum American Express',exc:'6211,7800-7802,9406,7995,5944,4900',
@@ -2403,6 +2449,7 @@ const SP_MCC={
   mdigi:{src:'Thể lệ hoàn tiền MSB mDigi 04/2026',url:'https://www.msb.com.vn/msb-website/TnC-hoan-tien-the-MC-mDigi-202604-1.pdf',rules:{fb:{m:'5812-5814'}}},
   msbonline:{src:'Thể lệ MSB Visa Online 04/2026',url:'https://msbweb-cdn.msb.com.vn/msb-website/2025/03/TnC-Visa-Online-202604.pdf',rules:{ec:{m:'*',how:'chỉ khi cửa hàng là Shopee, Lazada, TikTok Shop hoặc vé phim online (xét theo tên cửa hàng, không theo MCC)'}}},
   prime:{src:'Thể lệ VPBank Prime Debit',rules:{tap:{m:'*',how:'khi chạm thẻ hoặc Apple Pay tại máy POS'},onl:{m:'*',x:'7311,4900,5172,5541,5542,5983,4812,4814,4816,4899,7372,7379',how:'khi thanh toán online'},k:{m:'*',how:'cách thanh toán khác'}}},
+  vibb:{src:'VIB Premier Boundless: tích dặm Lotusmiles',url:'https://www.vib.com.vn/vn/cam-nang/the-tin-dung/tien-ich-the/the-tin-dung-hoan-tien-ve-may-bay',approx:true,rules:{vna:{m:'*',how:'khi mua vé, dịch vụ Vietnam Airlines'},nn:{m:'*',how:'khi chi tiêu ở nước ngoài'},k:{m:'*'}}},
   uob:{src:'Theo app Sổ Chi Tiêu cũ, chưa kiểm chứng trên trang UOB',approx:true,rules:{nd:{m:'*'},x2:{m:MG.air,how:'vé máy bay, miễn thuế hoặc giao dịch ngoại tệ'},x3:{m:'*',how:'khi chi ở Thái Lan, Singapore, Malaysia'}}}
 };
 const MCCN={'4511':'Hãng hàng không','3000-3350':'Hãng hàng không (mã riêng từng hãng)','3351-3500':'Thuê xe (mã riêng)','3501-3999':'Khách sạn (mã riêng từng chuỗi)','7011':'Khách sạn, resort','4722':'Đại lý du lịch, bán vé','4411':'Du thuyền','7512':'Thuê xe',
@@ -2413,18 +2460,18 @@ const MCCN={'4511':'Hãng hàng không','3000-3350':'Hãng hàng không (mã ri�
   '5942':'Nhà sách','5943':'Văn phòng phẩm','5945':'Đồ chơi, game','5977':'Mỹ phẩm','5992':'Hoa','5734':'Phần mềm máy tính','5611':'Đồ nam','5621':'Đồ nữ','5651':'Quần áo gia đình','5691':'Quần áo nam nữ','5661':'Giày dép','5699':'Phụ kiện thời trang','5944':'Trang sức, vàng','5948':'Túi xách, đồ da',
   '5912':'Nhà thuốc','8062':'Bệnh viện','8011':'Bác sĩ, phòng khám','8021':'Nha khoa','8099':'Dịch vụ y tế','7230':'Làm tóc, làm đẹp','7298':'Spa, chăm sóc sức khỏe',
   '7832':'Rạp chiếu phim','7922':'Vé biểu diễn, sự kiện','7997':'Câu lạc bộ thể thao','7996':'Công viên giải trí','7991':'Điểm tham quan','7941':'Thể thao','7999':'Giải trí khác',
-  '5541':'Cây xăng','5542':'Cây xăng tự động','5983':'Nhiên liệu','5172':'Xăng dầu','4900':'Điện, nước, gas','4812':'Điện thoại, thiết bị viễn thông','4814':'Cước viễn thông','4816':'Internet, mạng','4899':'Truyền hình, streaming',
-  '4829':'Chuyển tiền','6010':'Rút tiền tại quầy','6011':'Rút tiền ATM','6012':'Dịch vụ tài chính','6051':'Nạp ví, tiền điện tử','6211':'Chứng khoán','6300':'Bảo hiểm','5960':'Bảo hiểm bán trực tiếp','6513':'Thuê nhà, bất động sản','6540':'Nạp thẻ trả trước',
+  '5541':'Cây xăng','5542':'Cây xăng tự động','5983':'Nhiên liệu','5172':'Xăng dầu','4900':'Hóa đơn điện, nước, gas','4812':'Điện thoại, thiết bị viễn thông','4814':'Cước viễn thông','4816':'Internet, mạng','4899':'Truyền hình, streaming',
+  '4829':'Chuyển tiền','6010':'Rút tiền tại quầy','6011':'Rút tiền ATM','6012':'Dịch vụ tài chính','6051':'Nạp ví, tiền điện tử','6211':'Chứng khoán','6300':'Bảo hiểm','5960':'Bảo hiểm bán trực tiếp, direct marketing','2012':'Giao dịch qua VPBank NEO','6513':'Thuê nhà, bất động sản','6540':'Nạp thẻ trả trước',
   '7311':'Quảng cáo','7372':'Lập trình, dịch vụ IT','7399':'Dịch vụ doanh nghiệp','8999':'Dịch vụ chuyên môn','5815':'Nội dung số (sách, phim)','5816':'Game số','5817':'Ứng dụng số','5818':'Dịch vụ số (App Store, Google Play)',
   '8220':'Đại học, cao đẳng','8299':'Trường học, khóa học','8211':'Trường phổ thông','9311':'Thuế','9399':'Dịch vụ công','9222':'Phạt hành chính','7995':'Cá cược','8398':'Từ thiện'};
 function inR(mcc,list){if(!list)return false;const v=+mcc;return String(list).split(',').some(p=>{const a=p.split('-');return a.length>1?v>=+a[0]&&v<=+a[1]:v===+a[0];});}
 function mccName(mcc){if(MCCN[mcc])return MCCN[mcc];for(const k in MCCN)if(k.includes('-')&&inR(mcc,k))return MCCN[k];return'';}
 function mccCheck(mcc,wid){const c=spCardCfg(wid);if(!c||!c.rules.length)return null;const D=SP_MCC[c.preset],g=+c.goal||0;
-  if(!D)return{none:true};if(D.exc&&inR(mcc,D.exc))return{exc:true,D};const out=[],base=[];
-  c.rules.forEach(r=>{const m=D.rules[r.id];if(!m||!rateAt(r,g))return;if(!(m.m==='*'||inR(mcc,m.m)))return;if(m.x&&inR(mcc,m.x))return;
+  if(!D)return{none:true};if(D.exc&&inR(mcc,D.exc))return{exc:true,D};const out=[],base=[],no=[];
+  c.rules.forEach(r=>{const m=D.rules[r.id];if(!m||!rateAt(r,g))return;if(!(m.m==='*'||inR(mcc,m.m)))return;if(m.x&&inR(mcc,m.x)){no.push({r,why:m.xn||''});return;}
     const x={r,rate:rateAt(r,g),how:m.how||''};if(m.m==='*'&&!m.how)base.push(x);else out.push(x);});
   if(!out.some(x=>!x.how))out.push(...base);out.sort((a,b)=>(a.how?1:0)-(b.how?1:0)||b.rate-a.rate);
-  const direct=out.filter(x=>!x.how),best=direct.length?Math.max(...direct.map(x=>x.rate)):0;return{out,best,D,approx:D.approx};}
+  const direct=out.filter(x=>!x.how),best=direct.length?Math.max(...direct.map(x=>x.rate)):0;return{out,best,D,approx:D.approx,no};}
 let mccQ='';
 function openMcc(){spEd={mcc:true};$('spTitle').textContent='Tra MCC: thẻ nào hoàn tiền';$('spDelW').hidden=true;$('spOv').classList.add('mcc');
   $('spBody').innerHTML='<div class="tdf"><label>Mã MCC (4 số) hoặc tên ngành<input id="mccIn" value="'+esc(mccQ)+'" placeholder="Ví dụ 5812, 4511, siêu thị" inputmode="search" autocomplete="off"></label><div id="mccRes"></div></div>';
@@ -2434,12 +2481,13 @@ function drawMcc(){const box=$('mccRes');if(!box)return;const q=mccQ.trim();
   if(!/^\d{4}$/.test(q)){if(/^\d+$/.test(q)){box.innerHTML='<p class="sphint">Gõ đủ 4 số.</p>';return;}const nq=noAcc(q),hits=Object.keys(MCCN).filter(k=>noAcc(MCCN[k]).includes(nq)).slice(0,12);
     box.innerHTML=hits.length?'<p class="sphint">Chọn mã:</p><div class="mccl">'+hits.map(k=>'<button class="spchip" data-mcc="'+esc(k.split('-')[0])+'">'+esc(k)+' · '+esc(MCCN[k])+'</button>').join('')+'</div>':'<p class="sphint">Không tìm thấy ngành này. Thử gõ mã 4 số.</p>';return;}
   const ws=spWallets().filter(w=>w.kind!=='cash'),rows=ws.map(w=>({w,r:mccCheck(q,w.id)})).filter(x=>x.r);
-  rows.sort((a,b)=>(b.r.best||0)-(a.r.best||0)||((b.r.out||[]).length-(a.r.out||[]).length));
+  const today=todayISO();rows.forEach(x=>{const c=spCardCfg(x.w.id);if(!c){x.full=0;return;}const o=cbCalc(x.w.id,periodOf(x.w.id,today)),mx=cardMaxCb(x.w.id,o);x.full=mx&&o.total>=mx?1:0;x.left=mx?Math.max(0,mx-o.total):0;});
+  rows.sort((a,b)=>(a.full-b.full)||(b.r.best||0)-(a.r.best||0)||((b.r.out||[]).length-(a.r.out||[]).length));
   box.innerHTML='<div class="mcch"><b>MCC '+esc(q)+'</b><span>'+esc(mccName(q)||'Chưa có tên trong danh sách')+'</span></div>'+rows.map(({w,r})=>{let body;
     if(r.none)body='<span class="mut">Chưa có dữ liệu MCC cho thẻ này</span>';else if(r.exc)body='<span class="neg">Không hoàn (mã bị loại trừ)</span>';
     else if(!r.out.length)body='<span class="mut">Không thuộc mục hoàn tiền nào</span>';
-    else body=r.out.map(x=>'<span class="mr'+(x.how?' cond':'')+'"><b>'+x.rate.toLocaleString('vi-VN')+'%</b> '+esc(x.r.n)+(x.how?' · '+esc(x.how):'')+'</span>').join('');
-    return'<div class="mccw'+(r.best>=1?' good':'')+'"><div class="prw"><b>'+esc(w.name)+'</b>'+(r.best>=1?'<span class="cb">'+r.best.toLocaleString('vi-VN')+'%</span>':'')+'</div>'+body+(r.approx?'<span class="sphint">ⓘ MCC ước tính, chưa đối chiếu trang ngân hàng</span>':'')+'</div>';}).join('')+
+    else body=r.out.map(x=>'<span class="mr'+(x.how?' cond':'')+'"><b>'+x.rate.toLocaleString('vi-VN')+'%</b> '+esc(x.r.n)+(x.how?' · '+esc(x.how):'')+'</span>').join('')+(r.no||[]).map(x=>'<span class="mr neg">✕ '+esc(x.r.n.split(' (')[0])+': không hoàn'+(x.why?' ('+esc(x.why)+' bị loại trừ)':'')+'</span>').join('');
+    return'<div class="mccw'+(r.best>=1?' good':'')+'"><div class="prw"><b>'+esc(w.name)+'</b>'+(r.best>=1?'<span class="cb">'+r.best.toLocaleString('vi-VN')+'%</span>':'')+'</div>'+(rows.find(x=>x.w===w).full?'<span class="sphint ok">✓ Đã hoàn tối đa kỳ này</span>':'')+body+(r.approx?'<span class="sphint">ⓘ MCC ước tính, chưa đối chiếu trang ngân hàng</span>':'')+'</div>';}).join('')+
     '<p class="pnote">Mức % là mức anh nhắm tới (StepUp tính ở mốc 10tr). Ngân hàng xét theo MCC cửa hàng đăng ký, có thể khác tên cửa hàng.</p>';}
 function mccSources(){const seen={};return'<div class="mccsrc"><b>Thể lệ đã lưu</b>'+spWallets().map(w=>{const c=spCardCfg(w.id);if(!c||!c.preset||seen[c.preset])return'';seen[c.preset]=1;const D=SP_MCC[c.preset]||{},P=SP_PRESETS[c.preset];
   return'<details><summary>'+esc(P?P.label:w.name)+'</summary><p>'+esc(c.note||'')+'</p>'+(D.src?'<p class="sphint">Nguồn: '+(D.url&&/^https:\/\//.test(D.url)?'<a href="'+esc(D.url)+'" target="_blank" rel="noopener">'+esc(D.src)+'</a>':esc(D.src))+'</p>':'')+'</details>';}).join('')+'</div>';}
