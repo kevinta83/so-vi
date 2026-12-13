@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Sổ ví</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sổ ví">
@@ -694,6 +694,13 @@ body.padopen{padding-bottom:300px}body.padopen .tabbar{visibility:hidden}
 .spnotes{margin:8px 2px;font-size:12px;color:var(--ink3)}.spnotes summary{cursor:pointer}.spnotes p{margin:4px 0 0}
 .spdh{margin:2px 0 6px!important}
 .spdh>div{min-width:0}.spdh>div span,.spdh>div b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 13/12 vòng 13: iPhone không tự phóng to khi bấm ô nhập (chữ ô nhập tối thiểu 16px) */
+@media (max-width:1020px){input:not([type=checkbox]):not([type=radio]):not(#spAmt),select,textarea{font-size:16px!important}}
+
+#spMic{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#spMic.on{background:#E53935!important;color:#fff!important;transform:scale(1.12);transition:transform .1s}
+#spMic.busy{opacity:.5;pointer-events:none}
 </style>
 </head>
 <body>
@@ -1977,7 +1984,8 @@ function renderSpend(){ensureSpCfg();Object.keys(cbMemo).forEach(k=>delete cbMem
   spEnsureW();
   return'<main class="wrap page sp">'+(spTab==='cards'?renderCards():spTab==='report'?renderReport():renderBook())+'</main>';}
 /* ---- thao tác ---- */
-function amtW(v){return Math.max(1.6,String(v||'0').length*0.62+0.4)+'em';}
+function amtW(v){const s=String(v||'0'),i=$('spAmt');try{if(i){const cs=getComputedStyle(i),c=amtW.c||(amtW.c=document.createElement('canvas').getContext('2d'));c.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;return Math.ceil(c.measureText(s).width+parseFloat(cs.fontSize)*0.35)+'px';}}catch(e){}return(s.length*0.72+0.6)+'em';}
+function amtFit(){const i=$('spAmt');if(i)i.style.width=amtW(i.value||i.placeholder);}
 /* bàn phím số riêng (điện thoại): = giữ nguyên số, K nhân 1.000 */
 const PAD_TOUCH=matchMedia('(pointer:coarse)').matches;let padExp='';
 /* bàn phím số giống app cũ: C ÷ × ⌫ / 7 8 9 − / 4 5 6 + / 1 2 3 % / . 0 000 XONG; số hiện ngay trong ô số tiền */
@@ -2268,7 +2276,7 @@ function spParse(text){return spSplit(text).map(spParseOne).filter(x=>x&&x.a>0);
 const SP_USAGE='Cách Kevin dùng thẻ: StepUp là thẻ chính, mua online (Lazada, Tiki, vé máy bay, Grab) để lấy 15%, KHÔNG hoàn Shopee/ShopeeFood; xăng, điện nước quẹt StepUp chỉ để đủ 10tr/kỳ (mục Không hoàn). mDigi: ăn uống, nhà hàng, ShopeeFood (20%). Amex Sacombank: vé Vietnam Airlines, thường là tạm ứng công tác (20% du lịch). VIB Max: sàn TMĐT, vé máy bay, hay mua giúp người khác hoặc tạm ứng (danh mục Tạm ứng). Spark Techcombank: du lịch, thời trang 12%; siêu thị, ăn uống, online 6%. VPBank Prime Debit: thẻ ghi nợ, chạm thẻ/Apple Pay 3%. UOB PRVI Miles: ít dùng. Không nói thẻ nào thì là tiền mặt/tài khoản (ví cash).';
 let spQ={items:[],busy:false,msg:'',src:''},spMicSt='idle',DICT=null;
 function spQState(){return spQ;}
-function spPrompt(text,local){const cfg=spCfg(),L=spL();
+function spPrompt(text,local,audio){const cfg=spCfg(),L=spL();
   const cats=spCats().map(c=>c.id+'='+c.n+(c.t==='i'?' (thu)':'')).join(', ');
   const ws=spWallets().map(w=>{const c=spCardCfg(w.id);return'- '+w.id+': '+w.name+(c?' | mục hoàn: '+c.rules.map(r=>r.id+'='+r.n+' '+rateAt(r,+c.goal||0)+'%').join('; '):'');}).join('\n');
   const ex=Object.keys(L.n).sort((a,b)=>(L.n[b].d||'')<(L.n[a].d||'')?-1:1).slice(0,40).map(k=>{const e=L.n[k];return k+' -> '+e.c+(e.k?' '+JSON.stringify(e.k):'');}).join('\n');
@@ -2277,8 +2285,10 @@ function spPrompt(text,local){const cfg=spCfg(),L=spL();
     'Quy tắc: số tiền "15K"=15000, "1tr2"=1200000, "2,5tr"=2500000, số trần dưới 1000 hiểu là nghìn. Không nói thẻ thì wallet="cash". Chọn rule là id mục hoàn tiền hợp nhất của thẻ đó theo nội dung (vd KFC + mDigi = mục ăn uống; Lazada/Grab/vé máy bay + StepUp = online; Shopee + StepUp không phải online), rule="-" nếu thẻ không hoàn khoản này, "" nếu ví không có mục hoàn. note: tên ngắn gọn khoản chi, bỏ số tiền và tên thẻ.\n'+
     (ex?'Kevin đã từng ghi (ghi chú -> danh mục, mục hoàn theo thẻ):\n'+ex+'\n':'')+
     'App đoán sơ bộ: '+JSON.stringify(local.map(i=>({note:i.n,amount:i.a,cat:i.c,wallet:i.w,rule:i.k,date:i.d})))+'\n'+
+    (audio?'Câu: nằm trong đoạn ghi âm đính kèm (Kevin nói tiếng Việt, có thể kèm tên thẻ). Nghe kỹ, ghi lại đúng lời vào "heard", rồi tách thành các khoản.\n'+
+      'Chỉ trả về JSON (không giải thích, không dấu ```) đúng dạng: {"heard":"","items":[{"note":"","amount":0,"type":"e|i","cat":"id","wallet":"id","rule":"","date":"YYYY-MM-DD"}]}':
     'Câu: """'+text.replace(/"""/g,'"')+'"""\n'+
-    'Trả về JSON đúng dạng: {"items":[{"note":"","amount":0,"type":"e|i","cat":"id","wallet":"id","rule":"","date":"YYYY-MM-DD"}]}';}
+    'Trả về JSON đúng dạng: {"items":[{"note":"","amount":0,"type":"e|i","cat":"id","wallet":"id","rule":"","date":"YYYY-MM-DD"}]}');}
 function spFromAI(res,local){const arr=res&&Array.isArray(res.items)?res.items:null;if(!arr||!arr.length)return null;const out=[];
   arr.forEach((x,i)=>{const lo=local[i]||{};const it={src:lo.src||'',why:['AI']};
     it.a=Math.round(+x.amount)>0?Math.round(+x.amount):lo.a;if(!(it.a>0))return;
@@ -2336,7 +2346,7 @@ function openCatPick(){const cats=spCats(spF.t);spEd={pick:true};$('spTitle').te
   $('spBody').innerHTML='<div class="spcats all">'+cats.map(c=>'<button class="spcat'+(c.id===spF.c?' on':'')+'" data-pick="'+esc(c.id)+'"><span class="e">'+catE(c.e)+'</span><span class="n">'+esc(c.n)+'</span></button>').join('')+'</div><p class="sphint" style="margin-top:10px">Đổi thứ tự trong Thêm → Danh mục chi tiêu: 11 danh mục đầu tiên hiện ở màn nhập.</p>';$('spOv').hidden=false;}
 $('spOv').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b||!spEd||!spEd.pick)return;spF.c=b.getAttribute('data-pick');spF.k='';closeSp();render();},true);
 function shortW(n){const r=String(n||'').replace(/^(VPBank|VPB|MSB|TCB|Techcombank|Sacombank|Sacom|UOB|VIB)\s+/i,'');return r||n;}
-function spAfter(){document.querySelectorAll('.spcard .hint1').forEach(h=>{const i=h.firstChild,d=i.scrollWidth-h.clientWidth;if(d>4){h.classList.add('mq');i.style.setProperty('--mq',-(d+12)+'px');i.style.animationDuration=Math.max(6,(d+12)/22+4)+'s';}});
+function spAfter(){amtFit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(amtFit);document.querySelectorAll('.spcard .hint1').forEach(h=>{const i=h.firstChild,d=i.scrollWidth-h.clientWidth;if(d>4){h.classList.add('mq');i.style.setProperty('--mq',-(d+12)+'px');i.style.animationDuration=Math.max(6,(d+12)/22+4)+'s';}});
   const w=document.querySelector('.spwc');if(w){const L=[...w.children],i=L.findIndex(x=>x.classList.contains('on'));w.scrollLeft=i>=5?Math.floor(i/5)*w.clientWidth:0;spDots(w);}}
 function spDots(w){const p=w.parentNode;if(!p)return;const l=p.querySelector('.spwar.l'),r=p.querySelector('.spwar.r');if(!r)return;const x=w.scrollLeft,m=w.scrollWidth-w.clientWidth;l.hidden=x<8;r.hidden=x>m-8;}
 document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('spwc'))spDots(t);},true);
@@ -2362,6 +2372,8 @@ async function spSentenceSave(text){text=String(text||'').trim();if(!text)return
         const res=await sample.json(spPrompt(text,items),{model:'claude-haiku-5-5',modelTier:'quick',cache:false,signal:ctl.signal});clearTimeout(tm);
         const ai=spFromAI(res,items);if(ai)items=ai;}catch(e){}}}
   if(!items.length){if(btn){btn.disabled=false;btn.innerHTML=IC.check+'Lưu';}toast('Chưa thấy số tiền. Ví dụ: Phở 40K, hoặc KFC 70K mDigi');return;}
+  spSaveItems(items);}
+function spSaveItems(items){
   const pick=spF.wp&&spF.w&&spF.w!=='cash'?spF.w:null;spNew={};let tot=0;
   items.forEach(it=>{if(pick&&it.w==='cash'){it.w=pick;spPickRule(it,null);}if(!it.dx&&spF.d!==todayISO())it.d=spF.d;
     const t={i:uid(),d:it.d,a:it.a,t:it.t,c:it.c,w:it.w};if(it.n)t.n=it.n.slice(0,80);if(it.t==='e'&&it.k)t.k=it.k;
@@ -2387,13 +2399,47 @@ function webDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecogni
   d.onState(({state,reason})=>{spMicSt=state;const b=$('spMic');if(b)b.classList.toggle('on',state!=='idle');
     if(state==='listening')setVoice('Đang nghe… đọc ví dụ: Phở bò 40K, KFC 70K mDigi. Bấm micro lần nữa để xong.');
     if(state!=='idle')return;
-    if(reason==='not_granted'){setVoice('Micro chưa được cho phép. Vẫn gõ được.');return;}
-    if(reason==='unavailable'){DICT=null;setVoice('Máy này chưa dùng được micro của app. Dùng micro trên bàn phím.');return;}
+    if(reason==='not_granted'||reason==='unavailable'||(reason==='error'&&HOST!=='claude')){if(HOST!=='claude')DICT=null;spKbMic();return;}
     setVoice('');if((reason==='stopped'||reason==='viewer_stopped')&&!has(spF.amt)&&spF.n.trim())spSentenceSave(spF.n);});}).catch(()=>{});
+function spKbMic(){const i=$('spNote');if(i)i.focus();setVoice('Bấm biểu tượng micro trên bàn phím điện thoại rồi đọc, ví dụ: Bánh mì 10K Phở bò 40K. Đọc xong bấm Lưu, app tự tách từng khoản.');}
 function spMic(){const i=$('spNote');
+  if(HOST!=='claude'&&window.navigator.standalone===true){spKbMic();return;}
   if(!DICT){if(i)i.focus();setVoice('Bấm biểu tượng micro trên bàn phím điện thoại rồi đọc, ví dụ: Bánh mì 10K Phở bò 40K. Đọc xong bấm Lưu, app tự tách từng khoản.');return;}
   if(spMicSt!=='idle'){DICT.stop().catch(()=>{});return;}
-  DICT.start({language:'vi'}).catch(e=>setVoice(e&&e.code==='not_granted'?'Micro chưa được cho phép. Vẫn gõ được.':e&&e.code==='unavailable'?'Micro chưa hỗ trợ tiếng Việt ở máy này. Dùng micro trên bàn phím.':'Chưa bật được micro. Thử lại.'));}
+  DICT.start({language:'vi'}).catch(e=>{if(HOST!=='claude'){DICT=null;spKbMic();return;}setVoice(e&&e.code==='not_granted'?'Micro chưa được cho phép. Vẫn gõ được.':e&&e.code==='unavailable'?'Micro chưa hỗ trợ tiếng Việt ở máy này. Dùng micro trên bàn phím.':'Chưa bật được micro. Thử lại.');});}
+/* Nút mic ngoài Claude (13/12): giữ để nói, nhả ra gửi đoạn ghi âm cho Gemini qua Apps Script */
+let spRec=null;
+function recStart(){if(spRec)return;const st={chunks:[],up:false};spRec=st;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){spRec=null;spKbMic();return;}
+  try{st.ac=new AC();st.ac.resume&&st.ac.resume();}catch(e){spRec=null;spKbMic();return;}
+  setVoice('Đang mở micro…');
+  navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}}).then(stream=>{st.stream=stream;
+    if(st.up){recClean(st);spRec=null;setVoice('Đã bật micro. Giữ nút micro trong lúc nói, nói xong mới nhả.');return;}
+    const src=st.ac.createMediaStreamSource(stream),pr=st.ac.createScriptProcessor(4096,1,1);st.src=src;st.pr=pr;st.rate=st.ac.sampleRate;st.t0=Date.now();
+    pr.onaudioprocess=e=>{st.chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));if(Date.now()-st.t0>60000)recStop();};
+    src.connect(pr);pr.connect(st.ac.destination);spMicSt='listening';const b=$('spMic');if(b)b.classList.add('on');
+    setVoice('Đang nghe… ví dụ: Phở bò 40K, KFC 70K mDigi. Nói xong nhả nút.');
+  }).catch(()=>{recClean(st);spRec=null;setVoice('Chưa mở được micro. Vào Cài đặt iPhone > Safari > Micro để cho phép.');});}
+function recClean(st){try{st.pr&&st.pr.disconnect();st.src&&st.src.disconnect();}catch(e){}try{st.stream&&st.stream.getTracks().forEach(t=>t.stop());}catch(e){}try{st.ac&&st.ac.close();}catch(e){}}
+function recStop(){const st=spRec;if(!st)return;st.up=true;if(!st.t0)return;spRec=null;recClean(st);spMicSt='idle';const b=$('spMic');if(b)b.classList.remove('on');
+  if(Date.now()-st.t0<700||!st.chunks.length){setVoice('Giữ nút micro trong lúc nói, nói xong mới nhả.');return;}
+  const wav=wavEncode(st.chunks,st.rate,16000);const fr=new FileReader();fr.onload=()=>spVoiceSave(String(fr.result).split(',')[1],'audio/wav');fr.readAsDataURL(wav);}
+function wavEncode(chunks,rate,to){let n=0;chunks.forEach(c=>n+=c.length);const all=new Float32Array(n);let o=0;chunks.forEach(c=>{all.set(c,o);o+=c.length;});
+  const r=rate/to,m=Math.floor(n/r),pcm=new Int16Array(m);for(let i=0;i<m;i++){const a=Math.floor(i*r),b=Math.min(n,Math.floor((i+1)*r));let s=0;for(let j=a;j<b;j++)s+=all[j];const v=Math.max(-1,Math.min(1,s/Math.max(1,b-a)));pcm[i]=v<0?v*32768:v*32767;}
+  const buf=new ArrayBuffer(44+pcm.length*2),d=new DataView(buf),w=(p,t)=>{for(let i=0;i<t.length;i++)d.setUint8(p+i,t.charCodeAt(i));};
+  w(0,'RIFF');d.setUint32(4,36+pcm.length*2,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,to,true);d.setUint32(28,to*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,pcm.length*2,true);
+  new Int16Array(buf,44).set(pcm);return new Blob([buf],{type:'audio/wav'});}
+function jsonLoose(t){t=String(t||'').replace(/```json|```/g,'').trim();const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)return null;try{return JSON.parse(t.slice(a,b+1));}catch(e){return null;}}
+async function spVoiceSave(b64,mime){setVoice('AI đang nghe và tách khoản chi…');const b=$('spMic');if(b)b.classList.add('busy');
+  try{const txt=await gs('aiVoice',b64,mime,spPrompt('',[],true)),res=jsonLoose(txt),items=res&&spFromAI(res,[]);
+    if(!items){setVoice('AI chưa nghe ra khoản chi nào'+(res&&res.heard?': “'+res.heard+'”':'')+'. Giữ nút và nói lại, ví dụ: Phở bò 40K.');return;}
+    spSaveItems(items);if(res.heard)setVoice('Nghe được: “'+String(res.heard).slice(0,140)+'”');}
+  catch(e){setVoice('AI chưa chạy được: '+String((e&&e.message)||e).slice(0,160));}
+  finally{const b2=$('spMic');if(b2)b2.classList.remove('busy');}}
+const MIC_HOLD=HOST!=='claude';
+document.addEventListener('pointerdown',e=>{if(!MIC_HOLD)return;const b=e.target.closest&&e.target.closest('#spMic');if(!b)return;e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(err){}recStart();});
+['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,e=>{if(!MIC_HOLD||!spRec)return;recStop();}));
+document.addEventListener('contextmenu',e=>{if(MIC_HOLD&&e.target.closest&&e.target.closest('#spMic'))e.preventDefault();});
 /* ---- gợi ý chi thêm bao nhiêu để hoàn đủ ---- */
 function K(v){v=Math.max(0,v);return v>=1e6&&v%1e6===0?fmt(v/1e6)+'tr':fmt(Math.ceil(v/1e3))+'K';}
 /* số tiền gọn kiểu Kevin: 14tr325K, 15tr, 700K */
@@ -2497,7 +2543,7 @@ document.addEventListener('input',e=>{if(e.target.id==='mccIn'){mccQ=e.target.va
 $('spOv').addEventListener('click',e=>{const b=e.target.closest('[data-mcc]');if(b){mccQ=b.getAttribute('data-mcc');const i=$('mccIn');if(i)i.value=mccQ;drawMcc();}},true);
 async function spClick2(a,b){switch(a){
   case'sp-q':await spQuickRun();return true;
-  case'sp-mic':spMic();return true;
+  case'sp-mic':if(!MIC_HOLD)spMic();return true;
   case'sp-wpage':{const w=document.querySelector('.spwc');if(w)w.scrollBy({left:(+b.getAttribute('data-d'))*w.clientWidth,behavior:'smooth'});return true;}
   case'sp-k':{const i=$('spAmt'),v=String(spF.amt||'').trim();if(!v||!isPlain(v)||isNaN(num(v))){if(i)i.focus();return true;}spF.amt=fmt(num(v)*1000);if(i){i.value=spF.amt;spAmtHint();i.focus();try{i.setSelectionRange(i.value.length,i.value.length);}catch(e){}}return true;}
   case'sp-catmore':openCatPick();return true;
