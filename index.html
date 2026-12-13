@@ -752,6 +752,14 @@ body.padopen{padding-bottom:300px}body.padopen .tabbar{visibility:hidden}
 .hwn{font-size:16px!important;line-height:21px}.hwl{font-size:13.5px!important;line-height:19px;margin-top:1px}
 .hchips{margin-top:8px!important}
 .hero.hc,.hero.hc.bk{padding-bottom:9px!important}
+/* khối xanh thu gọn: chỉ tiêu đề và dãy ví/thẻ; chạm lại ví đang chọn để mở/đóng ô thông tin nổi */
+@media (max-width:1020px){
+.hero.hc.ioff .hwal{display:none!important}
+.hero.hc:not(.ioff) .htop{visibility:hidden}
+.hero.hc:not(.ioff) .wrap{position:relative}
+.hero.hc:not(.ioff) .hwal{position:absolute;left:14px;right:14px;top:0;z-index:6;margin:0!important;padding:6px 10px!important;background:#249A8E!important;box-shadow:0 4px 12px rgba(0,0,0,.16)}
+.hero.hc:not(.ioff) .hchips{margin-top:22px!important}
+}
 </style>
 </head>
 <body>
@@ -1211,7 +1219,7 @@ function renderHero(m){
     '<button class="fa" data-act="to-panel"><span class="ic" style="background:#E6EDFF;color:var(--fund)">'+IC.pie+'</span>Phân bổ</button></div></div></div>';
 }
 function renderPageHead(title,noMon,compact){
-  if(compact){if(spTab==='book')spEnsureW();return'<header class="hero hc'+(spTab==='book'?' bk':'')+'"><div class="wrap"><div class="htop"><span class="hct">'+title+'</span>'+renderNav()+'<span class="grow"></span>'+(spTab==='book'?'<button class="hmcc" data-act="sp-mcc" aria-label="Tra MCC">'+IC.search+'MCC</button>':'')+'<span class="sync" id="sync"></span></div>'+(spTab==='book'?spHeadPill()+'<div class="hchips">'+walletChips(spF.w)+'</div>':'')+'</div></header>';}
+  if(compact){if(spTab==='book')spEnsureW();return'<header class="hero hc'+(spTab==='book'?' bk':'')+(spInfoOff?' ioff':'')+'"><div class="wrap"><div class="htop"><span class="hct">'+title+'</span>'+renderNav()+'<span class="grow"></span>'+(spTab==='book'?'<button class="hmcc" data-act="sp-mcc" aria-label="Tra MCC">'+IC.search+'MCC</button>':'')+'<span class="sync" id="sync"></span></div>'+(spTab==='book'?spHeadPill()+'<div class="hchips">'+walletChips(spF.w)+'</div>':'')+'</div></header>';}
   return'<header class="hero" style="padding-bottom:20px;border-radius:0 0 30px 30px"><div class="wrap"><div class="htop">'+(keys().length&&!noMon?'<select class="mon" data-act="month" aria-label="Chọn tháng">'+monthOpts()+'</select>':'')+renderNav()+
     '<span class="grow"></span><span class="sync" id="sync"></span></div><div class="hv" style="font-size:26px;font-weight:600;margin-top:22px">'+title+'</div></div></header>';
 }
@@ -2025,6 +2033,7 @@ function renderReport(){const ts=spMonthTx(),ex=ts.filter(t=>t.t!=='i'),tot=ex.r
   if(spRepCat&&by[spRepCat])h+='<div class="spday"><b>'+esc(spCat(spRepCat).n)+'</b><button class="lnk" data-act="sp-repcat" data-c="">Bỏ lọc</button></div>'+spList(ex.filter(t=>t.c===spRepCat));
   return h;}
 /* Thẻ đang chọn trên đầu trang: kỳ này đã chi bao nhiêu, hoàn bao nhiêu (tiền mặt: tháng này đã chi) */
+let spInfoOff=false;
 function spHeadPill(){const w=spWallet(spF.w);if(!w)return'';const today=todayISO();let line;
   if(w.kind==='cash'){const sum=allTx().filter(t=>t.w===w.id&&t.t!=='i'&&t.d.slice(0,7)===today.slice(0,7)).reduce((a,t)=>a+(+t.a||0),0);line='Tháng này đã chi <b>'+fmt(sum)+'đ</b>';}
   else{Object.keys(cbMemo).forEach(k=>delete cbMemo[k]);const o=cbCalc(w.id,periodOf(w.id,today)),h=cbHints(w.id,o),ps=h.lines.filter(x=>x.p).map(x=>x.p);
@@ -2536,7 +2545,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797189707';
+const APP_BUILD='1797191294';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||m[1]===APP_BUILD)return;const idle=!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
@@ -2655,7 +2664,7 @@ async function spClick2(a,b){switch(a){
   case'sp-catmore':openCatPick();return true;
   case'sp-day':{const d=dOf(spF.d)||dOf(todayISO());d.setDate(d.getDate()+(+b.getAttribute('data-d')));let v=isoD(d);if(v>todayISO())v=todayISO();spF.d=v;spMonth=v.slice(0,7);render();const g=$('spd-'+v);if(g&&v!==todayISO())setTimeout(()=>g.scrollIntoView({behavior:'smooth',block:'start'}),60);return true;}
   case'sp-sort':{const k=Object.keys(SP_SORTS),n=k[(k.indexOf(spSortMode())+1)%k.length];try{localStorage.setItem('sp-sort',n);}catch(e){}render();toast('Sắp xếp: '+SP_SORTS[n]);return true;}
-  case'sp-w':spF.w=b.getAttribute('data-id');spF.k='';spF.wp=true;render();if(scrollY>0)scrollTo({top:0,behavior:'smooth'});return true;
+  case'sp-w':{const wid=b.getAttribute('data-id');if(wid===spF.w&&spF.wp&&spTab==='book'){spInfoOff=!spInfoOff;render();return true;}spInfoOff=false;spF.w=wid;spF.k='';spF.wp=true;render();}if(scrollY>0)scrollTo({top:0,behavior:'smooth'});return true;
   case'sp-qsave':spQuickSave();return true;
   case'sp-qcancel':spQ={items:[],busy:false,msg:'',src:''};render();return true;
   case'sp-qdel':spQ.items.splice(+b.getAttribute('data-i'),1);drawQuick();return true;
