@@ -2,7 +2,9 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#00897B">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Sổ ví</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sổ ví">
@@ -721,6 +723,10 @@ body.padopen{padding-bottom:300px}body.padopen .tabbar{visibility:hidden}
 .hchips .spwar{background:rgba(255,255,255,.9)}
 .hero.hc,.hero.hc.bk{padding-bottom:6px;border-radius:0 0 16px 16px}
 @media (hover:none){.spcard:hover{background:var(--paper)!important;box-shadow:none!important}.spcard.full:hover{background:#D4E8E5!important}}
+/* thanh trạng thái iPhone cùng màu đầu trang */
+.hero{padding-top:calc(14px + env(safe-area-inset-top))!important}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--h1);z-index:45;pointer-events:none}
+.ov{padding-top:max(16px,calc(env(safe-area-inset-top) + 8px))}
 </style>
 </head>
 <body>
@@ -2503,7 +2509,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797187870';
+const APP_BUILD='1797188900';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||m[1]===APP_BUILD)return;const idle=!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
