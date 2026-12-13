@@ -411,7 +411,7 @@ main{padding-top:26px;padding-bottom:40px}
 .spday{display:flex;justify-content:space-between;align-items:center;margin:16px 4px 6px;font-size:14px}
 .spday b{color:var(--brand)}.spday span{font-weight:600;font-size:13px}
 .splist{background:var(--paper);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
-.spsw{position:relative;overflow:hidden}.spswa{position:absolute;right:0;top:0;bottom:0;display:flex;width:148px}
+.spsw{position:relative;overflow:hidden}.spswa{position:absolute;right:0;top:0;bottom:0;display:flex;width:148px;visibility:hidden}.spsw.open .spswa,.spsw.sw .spswa{visibility:visible}
 .spswa button{flex:1;border:0;color:#fff;font-size:12.5px;font-weight:600;display:grid;place-items:center;align-content:center;gap:3px;padding:0}.spswa button svg{width:20px;height:20px}
 .spswa .dup{background:#5C6BC0}.spswa .rm{background:#E53935}
 .spsw>.sptx{position:relative;z-index:1;background:var(--paper,#fff);transition:transform .2s ease;touch-action:pan-y}
@@ -2480,20 +2480,21 @@ async function spVoiceSave(b64,mime){const t0=Date.now(),sec=()=>((Date.now()-t0
   catch(e){setVoice('AI chưa chạy được: '+String((e&&e.message)||e).slice(0,160));}
   finally{const b2=$('spMic');if(b2)b2.classList.remove('busy');}}
 let spUndo=null,swOpen=null;
-function swClose(now){if(!swOpen)return false;const r=swOpen;swOpen=null;r.classList.remove('open');const x=r.querySelector('.sptx');if(x){x.style.transition=now?'none':'';x.style.transform='';}return true;}
+function swClose(now){if(!swOpen)return false;const r=swOpen;swOpen=null;r.classList.remove('open');setTimeout(()=>r.classList.remove('sw'),now?0:260);const x=r.querySelector('.sptx');if(x){x.style.transition=now?'none':'';x.style.transform='';}return true;}
 $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo=null;const k=txKey(t.d);(data.sp.tx[k]=data.sp.tx[k]||[]).push(t);touchTx(k);Object.keys(cbMemo).forEach(x=>delete cbMemo[x]);render();toast('Đã khôi phục giao dịch');});
 (()=>{let st=null;const W=148;
   document.addEventListener('touchstart',e=>{const row=e.target.closest&&e.target.closest('.spsw');if(swOpen&&swOpen!==row)swClose();if(!row||e.target.closest('.spswa'))return;const x=row.querySelector('.sptx'),t=e.touches[0];
     st={row,x,x0:t.clientX,y0:t.clientY,base:row.classList.contains('open')?-W:0,mode:''};},{passive:true});
   document.addEventListener('touchmove',e=>{if(!st)return;const t=e.touches[0],dx=t.clientX-st.x0,dy=t.clientY-st.y0;
-    if(!st.mode){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;st.mode=Math.abs(dx)>Math.abs(dy)?'h':'v';if(st.mode==='h')st.x.style.transition='none';}
+    if(!st.mode){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;st.mode=Math.abs(dx)>Math.abs(dy)?'h':'v';if(st.mode==='h'){st.x.style.transition='none';st.row.classList.add('sw');}}
     if(st.mode!=='h')return;e.preventDefault();const v=Math.max(-W-30,Math.min(0,st.base+dx));st.x.style.transform='translateX('+v+'px)';st.v=v;},{passive:false});
   document.addEventListener('touchend',()=>{if(!st)return;const s0=st;st=null;if(s0.mode!=='h')return;s0.x.style.transition='';
+    if(s0.mode==='h')setTimeout(()=>{if(!s0.row.classList.contains('open'))s0.row.classList.remove('sw');},260);
     if((s0.v||0)<-W/2){s0.x.style.transform='translateX(-'+W+'px)';s0.row.classList.add('open');swOpen=s0.row;s0.row._t=Date.now();}else{s0.x.style.transform='';s0.row.classList.remove('open');if(swOpen===s0.row)swOpen=null;}
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797187160';
+const APP_BUILD='1797187403';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||m[1]===APP_BUILD)return;const idle=!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
