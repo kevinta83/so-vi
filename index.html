@@ -2039,6 +2039,10 @@ function padKey(k){const op=/[+\-×÷]$/;
   padShow();}
 document.addEventListener('click',e=>{const p=$('spPad');if(!p||p.hidden)return;if(p.contains(e.target)||e.target.id==='spAmt')return;closePad(true);},true);
 app.addEventListener('click',e=>{if(e.target.id==='spAmt'&&PAD_TOUCH){e.target.blur();openPad();}});
+/* đang sửa giao dịch mà chạm ra vùng trống ngoài khung nhập và danh sách: bỏ sửa, giữ nguyên giao dịch cũ */
+document.addEventListener('click',e=>{if(!spF.id||!document.querySelector('.spf'))return;const t=e.target;if(!t||!t.closest||!document.body.contains(t))return;
+  if(t.closest('.spf,.sptx,.spsw,.hero,.tabbar,.nav,#spPad,.ov,#toast,#menu,button,a,input,select,textarea,label'))return;
+  spReset(true);render();});
 function spAmtHint(){const ai=$('spAmt');if(ai)amtFit();const el=$('spAmtHint');if(!el)return;const v=num(spF.amt);el.textContent=has(spF.amt)&&!isPlain(spF.amt)&&!isNaN(v)?'= '+fmt(v)+'đ':isNaN(v)?'Số tiền chưa đúng':'';el.classList.toggle('warn',isNaN(v));}
 function noAcc(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d');}
 function spSuggest(){const box=$('spSug');if(!box)return;const q=noAcc(spF.n.trim());if(!q){box.innerHTML='';return;}
@@ -2142,7 +2146,7 @@ async function spClick(a,b){
   case'sp-rule':spF.k=b.getAttribute('data-k');render();return true;
   case'sp-day':{const d=dOf(spF.d)||dOf(todayISO());d.setDate(d.getDate()+(+b.getAttribute('data-d')));spF.d=isoD(d);render();return true;}
   case'sp-save':spSave();return true;
-  case'sp-edit':{const r=b.closest('.spsw');if(r&&r._sw&&Date.now()-r._sw<450)return true;}if(swClose())return true;spEdit(b.getAttribute('data-id'));return true;
+  case'sp-edit':{const r=b.closest('.spsw');if(r&&r._sw&&Date.now()-r._sw<450)return true;}if(swClose())return true;if(spF.id&&spF.id===b.getAttribute('data-id')){spReset(true);render();return true;}spEdit(b.getAttribute('data-id'));return true;
   case'sp-dup':{const f=findTx(b.getAttribute('data-id'));swClose(true);if(!f)return true;const t=JSON.parse(JSON.stringify(f.t));t.i=uid();t.d=spF.d||todayISO();delete t.b;
     const k=txKey(t.d);(data.sp.tx[k]=data.sp.tx[k]||[]).push(t);touchTx(k);Object.keys(cbMemo).forEach(x=>delete cbMemo[x]);spNew={};spNew[t.i]=1;spMonth=t.d.slice(0,7);render();
     toast('Đã nhân bản: '+(t.n||spCat(t.c).n)+' '+fmt(+t.a)+'đ'+(t.d===todayISO()?' vào hôm nay':' vào '+ddmm(t.d)));return true;}
@@ -2489,7 +2493,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797186337';
+const APP_BUILD='1797186770';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||m[1]===APP_BUILD)return;const idle=!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
