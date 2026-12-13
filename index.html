@@ -723,10 +723,35 @@ body.padopen{padding-bottom:300px}body.padopen .tabbar{visibility:hidden}
 .hchips .spwar{background:rgba(255,255,255,.9)}
 .hero.hc,.hero.hc.bk{padding-bottom:6px;border-radius:0 0 16px 16px}
 @media (hover:none){.spcard:hover{background:var(--paper)!important;box-shadow:none!important}.spcard.full:hover{background:#D4E8E5!important}}
-/* thanh trạng thái iPhone cùng màu đầu trang */
-.hero{padding-top:calc(14px + env(safe-area-inset-top))!important}
-body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--h1);z-index:45;pointer-events:none}
-.ov{padding-top:max(16px,calc(env(safe-area-inset-top) + 8px))}
+/* nút mic nổi (Sổ, điện thoại) */
+.micf{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;width:54px;height:54px;border-radius:50%;border:1.5px solid rgba(0,137,123,.16);background:rgba(255,255,255,.12);color:rgba(0,105,92,.38);display:grid;place-items:center;padding:0;
+  -webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px);box-shadow:none;transition:background .15s,color .15s,transform .12s,box-shadow .15s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+.micf svg{width:25px;height:25px}
+.micf:active,.micf.on{background:#E53935;color:#fff;border-color:#E53935;transform:scale(1.15);box-shadow:0 4px 16px rgba(229,57,53,.45)}
+.micf.busy{background:var(--brand);color:#fff;border-color:var(--brand);opacity:.9;pointer-events:none;animation:micpulse 1s ease-in-out infinite}
+@keyframes micpulse{50%{transform:scale(.92)}}
+@media (min-width:1021px){.micf{display:none}}body.padopen .micf{display:none}
+/* tab Thẻ: ảnh thẻ và chữ to rõ hơn (theo app cũ), danh sách tràn ngang, không khung */
+.spcards{margin:8px -14px 0!important;border-radius:0!important;box-shadow:none!important;background:var(--paper)!important}
+.spcard{grid-template-columns:72px minmax(0,1fr) auto!important;gap:1px 12px!important;padding:8px 14px!important;border-radius:0!important}
+.spcard .cth{width:72px!important;height:46px!important;border-radius:6px!important;font-size:10px!important}
+.spcard .cn{font-size:15px;font-weight:700}.spcard .cn,.spcard .sv{line-height:20px}
+.spcard .sv{font-size:15px}.spcard>.cb{font-size:13.5px!important;font-weight:600;line-height:18px!important}
+.spcard .pd{font-size:13.5px;line-height:18px!important}
+.spcard .hint1{font-size:13px!important;line-height:18px!important}
+/* dải Kỳ này / Nhóm / Tra MCC: cùng cao, cùng bo, cách đầu trang */
+.spmbar{gap:8px!important;margin:14px 0 12px!important}
+.spmbar .b,.spmbar .spkl,.spmbar .spsel{height:36px!important;box-sizing:border-box;border:1px solid var(--line)!important;background:var(--paper)!important;box-shadow:none!important;border-radius:999px!important;font-size:13.5px!important;font-weight:600!important;color:var(--ink);padding:0 14px!important;display:inline-flex;align-items:center;gap:6px}
+.spmbar .b.icon{width:36px!important;padding:0!important;font-size:18px!important;font-weight:500!important;justify-content:center}
+.spmbar .spkl{min-width:92px}.spmbar .spkl b{font-size:13.5px!important;font-weight:600!important}
+.spmbar .spsort{margin-left:auto}.spmbar .mccbig svg{width:15px;height:15px;flex:none}
+/* khối xanh cân đối hơn: tiêu đề sát thanh trạng thái, ô thông tin thẻ thoáng hơn */
+.hero.hc{padding-top:max(10px,calc(env(safe-area-inset-top) - 4px))!important}
+.hwal{margin-top:9px!important;padding:10px 12px!important;gap:12px!important;border-radius:14px!important}
+.hwal .cth{width:52px!important;height:34px!important}.hwal .cth.cash{font-size:24px!important}
+.hwn{font-size:16px!important;line-height:21px}.hwl{font-size:13.5px!important;line-height:19px;margin-top:1px}
+.hchips{margin-top:8px!important}
+.hero.hc,.hero.hc.bk{padding-bottom:9px!important}
 </style>
 </head>
 <body>
@@ -2010,7 +2035,7 @@ function spEnsureW(){if(!spF.w||!spWallet(spF.w))spF.w=spWallet('cash')?'cash':(
 function wFull(w){const c=(spCfg().cards||{})[w.id],l=c&&c.l4?String(c.l4):'';return w.name+(l&&!String(w.name).includes(l)?' '+l:'');}
 function renderSpend(){ensureSpCfg();Object.keys(cbMemo).forEach(k=>delete cbMemo[k]);
   spEnsureW();
-  return'<main class="wrap page sp">'+(spTab==='cards'?renderCards():spTab==='report'?renderReport():renderBook())+'</main>';}
+  return'<main class="wrap page sp">'+(spTab==='cards'?renderCards():spTab==='report'?renderReport():renderBook())+'</main>'+(spTab==='book'?'<button type="button" id="spMicF" class="micf" data-act="sp-mic" aria-label="Giữ để nói khoản chi">'+IC.mic+'</button>':'');}
 /* ---- thao tác ---- */
 function amtW(v){const s=String(v||'0'),i=$('spAmt');try{if(i){const cs=getComputedStyle(i);let m=amtW.m;if(!m){m=amtW.m=document.createElement('span');m.setAttribute('aria-hidden','true');m.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre;padding:0;border:0';document.body.appendChild(m);}
   ['fontFamily','fontSize','fontWeight','fontStyle','letterSpacing','fontVariantNumeric','fontFeatureSettings','fontStretch'].forEach(k=>{m.style[k]=cs[k];});m.textContent=s;
@@ -2244,7 +2269,7 @@ const SP_TAGW=[[/online|truc tuyen|qua app|tren app|dat app|\bweb\b/,'online'],[
 const SP_ADV=/tam ung|cong tac|mua ho|mua giup|ung truoc|cho cty|cho cong ty|cong ty tra/;
 const tagMemo={};
 function kwOf(q){for(const k of SP_KW)if(k[0].test(q))return k;return null;}
-function tagsOf(text){const q=noAcc(text||'');if(!q)return[];if(tagMemo[q])return tagMemo[q];const T=new Set();
+function tagsOf(text){let q=noAcc(text||'');if(/^be(\s|$)/i.test(String(text||'').trim())||/(^|\s)(app|ứng dụng|qua|đi|gọi|đặt) be(\s|$)/i.test(text||''))q=q.replace(/\bbe\b/,'be car');if(!q)return[];if(tagMemo[q])return tagMemo[q];const T=new Set();
   SP_KW.forEach(k=>{if(k[0].test(q))k[2].forEach(x=>T.add(x));});SP_TAGW.forEach(([re,t])=>{if(re.test(q))T.add(t);});
   if(T.has('foreign')&&T.has('online'))T.add('foreignonline');if(T.has('movie')&&T.has('online'))T.add('ecom');
   return tagMemo[q]=[...T];}
@@ -2304,6 +2329,7 @@ function spParseOne(src){let s=' '+src.trim()+' ',q=noAcc(s);if(!q.trim())return
   if(/^(thu|nhan|luong|thuong|hoan tien|tra no|tra lai|nguoi ta tra)\b/.test(q)){it.t='i';it.c=/luong/.test(q)?'luong':/thuong/.test(q)?'thuong':/hoan tien|cashback/.test(q)?'hoan':/no|tra lai|tra/.test(q)?'thuno':'thukhac';it.w=wd?it.w:'cash';return it;}
   {const hd=spCats().filter(c=>c.t!=='i'&&c.n&&noAcc(c.n).length>2).sort((x,y)=>y.n.length-x.n.length).find(c=>{const cn=noAcc(c.n);return q.startsWith(cn+' ')||q===cn;});
     if(hd){const rest=it.n.slice(hd.n.length).replace(/^[\s,.:\-–]+/,'').trim();it.c=hd.id;if(rest)it.n=rest.charAt(0).toUpperCase()+rest.slice(1);it.why.push('danh mục do anh nói');spPickRule(it,null);return it;}}
+  if(/^be(\s|$)/i.test(it.n)||/(^|\s)(app|ứng dụng|qua|đi|gọi|đặt) be(\s|$)/i.test(it.n))q=q.replace(/\bbe\b/,'be car');/* app Be (không nhầm với "bé") */
   const lc=learnedCat(it.n),kw=kwOf(q);
   if(lc&&lc.e&&!lc.e.i){it.c=lc.c;it.why.push('danh mục đã học');}else if(kw){it.c=kw[1];it.why.push('từ khóa');}else if(lc&&!lc.e){it.c=lc.c;it.why.push('danh mục đã học');}else it.c='khac';
   if(SP_ADV.test(q)&&it.c!=='tu'){it.c='tu';it.why.push('tạm ứng');}
@@ -2332,7 +2358,7 @@ function spPrompt(text,local,audio){const cfg=spCfg(),L=spL();
   return'Bạn đọc câu ghi chi tiêu tiếng Việt (có thể do đọc giọng nói, sai chính tả) và tách thành giao dịch cho app sổ chi tiêu. Hôm nay là '+todayISO()+' ('+['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'][dOf(todayISO()).getDay()]+', tuần tính từ Thứ 2).\n'+
     'Ngày: nếu Kevin nói ngày (hôm qua, hôm kia, 2 hôm trước, 3 ngày trước, thứ 6 tuần trước, thứ 2 tuần này, chủ nhật, ngày 23 tháng 6, 23/6...) thì date là đúng ngày đó, tính từ hôm nay; ngày nói ở đầu áp dụng cho các khoản phía sau đến khi nói ngày khác; không bao giờ là ngày tương lai (ngày-tháng sau hôm nay thì là năm trước); không nói ngày thì date = hôm nay. Bỏ phần ngày khỏi note.\n'+
     'Danh mục (id=tên): '+cats+'\nVí/thẻ:\n'+ws+'\n'+SP_USAGE+'\n'+
-    'Quy tắc: số tiền "15K"=15000, "1tr2"=1200000, "2,5tr"=2500000, số trần dưới 1000 hiểu là nghìn. Không nói thẻ thì wallet="cash". Chọn rule là id mục hoàn tiền hợp nhất của thẻ đó theo nội dung (vd KFC + mDigi = mục ăn uống; Lazada/Grab/vé máy bay + StepUp = online; Shopee + StepUp không phải online), rule="-" nếu thẻ không hoàn khoản này, "" nếu ví không có mục hoàn. note: tên ngắn gọn khoản chi, bỏ số tiền và tên thẻ, luôn viết hoa chữ cái đầu ("Bánh bao" chứ không phải "bánh bao"); từ nào là tên riêng (tên người, quán, thương hiệu, địa danh, vd "Bánh mì Hậu", "Gà Mạnh Hoạch", "Phở Thìn", "KFC") thì viết hoa đúng tên riêng đó. Nếu khoản chi mở đầu bằng tên một danh mục (vd "Phải chi phúng đám ma bố Hiếu 300K", "Tạm ứng mua hộ anh Nam 500K", "Quà tặng sinh nhật vợ 1tr") thì bắt buộc dùng đúng danh mục đó, note là phần còn lại (vd "Phúng đám ma bố Hiếu"); nói danh mục không làm đổi ví, không nói thẻ vẫn là cash.\n'+
+    'Quy tắc: số tiền "15K"=15000, "1tr2"=1200000, "2,5tr"=2500000, số trần dưới 1000 hiểu là nghìn. Không nói thẻ thì wallet="cash". Chọn rule là id mục hoàn tiền hợp nhất của thẻ đó theo nội dung (vd KFC + mDigi = mục ăn uống; khoản qua ứng dụng như Grab, Be, Xanh SM, Gojek, Lazada, Tiki, vé máy bay + StepUp = online; Shopee, ShopeeFood + StepUp không phải online), rule="-" nếu thẻ không hoàn khoản này, "" nếu ví không có mục hoàn. note: tên ngắn gọn khoản chi, bỏ số tiền và tên thẻ, luôn viết hoa chữ cái đầu ("Bánh bao" chứ không phải "bánh bao"); từ nào là tên riêng (tên người, quán, thương hiệu, địa danh, vd "Bánh mì Hậu", "Gà Mạnh Hoạch", "Phở Thìn", "KFC") thì viết hoa đúng tên riêng đó. Nếu khoản chi mở đầu bằng tên một danh mục (vd "Phải chi phúng đám ma bố Hiếu 300K", "Tạm ứng mua hộ anh Nam 500K", "Quà tặng sinh nhật vợ 1tr") thì bắt buộc dùng đúng danh mục đó, note là phần còn lại (vd "Phúng đám ma bố Hiếu"); nói danh mục không làm đổi ví, không nói thẻ vẫn là cash.\n'+
     (ex?'Kevin đã từng ghi (ghi chú -> danh mục, mục hoàn theo thẻ):\n'+ex+'\n':'')+
     'App đoán sơ bộ: '+JSON.stringify(local.map(i=>({note:i.n,amount:i.a,cat:i.c,wallet:i.w,rule:i.k,date:i.d})))+'\n'+
     (audio?'Câu: nằm trong đoạn ghi âm đính kèm (Kevin nói tiếng Việt, có thể kèm tên thẻ). Nghe kỹ, ghi lại đúng lời vào "heard", rồi tách thành các khoản.\n'+
@@ -2413,6 +2439,7 @@ function bookRow(f){const cur=f.b||addDaysISO(f.d,1);
 function dayBox(d){const n=daysLeft(d),today=d>=todayISO();
   return'<div class="spbtcol"><span class="spbtl">Ngày chi tiêu</span><div class="spbtpill'+(n?' past':'')+'"><button type="button" class="spbtst" data-act="sp-day" data-d="-1" aria-label="Ngày trước">‹</button><label class="spbtdt"><span>'+(n===0?'Hôm nay':WD3[dOf(d).getDay()]+', '+ddmm(d))+'</span><input type="date" id="spDate" value="'+esc(d)+'" max="'+todayISO()+'" aria-label="Ngày chi tiêu"></label><button type="button" class="spbtst" data-act="sp-day" data-d="1" aria-label="Ngày sau"'+(today?' disabled':'')+'>›</button></div></div>';}
 function dateSq(d){const n=daysLeft(d);return'<label class="spdsq'+(n?' past':'')+'" title="Đổi ngày (xem hoặc nhập cho hôm khác)"><span class="w">'+['CN','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'][dOf(d).getDay()]+'</span><b>'+(+d.slice(8))+'</b><span class="m">'+(n===0?'Hôm nay':ddmm(d))+'</span><input type="date" id="spDate" value="'+esc(d)+'" max="'+todayISO()+'" aria-label="Ngày chi tiêu"></label>';}
+function micCls(c,on){['spMic','spMicF'].forEach(id=>{const b=$(id);if(b)b.classList.toggle(c,!!on);});}
 function setVoice(msg){spVoiceMsg=msg||'';const el=$('spVoice');if(el){el.textContent=spVoiceMsg;el.hidden=!spVoiceMsg;}}
 async function spSentenceSave(text){text=String(text||'').trim();if(!text)return;let items=spParse(text);
   const btn=document.querySelector('[data-act=sp-save]');
@@ -2454,7 +2481,7 @@ function webDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecogni
 (HOST==='claude'?Promise.resolve().then(()=>claude.use('dictation')):Promise.resolve(webDict())).then(d=>{if(!d)return;DICT=d;
   d.onFinal(({text})=>{const i=$('spNote');const cur=i?i.value:spF.n;spF.n=cur?cur+text:text.replace(/^\s+/,'');if(i)i.value=spF.n;});
   d.onPartial(({text})=>{if(text)setVoice('… '+text);});
-  d.onState(({state,reason})=>{spMicSt=state;const b=$('spMic');if(b)b.classList.toggle('on',state!=='idle');
+  d.onState(({state,reason})=>{spMicSt=state;micCls('on',state!=='idle');
     if(state==='listening')setVoice('Đang nghe… đọc ví dụ: Phở bò 40K, KFC 70K mDigi. Bấm micro lần nữa để xong.');
     if(state!=='idle')return;
     if(reason==='not_granted'||reason==='unavailable'||(reason==='error'&&HOST!=='claude')){if(HOST!=='claude')DICT=null;spKbMic();return;}
@@ -2475,11 +2502,11 @@ function recStart(){if(spRec)return;const st={chunks:[],up:false};spRec=st;if(HO
     if(st.up){recClean(st);spRec=null;setVoice('Đã bật micro. Giữ nút micro trong lúc nói, nói xong mới nhả.');return;}
     const src=st.ac.createMediaStreamSource(stream),pr=st.ac.createScriptProcessor(4096,1,1);st.src=src;st.pr=pr;st.rate=st.ac.sampleRate;st.t0=Date.now();
     pr.onaudioprocess=e=>{st.chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));if(Date.now()-st.t0>60000)recStop();};
-    src.connect(pr);pr.connect(st.ac.destination);spMicSt='listening';const b=$('spMic');if(b)b.classList.add('on');
+    src.connect(pr);pr.connect(st.ac.destination);spMicSt='listening';micCls('on',true);
     setVoice('Đang nghe… ví dụ: Phở bò 40K, KFC 70K mDigi. Nói xong nhả nút.');
   }).catch(()=>{recClean(st);spRec=null;setVoice('Chưa mở được micro. Vào Cài đặt iPhone > Safari > Micro để cho phép.');});}
 function recClean(st){try{st.pr&&st.pr.disconnect();st.src&&st.src.disconnect();}catch(e){}try{st.stream&&st.stream.getTracks().forEach(t=>t.stop());}catch(e){}try{st.ac&&st.ac.close();}catch(e){}}
-function recStop(){const st=spRec;if(!st)return;st.up=true;if(!st.t0)return;spRec=null;recClean(st);spMicSt='idle';const b=$('spMic');if(b)b.classList.remove('on');
+function recStop(){const st=spRec;if(!st)return;st.up=true;if(!st.t0)return;spRec=null;recClean(st);spMicSt='idle';micCls('on',false);
   if(Date.now()-st.t0<700||!st.chunks.length){setVoice('Giữ nút micro trong lúc nói, nói xong mới nhả.');return;}
   const wav=wavEncode(st.chunks,st.rate,16000);const fr=new FileReader();fr.onload=()=>spVoiceSave(String(fr.result).split(',')[1],'audio/wav');fr.readAsDataURL(wav);}
 function wavEncode(chunks,rate,to){let n=0;chunks.forEach(c=>n+=c.length);let all=new Float32Array(n);let o=0;chunks.forEach(c=>{all.set(c,o);o+=c.length;});{let a=0,z=n-1;while(a<n&&Math.abs(all[a])<0.02)a++;while(z>a&&Math.abs(all[z])<0.02)z--;const pd=Math.round(rate*0.3);a=Math.max(0,a-pd);z=Math.min(n,z+pd);if(z-a>rate*0.3){all=all.subarray(a,z);n=all.length;}}
@@ -2488,12 +2515,12 @@ function wavEncode(chunks,rate,to){let n=0;chunks.forEach(c=>n+=c.length);let al
   w(0,'RIFF');d.setUint32(4,36+pcm.length*2,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,to,true);d.setUint32(28,to*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,pcm.length*2,true);
   new Int16Array(buf,44).set(pcm);return new Blob([buf],{type:'audio/wav'});}
 function jsonLoose(t){t=String(t||'').replace(/```json|```/g,'').trim();const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)return null;try{return JSON.parse(t.slice(a,b+1));}catch(e){return null;}}
-async function spVoiceSave(b64,mime){const t0=Date.now(),sec=()=>((Date.now()-t0)/1000).toFixed(1).replace('.',',')+' giây';setVoice('AI đang nghe và tách khoản chi…');const b=$('spMic');if(b)b.classList.add('busy');
+async function spVoiceSave(b64,mime){const t0=Date.now(),sec=()=>((Date.now()-t0)/1000).toFixed(1).replace('.',',')+' giây';setVoice('AI đang nghe và tách khoản chi…');micCls('busy',true);
   try{const txt=await Promise.race([gs('aiVoice',b64,mime,spPrompt('',[],true)),new Promise((_,rj)=>setTimeout(()=>rj(new Error('quá 90 giây chưa có trả lời từ Apps Script')),90000))]),res=jsonLoose(txt),items=res&&spFromAI(res,[]);
-    if(!items){setVoice('AI chưa nghe ra khoản chi nào'+(res&&res.heard?': “'+res.heard+'”':'')+'. Giữ nút và nói lại, ví dụ: Phở bò 40K.');return;}
+    if(!items){toast('AI chưa nghe ra khoản chi nào, giữ nút và nói lại');setVoice('AI chưa nghe ra khoản chi nào'+(res&&res.heard?': “'+res.heard+'”':'')+'. Giữ nút và nói lại, ví dụ: Phở bò 40K.');return;}
     spSaveItems(items);setVoice((res.heard?'Nghe được: “'+String(res.heard).slice(0,140)+'”':'Đã nhập')+' · '+sec());}
-  catch(e){setVoice('AI chưa chạy được: '+String((e&&e.message)||e).slice(0,160));}
-  finally{const b2=$('spMic');if(b2)b2.classList.remove('busy');}}
+  catch(e){setVoice('AI chưa chạy được: '+String((e&&e.message)||e).slice(0,160));toast('AI chưa chạy được: '+String((e&&e.message)||e).slice(0,100));}
+  finally{micCls('busy',false);}}
 let spUndo=null,swOpen=null;
 function swClose(now){if(!swOpen)return false;const r=swOpen;swOpen=null;r.classList.remove('open');setTimeout(()=>r.classList.remove('sw'),now?0:260);const x=r.querySelector('.sptx');if(x){x.style.transition=now?'none':'';x.style.transform='';}return true;}
 $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo=null;const k=txKey(t.d);(data.sp.tx[k]=data.sp.tx[k]||[]).push(t);touchTx(k);Object.keys(cbMemo).forEach(x=>delete cbMemo[x]);render();toast('Đã khôi phục giao dịch');});
@@ -2509,16 +2536,16 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797188900';
+const APP_BUILD='1797189707';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||m[1]===APP_BUILD)return;const idle=!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
     if(force||idle)location.replace(location.pathname+'?v='+m[1]);else toast('Có bản mới, mở lại app để cập nhật');}).catch(()=>{busy=false;});};
   setTimeout(()=>chk(false),1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk(false);});})();
 const MIC_HOLD=HOST!=='claude';
-document.addEventListener('pointerdown',e=>{if(!MIC_HOLD)return;const b=e.target.closest&&e.target.closest('#spMic');if(!b)return;e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(err){}recStart();});
+document.addEventListener('pointerdown',e=>{if(!MIC_HOLD)return;const b=e.target.closest&&e.target.closest('#spMic,#spMicF');if(!b)return;e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(err){}recStart();});
 ['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,e=>{if(!MIC_HOLD||!spRec)return;recStop();}));
-document.addEventListener('contextmenu',e=>{if(MIC_HOLD&&e.target.closest&&e.target.closest('#spMic'))e.preventDefault();});
+document.addEventListener('contextmenu',e=>{if(MIC_HOLD&&e.target.closest&&e.target.closest('#spMic,#spMicF'))e.preventDefault();});
 /* ---- gợi ý chi thêm bao nhiêu để hoàn đủ ---- */
 function K(v){v=Math.max(0,v);return v>=1e6&&v%1e6===0?fmt(v/1e6)+'tr':fmt(Math.ceil(v/1e3))+'K';}
 /* số tiền gọn kiểu Kevin: 14tr325K, 15tr, 700K */
