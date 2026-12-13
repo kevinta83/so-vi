@@ -2416,10 +2416,18 @@ async function spSentenceSave(text){text=String(text||'').trim();if(!text)return
         const ai=spFromAI(res,items);if(ai)items=ai;}catch(e){}}}
   if(!items.length){if(btn){btn.disabled=false;btn.innerHTML=IC.check+'Lưu';}toast('Chưa thấy số tiền. Ví dụ: Phở 40K, hoặc KFC 70K mDigi');return;}
   spSaveItems(items);}
+/* Học cách viết từ giao dịch cũ (không dùng AI): ghi chú trùng hoặc chứa cụm đã từng ghi thì chép đúng cách viết cũ, vd "banh mi hau" -> "Bánh mì Hậu" */
+function spFixCase(n){n=String(n||'').normalize('NFC').trim();if(!n)return n;const nk=x=>noAcc(x).replace(/\s+/g,' ').trim();
+  const m={};allTx().slice().sort((a,b)=>a.d<b.d?-1:1).forEach(t=>{if(t.n){const v=String(t.n).normalize('NFC').trim();m[nk(v)]=v;}});
+  const q=nk(n);if(m[q])return m[q];
+  let s=n.replace(/\s+/g,' '),qs=noAcc(s);
+  Object.keys(m).filter(k=>k.indexOf(' ')>0&&k.length>=5&&k!==q).sort((a,b)=>b.length-a.length).forEach(k=>{let i=0;
+    while((i=qs.indexOf(k,i))>-1){const e=i+k.length;if((i===0||qs[i-1]===' ')&&(e===qs.length||qs[e]===' ')){const v=m[k];if(v.length===k.length){s=s.slice(0,i)+v+s.slice(e);qs=noAcc(s);}i=e;}else i++;}});
+  return s;}
 function spSaveItems(items){
   const pick=spF.wp&&spF.w&&spF.w!=='cash'?spF.w:null;spNew={};let tot=0;
   items.forEach(it=>{if(pick&&it.w==='cash'){it.w=pick;spPickRule(it,null);}if(!it.dx&&spF.d!==todayISO())it.d=spF.d;
-    const t={i:uid(),d:it.d,a:it.a,t:it.t,c:it.c,w:it.w};if(it.n){const nn=String(it.n).trim();t.n=(nn.charAt(0).toLocaleUpperCase('vi')+nn.slice(1)).slice(0,80);}if(it.t==='e'&&it.k)t.k=it.k;
+    const t={i:uid(),d:it.d,a:it.a,t:it.t,c:it.c,w:it.w};if(it.n){const nn=spFixCase(it.n);t.n=(nn.charAt(0).toLocaleUpperCase('vi')+nn.slice(1)).slice(0,80);}if(it.t==='e'&&it.k)t.k=it.k;
     const k=txKey(t.d);(data.sp.tx[k]=data.sp.tx[k]||[]).push(t);touchTx(k);spLearn(t);spNew[t.i]=1;tot+=t.a;});
   Object.keys(cbMemo).forEach(k=>delete cbMemo[k]);spMonth=items[items.length-1].d.slice(0,7);spF.n='';spF.k='';spF.wp=false;setVoice('');render();
   toast(items.length>1?'Đã lưu '+items.length+' khoản, tổng '+fmt(tot)+'đ. Sai thì bấm vào dòng để sửa.':'Đã lưu: '+(items[0].n||spCat(items[0].c).n)+' '+fmt(items[0].a)+'đ · '+(spWallet(items[0].w)||{}).name);}
@@ -2494,7 +2502,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797187403';
+const APP_BUILD='1797187665';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||m[1]===APP_BUILD)return;const idle=!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
