@@ -720,6 +720,7 @@ body.padopen{padding-bottom:300px}body.padopen .tabbar{visibility:hidden}
 .hchips .spw .cth{box-shadow:0 1px 3px rgba(0,0,0,.25)}.hchips .spw.on .cth{box-shadow:0 0 0 2.5px #FFD54F!important}
 .hchips .spwar{background:rgba(255,255,255,.9)}
 .hero.hc,.hero.hc.bk{padding-bottom:6px;border-radius:0 0 16px 16px}
+@media (hover:none){.spcard:hover{background:var(--paper)!important;box-shadow:none!important}.spcard.full:hover{background:#D4E8E5!important}}
 </style>
 </head>
 <body>
@@ -2502,7 +2503,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797187665';
+const APP_BUILD='1797187870';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||m[1]===APP_BUILD)return;const idle=!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
