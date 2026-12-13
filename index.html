@@ -2488,6 +2488,13 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     if((s0.v||0)<-W/2){s0.x.style.transform='translateX(-'+W+'px)';s0.row.classList.add('open');swOpen=s0.row;s0.row._t=Date.now();}else{s0.x.style.transform='';s0.row.classList.remove('open');if(swOpen===s0.row)swOpen=null;}
     s0.row._sw=Date.now();});
 })();
+/* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
+const APP_BUILD='1797186337';
+(()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
+  const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
+    if(!m||m[1]===APP_BUILD)return;const idle=!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
+    if(force||idle)location.replace(location.pathname+'?v='+m[1]);else toast('Có bản mới, mở lại app để cập nhật');}).catch(()=>{busy=false;});};
+  setTimeout(()=>chk(false),1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk(false);});})();
 const MIC_HOLD=HOST!=='claude';
 document.addEventListener('pointerdown',e=>{if(!MIC_HOLD)return;const b=e.target.closest&&e.target.closest('#spMic');if(!b)return;e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(err){}recStart();});
 ['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,e=>{if(!MIC_HOLD||!spRec)return;recStop();}));
