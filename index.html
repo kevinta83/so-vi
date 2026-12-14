@@ -815,6 +815,12 @@ body.padopen{padding-bottom:300px}body.padopen .tabbar{visibility:hidden}
 .hk{margin:0}.hk>div{font-size:14px;line-height:21px;color:#7A5A00}.hk b{font-weight:700;color:#B35C00;font-variant-numeric:tabular-nums}.hkl1 b{color:#0B1715}
 
 .senm{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:8px}.senm.nol4{grid-template-columns:1fr}.senm input{min-width:0;text-overflow:ellipsis}.setopf .row2:empty{display:none}
+
+/* 14/12: ô trong Thiết lập thẻ cao bằng nhau, ô giờ không tràn khung trên iPhone */
+.secf input:not([type=checkbox]):not([type=file]),.secf select{height:42px!important;box-sizing:border-box;line-height:1.2;margin:0}
+.secf input[type=time]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;text-align:left;min-width:0;max-width:100%}
+.secf input[type=time]::-webkit-date-and-time-value{text-align:left}
+.seremo{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)!important}.seremo label,.row3 label{min-width:0}
 </style>
 </head>
 <body>
@@ -1889,7 +1895,7 @@ const SP_PRESETS={
     {id:'k',n:'Khác',r:[0.1],c:[0],cats:['*']},{id:'no',n:'Loại trừ (điện nước, viễn thông, ví)',r:[0],c:[0],cats:[],tags:['utility','telecom','ewallet']}],
     note:'Điểm U-Point (đổi trên OneU), tính theo tháng dương lịch. Mức 12%/6% cần chuyển từ 40tr/tháng vào Lương+ (áp dụng tháng sau). Lương+ 20–40tr: 10%/4%, tối đa 700k. Không Lương+: 8%/2%, tối đa 500k.'},
   mdigi:{label:'MSB mDigi',re:/mdigi/i,stmtDay:20,cycle:'stmt',tiers:[],cap:3e5,minSpend:0,minTx:0,rules:[
-    {id:'fb',n:'Ăn uống, fastfood (MCC 5812–5814)',r:[20],c:[0],cats:['an'],tags:['food']}],
+    {id:'fb',n:'Ăn uống, fastfood',r:[20],c:[0],cats:['an'],tags:['food']}],
     note:'20% lĩnh vực đã chọn, tối đa 300k/kỳ sao kê, tức chi đủ 1,5tr ăn uống. ShopeeFood mang mã MCC ẩm thực nên được tính. Đổi lĩnh vực trong app MSB.'},
   msbonline:{label:'MSB Visa Online',re:/visa online/i,stmtDay:25,cycle:'stmt',tiers:[],cap:3e5,minSpend:3e6,minTx:0,rules:[
     {id:'ec',n:'Shopee, Lazada, TikTok, vé phim online',r:[10],c:[0],cats:[],tags:['ecom']}],
@@ -1917,7 +1923,11 @@ function ensureSpCfg(){
   cfg.ver=3;data.sp.cfg=cfg;touch('sp-cfg');return cfg;
 }
 /* bản đầu chưa có nhãn: chép nhãn từ mẫu, VIB Max bật cả 5 lĩnh vực */
-function spMigrate(cfg){if(cfg.ver>=6)return cfg;if(cfg.ver>=4){/* chỉ chạy bước v5, v6 */}else if(!(cfg.ver>=3)){if(!(cfg.ver>=2)){
+function spMigrate(cfg){cfg=spMigrate6(cfg);
+  /* v7 (14/12): tên mục hoàn tiền không ghi MCC (MCC chỉ dùng khi Tra MCC) */
+  if(!(cfg.ver>=7)){Object.keys(cfg.cards||{}).forEach(id=>{const c=cfg.cards[id];(c&&c.rules||[]).forEach(r=>{if(r&&typeof r.n==='string')r.n=r.n.replace(/\s*\(MCC[^)]*\)\s*$/,'');});});cfg.ver=7;touch('sp-cfg');}
+  return cfg;}
+function spMigrate6(cfg){if(cfg.ver>=6)return cfg;if(cfg.ver>=4){/* chỉ chạy bước v5, v6 */}else if(!(cfg.ver>=3)){if(!(cfg.ver>=2)){
   Object.keys(cfg.cards||{}).forEach(id=>{const c=cfg.cards[id],p=c&&c.preset&&spPreset(c.preset);if(!p)return;
     if(['vibmax','prime','amex','spark'].includes(c.preset)){c.rules=p.rules;}else c.rules.forEach(r=>{const q=p.rules.find(x=>x.id===r.id);if(q){if(q.tags)r.tags=q.tags;if(q.xt)r.xt=q.xt;}});
     if(has(p.goal))c.goal=p.goal;c.note=p.note;});}
@@ -2608,7 +2618,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797225262';
+const APP_BUILD='1797228426';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||m[1]===APP_BUILD)return;const idle=!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
