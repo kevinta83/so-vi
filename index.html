@@ -3209,16 +3209,16 @@ function spMic(){const i=$('spNote');
 let spRec=null;
 function recStart(){if(spRec)return;const st={chunks:[],up:false};spRec=st;if(HOST==='gas'&&!(recStart.w>Date.now()-240000)){recStart.w=Date.now();gs('appUrl').catch(()=>{});}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){spRec=null;spKbMic();return;}
-  try{st.ac=new AC();st.ac.resume&&st.ac.resume();}catch(e){spRec=null;spKbMic();return;}
+  try{recBeepInit();st.ac=recAC||new AC();st.shared=st.ac===recAC;st.ac.resume&&st.ac.resume();}catch(e){spRec=null;spKbMic();return;}
   setVoice('Đang mở micro…');recHud('wait');
   navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}}).then(stream=>{st.stream=stream;
     if(st.up&&!st.tap){recClean(st);spRec=null;recHud('');setVoice('Đã bật micro. Giữ nút micro hoặc chạm 1 lần rồi nói.');return;}
     const src=st.ac.createMediaStreamSource(stream),pr=st.ac.createScriptProcessor(4096,1,1);st.src=src;st.pr=pr;st.rate=st.ac.sampleRate;st.t0=Date.now();
     pr.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0);if(Date.now()-st.t0<200)return;let q=0;for(let i=0;i<d.length;i+=8)q+=d[i]*d[i];st.lv=Math.sqrt(q/(d.length/8));st.chunks.push(new Float32Array(d));if(Date.now()-st.t0>60000)recStop();};
-    src.connect(pr);pr.connect(st.ac.destination);if(st.ac.state!=='running'){try{st.ac.resume();}catch(e){}}if(window.MediaRecorder){try{st.mb=[];st.mr=new MediaRecorder(stream);st.mr.ondataavailable=e=>{if(e.data&&e.data.size)st.mb.push(e.data);};st.mr.start(250);}catch(e){st.mr=null;}}spMicSt='listening';micCls('on',true);recBeep(true);recHud('on');st.iv=setInterval(()=>recHudTick(st),120);
+    src.connect(pr);pr.connect(st.ac.destination);if(st.ac.state!=='running'){try{st.ac.resume();}catch(e){}}setTimeout(()=>{if(spRec!==st||st.chunks.length||!window.MediaRecorder)return;try{st.ac.resume&&st.ac.resume();st.mb=[];st.mr=new MediaRecorder(stream);st.mr.ondataavailable=e=>{if(e.data&&e.data.size)st.mb.push(e.data);};st.mr.start(250);}catch(e){st.mr=null;}},900);spMicSt='listening';micCls('on',true);recBeep(true);recHud('on');st.iv=setInterval(()=>recHudTick(st),120);
     setVoice('Đang nghe… ví dụ: Phở bò 40K, KFC 70K mDigi. Nói xong nhả nút.');
   }).catch(()=>{recClean(st);spRec=null;recHud('');(setVoice(''),toast('Chưa mở được micro. Vào Cài đặt iPhone > Safari > Micro để cho phép.'));});}
-function recClean(st){try{st.pr&&st.pr.disconnect();st.src&&st.src.disconnect();}catch(e){}try{st.stream&&st.stream.getTracks().forEach(t=>t.stop());}catch(e){}try{st.ac&&st.ac.close();}catch(e){}}
+function recClean(st){try{st.pr&&st.pr.disconnect();st.src&&st.src.disconnect();}catch(e){}try{st.stream&&st.stream.getTracks().forEach(t=>t.stop());}catch(e){}try{st.ac&&!st.shared&&st.ac.close();}catch(e){}}
 function recStop(){const st=spRec;if(!st)return;st.up=true;if(!st.t0)return;spRec=null;clearInterval(st.iv);const dur=Date.now()-st.t0,mr=st.mr;
   const done=()=>{if(st.fin)return;st.fin=true;recClean(st);spMicSt='idle';micCls('on',false);recBeep(false);setVoice('');
     if(dur<900){recHud('');toast('Nói hơi ngắn. Giữ nút micro trong lúc nói, hoặc chạm 1 lần, nói, rồi chạm lại.');return;}
@@ -3260,7 +3260,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797264822';
+const APP_BUILD='1797266943';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||!(+m[1]>+APP_BUILD))return;const idle=!spRec&&!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
