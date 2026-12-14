@@ -1027,6 +1027,7 @@ body.padopen{padding-bottom:300px}body.padopen .tabbar{visibility:hidden}
 .td4 .grp4 .rw .ck{width:44px}
 .td4 .grp4 .rw{grid-template-columns:44px minmax(0,1fr) auto}
 .td4 .grp4 .rwm{padding-right:14px}
+html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 </style>
 </head>
 <body>
@@ -3023,7 +3024,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797241141';
+const APP_BUILD='1797250010';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||m[1]===APP_BUILD)return;const idle=!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
