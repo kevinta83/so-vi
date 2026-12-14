@@ -2997,8 +2997,8 @@ function learnedCat(note){const L=spL(),key=noteKey(note);if(!key)return null;if
   const v={};key.split(' ').forEach(w=>{const o=L.t[w];if(o)for(const c in o)v[c]=(v[c]||0)+o[c];});
   const best=Object.keys(v).sort((a,b)=>v[b]-v[a])[0];return best&&v[best]>=2?{c:best,how:'đã học'}:null;}
 /* ---- đọc câu: "KFC 70K mDigi", "Sạc dự phòng Lazada 450K Stepup", "Phở 15k, cà phê 30k hôm qua" ---- */
-const SP_ALIAS=[['stepup',/step ?up|xtep ?up|stepop/],['mdigi',/m ?digi|em ?di ?gi|emdigi/],['amex',/amex|american|sacom(bank)?/],['spark',/spark|\btcb\b|techcom(bank)?/],
-  ['vibmax',/\bvib\b|max ?card|\bmax\b/],['uob',/\buob\b|prvi|u o b/],['prime',/prime|vp ?debit|ghi no/],['msbonline',/visa online|msb online|msb visa/]];
+const SP_ALIAS=[['stepup',/step ?up|xtep ?up|stepop|\b(x ?)?tep ?(up|ap|op)\b|\bstep ?ap\b|\bstip ?up\b|\bxi ?tep\b/],['mdigi',/m ?digi|em ?di ?(gi|zi|ji|di|dz)|emdigi|\bm ?di ?(zi|ji)\b|\bm ?d ?[zg]\b|\bmdz\b|\bmidi ?gi\b/],['amex',/amex|american|sacom(bank)?|\b(e|a) ?mex\b|\bamec\b/],['spark',/spark|\btcb\b|techcom(bank)?|\bx ?pac\b|\bxi ?pac\b|\bspac\b|\bsparc\b|\bx ?park\b/],
+  ['vibb',/boundless|\bbao ?les+\b|\bbaun ?les+\b/],['vibmax',/\bvib\b|max ?card|\bmax\b/],['uob',/\buob\b|prvi|u o b/],['prime',/prime|vp ?debit|ghi no|\bpraim\b|\bpram\b/],['msbonline',/visa online|msb online|msb visa|vi ?sa on ?lai/]];
 function walletOfText(q){const ws=spWallets(),cards=spCfg().cards;
   for(const [k,re] of SP_ALIAS){const m=q.match(re);if(!m)continue;const w=ws.find(w=>cards[w.id]&&cards[w.id].preset===k);if(w)return{w:w.id,hit:m[0]};}
   for(const w of ws){if(w.id==='cash')continue;const toks=noAcc(w.name).split(/[^a-z0-9]+/).filter(x=>x.length>=4&&!['visa','card','debit','platinum','the'].includes(x));
@@ -3078,7 +3078,7 @@ function spFromAI(res,local){const arr=res&&Array.isArray(res.items)?res.items:n
     it.a=Math.round(+x.amount)>0?Math.round(+x.amount):lo.a;if(!(it.a>0))return;
     it.t=x.type==='i'?'i':'e';it.c=spCats(it.t).some(c=>c.id===x.cat)?x.cat:(lo.c&&spCats(it.t).some(c=>c.id===lo.c)?lo.c:(it.t==='i'?'thukhac':'khac'));
     it.w=spWallets().some(w=>w.id===x.wallet)?x.wallet:(lo.w||'cash');it.d=/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')&&x.date<=todayISO()?x.date:(lo.d||todayISO());it.dx=it.d!==todayISO()||lo.dx;
-    it.n=String(x.note||lo.n||'').trim().slice(0,80);const c=spCardCfg(it.w);
+    it.n=String(x.note||lo.n||'').trim().slice(0,80);if(it.w==='cash'&&it.n){const wd=walletOfText(noAcc(it.n));if(wd){it.w=wd.w;it.n=cut(it.n,noAcc(it.n),wd.hit).replace(/\s{2,}/g,' ').trim()||it.n;}}const c=spCardCfg(it.w);
     it.k=it.t==='e'&&c?(x.rule==='-'?'-':c.rules.some(r=>r.id===x.rule)?x.rule:''):'';if(it.t==='e'&&c&&!it.k)spPickRule(it,null);out.push(it);});
   return out.length?out:null;}
 async function spQuickRun(){const inp=$('spQ');const text=(inp?inp.value:'').trim();if(!text){toast('Gõ hoặc đọc một câu, ví dụ: KFC 70K mDigi');if(inp)inp.focus();return;}
@@ -3260,7 +3260,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797267106';
+const APP_BUILD='1797267661';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||!(+m[1]>+APP_BUILD))return;const idle=!spRec&&!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
