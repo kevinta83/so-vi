@@ -496,7 +496,7 @@ main{padding-top:26px;padding-bottom:40px}
 .igr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:2px 14px 6px}
 .ig{position:relative;display:grid;justify-items:center;gap:4px;padding:10px 3px 8px;border-radius:13px;border:1.5px solid #EEF2F1;background:none;font-size:11px;color:var(--ink2);line-height:1.2;text-align:center}
 .ig svg{width:26px;height:26px}.ig .em{font-size:24px;line-height:26px}.ig b{font-size:22px;line-height:26px;font-weight:400}.ig.on{border-color:var(--brand);background:#F2FAF9}.ig.add{border-style:dashed;border-color:var(--brand);color:var(--brand);font-weight:600}
-.igx{position:absolute;top:2px;right:4px;font-style:normal;color:var(--ink3);font-size:11px;padding:2px}
+.igrs{display:block;margin:10px auto 0;font-size:12.5px}.igx{position:absolute;top:2px;right:4px;font-style:normal;color:var(--ink3);font-size:11px;padding:2px}
 .tsmk{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:6px 20px}.tsmk input{border:1.5px solid var(--line);border-radius:12px;padding:10px;font-size:15px;background:var(--soft)}.tsmk #tdIcE{font-size:28px;text-align:center;border-color:var(--brand);background:var(--paper)}
 .spcard .hint1.rem{color:#fff!important;background:linear-gradient(90deg,#E5484D,#F57C00);border-radius:7px;padding:1px 7px;font-weight:600!important}
 .tdfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 6px 2px;color:var(--ink3);font-size:13px}
@@ -1793,9 +1793,11 @@ function tdRepCustom(){const p=tdS.rep||{n:1,u:'w',wd:[]},dd=dOf($('tdDue').valu
     '<p class="tsn" id="tdRepSum"></p>','<button class="lnk" data-tds="repset">Đặt</button>');tdRepSum();}
 function tdRepSum(){const p=tdS.repTmp,e=$('tdRepSum');if(!p||!e)return;p.n=+$('tdRepN').value||1;p.u=$('tdRepU').value;$('tdRepD').hidden=p.u!=='w';e.textContent=repText({repeat:'custom',rep:p});}
 function tdIconSheet(){const c=tdIcons(),cur=tdS.icon;
-  tdSubOpen('Chọn icon','<div class="igr">'+Object.keys(TDI).map(k=>'<button class="ig'+(cur===k?' on':'')+'" data-tds="icon" data-v="'+k+'">'+TDI[k].s+'<span>'+TDI[k].n+'</span></button>').join('')+
+  const hd=tdHidden();
+  tdSubOpen('Chọn icon','<div class="igr">'+Object.keys(TDI).filter(k=>!hd.includes(k)).map(k=>'<button class="ig'+(cur===k?' on':'')+'" data-tds="icon" data-v="'+k+'">'+TDI[k].s+'<span>'+TDI[k].n+'</span><i class="igx" data-tds="icondelb" data-v="'+k+'" role="button" aria-label="Xóa icon">✕</i></button>').join('')+
     c.map((x,i)=>'<button class="ig'+(cur===x.e?' on':'')+'" data-tds="icon" data-v="'+esc(x.e)+'"><span class="em">'+esc(x.e)+'</span><span>'+esc(x.n||'')+'</span><i class="igx" data-tds="icondel" data-i="'+i+'" role="button" aria-label="Xóa icon">✕</i></button>').join('')+
-    '<button class="ig add" data-tds="iconmk"><b>＋</b><span>Tạo icon</span></button>'+(cur?'<button class="ig" data-tds="icon" data-v=""><b>⌀</b><span>Bỏ icon</span></button>':'')+'</div>');}
+    '<button class="ig add" data-tds="iconmk"><b>＋</b><span>Tạo icon</span></button>'+(cur?'<button class="ig" data-tds="icon" data-v=""><b>⌀</b><span>Bỏ icon</span></button>':'')+'</div>'+(hd.length?'<button class="lnk igrs" data-tds="iconrs">Khôi phục '+hd.length+' icon có sẵn đã xóa</button>':''));}
+function tdHidden(){const h=data.settings.tdHide;return Array.isArray(h)?h.filter(k=>TDI[k]):[];}
 function tdIconMake(){tdSubOpen('Tạo icon mới','<div class="tsmk"><input id="tdIcE" maxlength="8" placeholder="🙂" aria-label="Icon, chọn từ bàn phím emoji" autocomplete="off"><input id="tdIcN" maxlength="24" placeholder="Nhãn, ví dụ: Hiếu hỉ" aria-label="Nhãn" autocomplete="off"></div><p class="tsn">Bấm ô vuông, mở bàn phím emoji của iPhone và chọn 1 icon. Icon mới thêm vào cuối bộ icon.</p>','<button class="lnk" data-tds="iconadd">Thêm</button>');setTimeout(()=>{const e=$('tdIcE');if(e)e.focus();},60);}
 async function tdSubAct(b){const a=b.getAttribute('data-tds'),v=b.getAttribute('data-v');
   if(a==='close')return tdSubClose();
@@ -1810,6 +1812,8 @@ async function tdSubAct(b){const a=b.getAttribute('data-tds'),v=b.getAttribute('
   else if(a==='iconmk')return tdIconMake();
   else if(a==='iconadd'){const e=($('tdIcE').value||'').trim(),n=($('tdIcN').value||'').trim();if(!e){toast('Chọn 1 icon trước');return;}
     const L=tdIcons();if(!L.some(x=>x.e===e)){L.push({e:[...e].slice(0,2).join(''),n});data.settings.tdIcons=L;touch('settings');}tdS.icon=[...e].slice(0,2).join('');tdSubClose();}
+  else if(a==='icondelb'){const k=v;if(TDI[k]&&await ask('Xóa icon','<p>Xóa icon '+esc(TDI[k].n)+' khỏi bộ icon? Việc đang dùng icon này vẫn giữ nguyên.</p>','Xóa',true)){const h=tdHidden();if(!h.includes(k))h.push(k);data.settings.tdHide=h;touch('settings');}return tdIconSheet();}
+  else if(a==='iconrs'){data.settings.tdHide=[];touch('settings');return tdIconSheet();}
   else if(a==='icondel'){const L=tdIcons(),x=L[+b.getAttribute('data-i')];if(x&&await ask('Xóa icon','<p>Xóa icon '+esc(x.e)+' '+esc(x.n||'')+' khỏi bộ icon? Việc đang dùng icon này vẫn giữ nguyên.</p>','Xóa',true)){L.splice(+b.getAttribute('data-i'),1);data.settings.tdIcons=L;touch('settings');}return tdIconSheet();}
   tdSyncRows();}
 /* ảnh thẻ: cắt giữa theo tỉ lệ thẻ ngân hàng 1,586 rồi thu về 400px */
@@ -2980,7 +2984,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797235612';
+const APP_BUILD='1797237537';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||m[1]===APP_BUILD)return;const idle=!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
