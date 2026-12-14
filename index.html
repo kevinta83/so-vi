@@ -1544,7 +1544,7 @@ function renderMore(){
     mi('sp-catsed',IC.book,'Danh mục chi tiêu','Thêm, đổi tên danh mục của Sổ chi tiêu')+'</div><div class="mlist">'+
     (HOST==='claude'?mi('transfer',IC.copy,'Chuyển sang Google Sheets','Sao chép toàn bộ dữ liệu để dán vào bản Google'):mi('transfer',IC.copy,'Chuyển sang bản Claude','Sao chép toàn bộ dữ liệu để dán vào bản Claude (cần gói Pro)'))+
     mi('paste-import',IC.down,'Dán dữ liệu từ bản kia','Nhận dữ liệu đã sao chép từ bản '+(HOST==='claude'?'Google Sheets':'Claude'))+
-    (WEB?mi('api-cfg',IC.link,'Kết nối Google Sheets','Đổi link Apps Script hoặc mã bí mật'):mi('links',IC.link,'Link bản Google Sheets',data.settings.gasUrl?'Đã lưu link':'Chưa có link'))+
+    (WEB?mi('api-cfg',IC.link,'Kết nối Google Sheets','Đổi link Apps Script hoặc mã bí mật')+mi('ai-pick',IC.mic,'AI nghe giọng nói',aiLabel()):mi('links',IC.link,'Link bản Google Sheets',data.settings.gasUrl?'Đã lưu link':'Chưa có link'))+
     mi('import',IC.doc,'Nhập dữ liệu từ file .json','Thay các tháng trùng bằng dữ liệu trong file')+'</div>'+
     (data.current?'<div class="mlist">'+mi('del-month',IC.trash,'Xóa '+monthLabel(data.current),'Không hoàn tác được','del')+'</div>':'')+
     '<p class="ver">'+(HOST==='gas'?'Đang lưu trong Google Sheets':noStore?'Bộ nhớ Claude không dùng được: chỉ lưu trên máy này':'Đang lưu trong bộ nhớ Claude')+'</p></main>';
@@ -2158,6 +2158,8 @@ app.addEventListener('click',async e=>{
     L.push('- Còn lại cho sinh hoạt: '+fmt(c.remaining));copyText(L.join('\n'),'Đã sao chép kết quả phân bổ');break;}
   case'to-panel':if(window.innerWidth<=1020){view='alloc';render();window.scrollTo(0,0);}else $('panel').scrollIntoView({behavior:'smooth'});break;
   case'tab':{const pv=view,pt=spTab;view=b.getAttribute('data-v');if(b.hasAttribute('data-t')){spTab=b.getAttribute('data-t');spCard=null;}if(view==='spend'&&spTab==='book'&&!(pv==='spend'&&pt==='book')){spInfoOff=true;if(!spF.id&&!spF.n&&!spF.amt){spF.w='cash';spF.wp=false;}}}render();window.scrollTo(0,0);break;
+  case'ai-pick':{const cur=data.settings.ai==='groq'?'groq':'gemini';const v=await ask('AI nghe giọng nói','<select id="aiSel" class="amt" style="text-align:left"><option value="gemini"'+(cur==='gemini'?' selected':'')+'>Gemini (Google)</option><option value="groq"'+(cur==='groq'?' selected':'')+'>Groq (Whisper)</option></select>','Lưu');
+    if(v){data.settings.ai=$('aiSel').value==='groq'?'groq':'gemini';touch('settings');render();toast('Đã chọn '+aiLabel());}break;}
   case'budget':{const v=await ask('Mức chi tiêu tháng','<p>Số tiền giữ lại để sinh hoạt mỗi tháng.</p><input class="amt" value="'+esc(data.settings.budget)+'" inputmode="decimal" aria-label="Mức chi tiêu tháng">','Lưu');
     if(v!=null&&!isNaN(num(v))&&num(v)>0){data.settings.budget=fmt(num(v));touch('settings');render();}break;}
   case'import':$('importFile').click();break;
@@ -3003,11 +3005,12 @@ function wavEncode(chunks,rate,to){let n=0;chunks.forEach(c=>n+=c.length);let al
   w(0,'RIFF');d.setUint32(4,36+pcm.length*2,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,to,true);d.setUint32(28,to*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,pcm.length*2,true);
   new Int16Array(buf,44).set(pcm);return new Blob([buf],{type:'audio/wav'});}
 function jsonLoose(t){t=String(t||'').replace(/```json|```/g,'').trim();const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)return null;try{return JSON.parse(t.slice(a,b+1));}catch(e){return null;}}
+function aiLabel(){return data.settings.ai==='groq'?'Groq, dự phòng Gemini':'Gemini, dự phòng Groq';}
 async function spVoiceSave(b64,mime){const t0=Date.now(),sec=()=>((Date.now()-t0)/1000).toFixed(1).replace('.',',')+' giây';setVoice('AI đang nghe và tách khoản chi…');micCls('busy',true);
-  try{const txt=await Promise.race([gs('aiVoice',b64,mime,spPrompt('',[],true)),new Promise((_,rj)=>setTimeout(()=>rj(new Error('quá 90 giây chưa có trả lời từ Apps Script')),90000))]),res=jsonLoose(txt),items=res&&spFromAI(res,[]);
-    if(!items){toast('AI chưa nghe ra khoản chi nào, giữ nút và nói lại');(setVoice(''),toast('AI chưa nghe ra khoản chi nào'+(res&&res.heard?': “'+res.heard+'”':'')+'. Giữ nút và nói lại, ví dụ: Phở bò 40K.'));return;}
+  try{const txt=await Promise.race([gs('aiVoice',b64,mime,spPrompt('',[],true),data.settings.ai==='groq'?'groq':'gemini'),new Promise((_,rj)=>setTimeout(()=>rj(new Error('quá 90 giây chưa có trả lời từ Apps Script')),90000))]),res=jsonLoose(txt),items=res&&spFromAI(res,[]);
+    if(!items){(setVoice(''),toast('AI chưa nghe ra khoản chi nào'+(res&&res.heard?': “'+res.heard+'”':'')+'. Giữ nút và nói lại, ví dụ: Phở bò 40K.'));return;}
     spSaveItems(items);setVoice((res.heard?'Nghe được: “'+String(res.heard).slice(0,140)+'”':'Đã nhập')+' · '+sec());}
-  catch(e){setVoice('');toast('AI chưa chạy được: '+String((e&&e.message)||e).slice(0,100));}
+  catch(e){setVoice('');toast('AI chưa chạy được: '+String((e&&e.message)||e).slice(0,170));}
   finally{micCls('busy',false);recHud('');}}
 let spUndo=null,swOpen=null;
 function swClose(now){if(!swOpen)return false;const r=swOpen;swOpen=null;r.classList.remove('open');setTimeout(()=>r.classList.remove('swg'),now?0:260);const x=r.querySelector('.sptx,.swx');if(x){x.style.transition=now?'none':'';x.style.transform='';}return true;}
@@ -3024,7 +3027,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797258301';
+const APP_BUILD='1797260785';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||m[1]===APP_BUILD)return;const idle=!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
