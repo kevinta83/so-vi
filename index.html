@@ -1019,6 +1019,7 @@ body.padopen{padding-bottom:300px}body.padopen .tabbar{visibility:hidden}
 }
 .tdimg:empty{display:none;padding:0}
 #tdOv .tdrow.tdatt{min-height:38px!important}
+.tdai{display:block;width:100%;border:0;border-bottom:1px solid var(--line2);background:none;color:var(--brand);font:inherit;font-size:13.5px;font-weight:600;text-align:left;padding:9px 14px}
 </style>
 </head>
 <body>
@@ -1078,7 +1079,7 @@ body.padopen{padding-bottom:300px}body.padopen .tabbar{visibility:hidden}
       <div class="tdrow" id="tdRwRem"><span class="t3"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span>
         <button class="mid" data-td="rem"><span class="lb">Nhắc tôi <span id="tdRemTxt"></span></span><span class="v" id="tdRemBtn">Đúng ngày hạn</span></button><label class="chip4 on tm">🕘<input type="time" id="tdTime" aria-label="Giờ nhắc"></label></div>
     </div>
-    <div class="tdgrp" id="tdCardRow"><div class="two4">
+    <div class="tdgrp" id="tdCardRow"><button class="tdai" data-td="ai" id="tdAiBtn">✦ Đọc ảnh sao kê để điền số tiền, hạn</button><div class="two4">
       <label class="tdrow"><span class="t3"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg></span><span class="mid"><span class="lb">Thẻ liên quan</span><select id="tdCard" aria-label="Thẻ liên quan"></select></span></label>
       <label class="tdrow"><span class="t3"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" aria-hidden="true"><rect x="2.5" y="6" width="19" height="13" rx="2.5"/><circle cx="12" cy="12.5" r="2.6"/></svg></span><span class="mid"><span class="lb">Số tiền</span><input id="tdAmount" inputmode="decimal" placeholder="Nhập số tiền" autocomplete="off" aria-label="Số tiền"></span></label>
     </div></div>
@@ -1725,8 +1726,7 @@ function renderTodo(){
   h+='<div class="tdsum">'+open.length+' việc'+(al.length?' · <b>'+al.length+' cần chú ý</b>':'')+(wk?' · 2 tuần tới '+fmtK(wk):'')+'</div>';
   h+='<div class="tdf4">'+[['all','Tất cả'],['card','Thẻ'],['gen','Chung'],['promo','Ưu đãi']].map(([k,lb])=>'<button class="fch'+(tdF===k?' on':'')+'" data-act="td-filter" data-f="'+k+'" aria-pressed="'+(tdF===k)+'">'+lb+'</button>').join('')+
     '<button class="fch srt" data-act="td-sort">'+TIC.sort+(tdSort==='star'?'Sao trước':'Theo hạn')+'</button></div>';
-  const tools=(tdF==='promo'?'<button class="fch t" data-act="pr-open">'+IC.spark+'Tạo từ chương trình (AI)</button>':tdF!=='gen'?'<button class="fch t" data-act="ai">'+IC.spark+'Đọc ảnh sao kê</button>':'')+
-    (HOST==='claude'?'<button class="fch t" data-act="td-ics-all">'+TIC.cal+'Tải lịch (.ics)</button>':'');
+  const tools=(tdF==='promo'?'<button class="fch t" data-act="pr-open">'+IC.spark+'Tạo từ chương trình (AI)</button>':'');
   if(tools)h+='<div class="tdtools tdt4">'+tools+'</div>';
   if(!open.length)h+='<p class="empty" style="padding:8px 4px">Không có việc nào đang chờ.</p>';
   tdGroups(open).forEach(g=>{const s=g.L.reduce((a,t)=>a+(n0(t.amount)||0),0);
@@ -1735,7 +1735,7 @@ function renderTodo(){
     h+='<div class="mh4"><span>Đã hoàn thành</span><span>'+done.length+' việc</span></div><div class="tdl grp4">'+sh.map(taskRow).join('')+'</div>'+
       (done.length>5?'<button class="fch more" data-act="td-showdone">'+(tdShowDone?'Thu gọn':'Xem thêm '+(done.length-5)+' việc')+'</button>':'');}
   h+='<div class="tdaddbar"><button class="plus2" data-act="td-new" aria-label="Thêm việc chi tiết">'+IC.plus+'</button><input id="tdNew" placeholder="Thêm việc" aria-label="Thêm việc" autocomplete="off" enterkeyhint="done"><button class="go" data-act="td-add" id="tdGo" hidden>Thêm</button></div>';
-  return h+'<p class="pnote">'+(HOST==='gas'?'Việc có hạn tự ghi sang Lịch Google để điện thoại báo theo "Nhắc tôi".':'Nhắc trong app hiện khi mở app. Muốn điện thoại tự báo, bấm Tải lịch (.ics).')+'</p></main>';
+  return h+'<p class="pnote">'+(HOST==='gas'?'Việc có hạn tự ghi sang Lịch Google để điện thoại báo theo "Nhắc tôi".':'Nhắc trong app hiện khi mở app.')+'</p></main>';
 }
 /* dòng nhắc thay chữ chạy ở tab Thẻ: việc gắn thẻ đã tới ngày nhắc mà chưa xong */
 function cardRem(wid,wname){const L=data.todo.due.filter(t=>!t.done&&t.due&&(t.cardId===wid||(!t.cardId&&t.cardName&&wname&&t.cardName.toLowerCase()===String(wname).toLowerCase()))&&taskState(t)).sort(byDue);
@@ -2252,6 +2252,7 @@ $('tdOv').addEventListener('click',async e=>{if(e.target===$('tdOv'))return clos
   else if(a==='icon')tdIconSheet();else if(a==='rep')tdRepSheet();else if(a==='rem')tdRemSheet();
   else if(a==='save'){if(saveTask()){closeTask();render();}}
   else if(a==='ics'){const t=saveTask();if(t){render();await saveIcs('nhac-viec-'+t.id+'.ics',[t]);}}
+  else if(a==='ai'){closeTask();openAI();}
   else if(a==='del'){const f=tdCur&&findTask(tdCur);if(!f)return closeTask();
     if(await ask('Xóa việc','<p>Xóa <b>'+esc(f.t.title)+'</b>?'+(f.t.kind==='stmt'?' Việc nhắc check sao kê sẽ tự tạo lại nếu thẻ còn ngày sao kê.':'')+'</p>','Xóa',true)){removeTask(f.t.id);closeTask();render();}}
   else if(a==='rmimg'){tdImg={d:null,changed:true};drawTdImg();}
@@ -3015,7 +3016,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797240790';
+const APP_BUILD='1797240900';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||m[1]===APP_BUILD)return;const idle=!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
