@@ -3066,6 +3066,7 @@ function spPrompt(text,local,audio){const cfg=spCfg(),L=spL();
   return'Bạn đọc câu ghi chi tiêu tiếng Việt (có thể do đọc giọng nói, sai chính tả) và tách thành giao dịch cho app sổ chi tiêu. Hôm nay là '+todayISO()+' ('+['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'][dOf(todayISO()).getDay()]+', tuần tính từ Thứ 2).\n'+
     'Ngày: nếu Kevin nói ngày (hôm qua, hôm kia, 2 hôm trước, 3 ngày trước, thứ 6 tuần trước, thứ 2 tuần này, chủ nhật, ngày 23 tháng 6, 23/6...) thì date là đúng ngày đó, tính từ hôm nay; ngày nói ở đầu áp dụng cho các khoản phía sau đến khi nói ngày khác; không bao giờ là ngày tương lai (ngày-tháng sau hôm nay thì là năm trước); không nói ngày thì date = hôm nay. Bỏ phần ngày khỏi note.\n'+
     'Danh mục (id=tên): '+cats+'\nVí/thẻ:\n'+ws+'\n'+SP_USAGE+'\n'+
+    'Kevin thường nói mỗi khoản theo thứ tự: Danh mục + nội dung chi tiêu + tên thẻ + số tiền, vd "Ăn uống Gà KFC mDigi 127K" = cat ăn uống, note "Gà KFC", wallet mDigi, amount 127000. Danh mục nói đầu là bắt buộc dùng, bỏ khỏi note; có thể không nói danh mục hoặc thẻ.\n'+
     'Quy tắc: số tiền "15K"=15000, "1tr2"=1200000, "2,5tr"=2500000, số trần dưới 1000 hiểu là nghìn. Không nói thẻ thì wallet="cash". Chọn rule là id mục hoàn tiền hợp nhất của thẻ đó theo nội dung (vd KFC + mDigi = mục ăn uống; khoản qua ứng dụng như Grab, Be, Xanh SM, Gojek, Lazada, Tiki, vé máy bay + StepUp = online; Shopee, ShopeeFood + StepUp không phải online), rule="-" nếu thẻ không hoàn khoản này, "" nếu ví không có mục hoàn. note: tên ngắn gọn khoản chi, bỏ số tiền và tên thẻ, luôn viết hoa chữ cái đầu ("Bánh bao" chứ không phải "bánh bao"); từ nào là tên riêng (tên người, quán, thương hiệu, địa danh, vd "Bánh mì Hậu", "Gà Mạnh Hoạch", "Phở Thìn", "KFC") thì viết hoa đúng tên riêng đó. Nếu khoản chi mở đầu bằng tên một danh mục (vd "Phải chi phúng đám ma bố Hiếu 300K", "Tạm ứng mua hộ anh Nam 500K", "Quà tặng sinh nhật vợ 1tr") thì bắt buộc dùng đúng danh mục đó, note là phần còn lại (vd "Phúng đám ma bố Hiếu"); nói danh mục không làm đổi ví, không nói thẻ vẫn là cash.\n'+
     (ex?'Kevin đã từng ghi (ghi chú -> danh mục, mục hoàn theo thẻ):\n'+ex+'\n':'')+
     'App đoán sơ bộ: '+JSON.stringify(local.map(i=>({note:i.n,amount:i.a,cat:i.c,wallet:i.w,rule:i.k,date:i.d})))+'\n'+
@@ -3078,7 +3079,7 @@ function spFromAI(res,local){const arr=res&&Array.isArray(res.items)?res.items:n
     it.a=Math.round(+x.amount)>0?Math.round(+x.amount):lo.a;if(!(it.a>0))return;
     it.t=x.type==='i'?'i':'e';it.c=spCats(it.t).some(c=>c.id===x.cat)?x.cat:(lo.c&&spCats(it.t).some(c=>c.id===lo.c)?lo.c:(it.t==='i'?'thukhac':'khac'));
     it.w=spWallets().some(w=>w.id===x.wallet)?x.wallet:(lo.w||'cash');it.d=/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')&&x.date<=todayISO()?x.date:(lo.d||todayISO());it.dx=it.d!==todayISO()||lo.dx;
-    it.n=String(x.note||lo.n||'').trim().slice(0,80);if(it.w==='cash'&&it.n){const wd=walletOfText(noAcc(it.n));if(wd){it.w=wd.w;it.n=cut(it.n,noAcc(it.n),wd.hit).replace(/\s{2,}/g,' ').trim()||it.n;}}const c=spCardCfg(it.w);
+    it.n=String(x.note||lo.n||'').trim().slice(0,80);if(it.w==='cash'&&it.n){const wd=walletOfText(noAcc(it.n));if(wd){it.w=wd.w;it.n=cut(it.n,noAcc(it.n),wd.hit).replace(/\s{2,}/g,' ').trim()||it.n;}}if(it.t==='e'&&it.n){const q=noAcc(it.n),hd=spCats('e').filter(c=>c.n&&noAcc(c.n).length>2).sort((x,y)=>y.n.length-x.n.length).find(c=>q.startsWith(noAcc(c.n)+' '));if(hd){it.c=hd.id;const r=it.n.slice(hd.n.length).replace(/^[\s,.:\-–]+/,'').trim();if(r)it.n=r.charAt(0).toUpperCase()+r.slice(1);}}const c=spCardCfg(it.w);
     it.k=it.t==='e'&&c?(x.rule==='-'?'-':c.rules.some(r=>r.id===x.rule)?x.rule:''):'';if(it.t==='e'&&c&&!it.k)spPickRule(it,null);out.push(it);});
   return out.length?out:null;}
 async function spQuickRun(){const inp=$('spQ');const text=(inp?inp.value:'').trim();if(!text){toast('Gõ hoặc đọc một câu, ví dụ: KFC 70K mDigi');if(inp)inp.focus();return;}
@@ -3260,7 +3261,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797267661';
+const APP_BUILD='1797268064';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||!(+m[1]>+APP_BUILD))return;const idle=!spRec&&!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
