@@ -2507,7 +2507,7 @@ let spInfoOff=true;
 function spHeadPill(){const w=spWallet(spF.w);if(!w)return'';const today=todayISO();let line;
   if(w.kind==='cash'){const sum=allTx().filter(t=>t.w===w.id&&t.t!=='i'&&t.d.slice(0,7)===today.slice(0,7)).reduce((a,t)=>a+(+t.a||0),0);line='Tháng này đã chi <b>'+fmt(sum)+'đ</b>';}
   else{Object.keys(cbMemo).forEach(k=>delete cbMemo[k]);const o=cbCalc(w.id,periodOf(w.id,today)),h=cbHints(w.id,o),ps=h.lines.filter(x=>x.p).map(x=>x.p);
-    line=(o.has?'Hoàn <b class="hcb">'+fmt(o.total)+'đ</b>. ':'')+(h.done?'<b class="hcb">Đã hoàn tối đa kỳ này</b>':ps.length?'Tiêu thêm <b>'+esc(ps.join(', '))+'</b> để hoàn tối đa':o.has?'':'Kỳ này chưa có khoản hoàn');}
+    line=(o.has?'Hoàn <b class="hcb">'+fmt(o.total)+'đ</b>. ':'')+(h.done?'<b class="hcb">Đã hoàn tối đa kỳ này</b>':(ps.length||h.lines.some(x=>x.tx))?needLine(h,true):o.has?'':'Kỳ này chưa có khoản hoàn');}
   return'<div class="hwal">'+(w.kind==='cash'?'<span class="cth cash">💵</span>':cardThumb(w))+'<span class="hwt"><span class="hwn">'+esc(w.id==='cash'?'Tiền mặt, tài khoản':w.name)+'</span><span class="hwl"><span>'+line+'</span></span></span></div>';}
 function spTitle(){return spTab==='cards'?'Thẻ tín dụng':spTab==='report'?'Báo cáo chi tiêu':'Sổ chi tiêu';}
 function spEnsureW(){if(!spF.w||!spWallet(spF.w))spF.w=spWallet('cash')?'cash':(spWallets()[0]||{}).id||'';}
@@ -3024,7 +3024,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797250010';
+const APP_BUILD='1797256368';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||m[1]===APP_BUILD)return;const idle=!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
@@ -3042,12 +3042,17 @@ function tierMax(c,gi){if(+c.cap)return+c.cap;const m=(c.rules||[]).filter(r=>!r
 function KS(v){const k=Math.ceil(Math.max(0,v)/1e3),t=Math.floor(k/1000),r=k%1000;return t?t+'tr'+(r?r+'K':''):r+'K';}
 function ruleIcon(r){const t=r.tags||[],cs=r.cats||[];if(t.includes('online')||t.includes('ecom'))return'🌐';if(t.includes('tap'))return'📲';if(t.includes('food')||cs.includes('an'))return'🍽️';if(t.includes('fuel'))return'⛽';if(cs[0]&&cs[0]!=='*')return spCat(cs[0]).e;if(rateAt(r,0)===0&&!r.free)return'🚫';return'💳';}
 function mccShort(m){const a=String(m).split(',');return a.slice(0,6).join(', ')+(a.length>6?' … (+'+(a.length-6)+')':'');}
-function ruleShort(r){return(r.tags||[]).includes('online')?'Online':String(r.n).split(/[,(]/)[0].trim();}
-function briefOf(h){const ps=h.lines.filter(x=>x.p).map(x=>x.p),bs=h.lines.filter(x=>!x.mut&&x.b&&!x.p).map(x=>x.b);return bs.concat(ps.length?['Cần tiêu thêm '+ps.join(', ')]:[]).join(' · ');}
+function ruleShort(r){const t=r.tags||[];return t.includes('online')?'Online':t.includes('tap')?'Contactless':String(r.n).split(/[,(]/)[0].trim();}
+function pLab(x){const m=String(x).match(/^(.*?) \((.*)\)$/);return m?m[2]+' '+m[1]:String(x);}
+function needLine(h,html){let ps=h.lines.filter(x=>x.p).map(x=>x.p);ps=ps.filter(x=>{const m=String(x).match(/^(.*) \(tối thiểu\)$/);return!(m&&ps.includes(m[1]));});const tx=h.lines.find(x=>x.tx),B=v=>html?'<b>'+esc(v)+'</b>':v;
+  const part=x=>{const m=String(x).match(/^(.*?) \((.*)\)$/);return m?(html?esc(m[2]):m[2])+' '+B(m[1]):B(x);};
+  if(!ps.length&&!tx)return'';return(ps.length?'Tiêu thêm '+ps.map(part).join(' · ')+(tx?' và '+B(tx.tx+' giao dịch'):''):'Cần thêm '+B(tx.tx+' giao dịch'));}
+function briefOf(h){const nl=needLine(h,false),bs=h.lines.filter(x=>!x.mut&&x.b&&!x.p&&!x.tx).map(x=>x.b);return bs.concat(nl?[nl]:[]).join(' · ');}
+function briefOf_old(h){const ps=h.lines.filter(x=>x.p).map(x=>x.p),bs=h.lines.filter(x=>!x.mut&&x.b&&!x.p).map(x=>x.b);return bs.concat(ps.length?['Cần tiêu thêm '+ps.join(', ')]:[]).join(' · ');}
 function cbHints(wid,o){const c=spCardCfg(wid),L=[];if(!o||!o.has||!c)return{lines:L,short:'',done:false,full:''};
   const tiers=c.tiers||[],gi=Math.min(Math.max(o.tier,has(c.goal)?+c.goal:o.tier),Math.max(0,tiers.length-1)),gmax=tierMax(c,gi);
   /* p: phần ngắn ở tab Thẻ ("4tr132K (Online)"), pl: phần dài ở trang chi tiết */
-  if(+c.minTx&&o.n<+c.minTx)L.push({t:'Cần thêm '+(+c.minTx-o.n)+' giao dịch (tối thiểu '+(+c.minTx)+' lần) mới được hoàn',b:'Thêm '+(+c.minTx-o.n)+' giao dịch'});
+  if(+c.minTx&&o.n<+c.minTx)L.push({t:'Cần thêm '+(+c.minTx-o.n)+' giao dịch',b:'Thêm '+(+c.minTx-o.n)+' giao dịch',tx:+c.minTx-o.n});
   if(+c.minSpend&&o.spend<+c.minSpend){const n=+c.minSpend-o.spend;L.push({t:'Cần chi thêm '+KS(n)+' để đủ mức tối thiểu '+KS(+c.minSpend)+'/kỳ mới được hoàn',p:KS(n)+' (tối thiểu)'});}
   const main=o.rules.filter(x=>!x.r.free&&rateAt(x.r,gi)>0),capped=main.filter(x=>capAt(x.r,gi)>0);
   const topR=capped.length?Math.max(...capped.map(x=>rateAt(x.r,gi))):0;let needRule=0;
@@ -3068,8 +3073,8 @@ function cbHints(wid,o){const c=spCardCfg(wid),L=[];if(!o||!o.has||!c)return{lin
   return{lines:L,short:L.length?L[0].t:'',done,full};}
 function hintHtml(h,max){const g=(String(h.full||'').match(/kỳ vọng ([^,]+),/)||[])[1];const ps=h.lines.filter(x=>x.p);
   const kl=h.lines.find(x=>x.mut&&/^Kỳ còn/.test(x.t)),km=kl?String(kl.t).match(/^Kỳ còn (\d+) ngày \(đến (.*)\)$/):null;let o='';
-  if(ps.length){o+='<div class="hk"><div class="hkl1">'+(g?'Hoàn tối đa <b>'+esc(g)+'</b>':'Hoàn tối đa')+(km?' · còn '+km[1]+' ngày (đến '+esc(km[2])+')':'')+'</div><div class="hkl2">Tiêu thêm: '+ps.map(x=>{const m=String(x.p).match(/^(.*?) \((.*)\)$/);return(m?esc(m[2])+' ':'')+'<b>'+esc(m?m[1]:x.p)+'</b>';}).join(' · ')+'</div></div>';}
-  o+=h.lines.filter(x=>!x.p&&!x.pl&&!(km&&x===kl)).map(x=>'<span class="sph'+(x.ok?' ok':x.mut?' mut':'')+'">'+(x.ok?'✓ ':'')+esc(String(x.t).replace(/^Kỳ còn (\d+) ngày \(đến (.*)\)$/,'Còn $1 ngày · đến $2'))+'</span>').join('');return o;}
+  if(ps.length){o+='<div class="hk"><div class="hkl1">'+(g?'Hoàn tối đa <b>'+esc(g)+'</b>':'Hoàn tối đa')+(km?' · còn '+km[1]+' ngày (đến '+esc(km[2])+')':'')+'</div><div class="hkl2">'+needLine(h,true)+'</div></div>';}
+  o+=h.lines.filter(x=>!x.p&&!x.pl&&!(ps.length&&x.tx)&&!(km&&x===kl)).map(x=>'<span class="sph'+(x.ok?' ok':x.mut?' mut':'')+'">'+(x.ok?'✓ ':'')+esc(String(x.t).replace(/^Kỳ còn (\d+) ngày \(đến (.*)\)$/,'Còn $1 ngày · đến $2'))+'</span>').join('');return o;}
 function hintHtml_old(h,max){return(h.full?'<span class="sph lead">'+esc(h.full)+'</span>':'')+h.lines.filter(x=>!(h.full&&x.pl)).slice(0,max||9).map(x=>'<span class="sph'+(x.ok?' ok':x.mut?' mut':'')+'">'+(x.ok?'✓ ':x.mut?'':'→ ')+esc(x.t)+'</span>').join('');}
 /* dải thẻ ở màn hình Sổ: nhìn nhanh thẻ nào còn thiếu */
 function cardStrip(){const ref=todayISO(),ws=spWallets().filter(w=>w.kind!=='cash'&&spCardCfg(w.id));if(!ws.length)return'';
