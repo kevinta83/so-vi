@@ -1172,7 +1172,7 @@ function getPath(o,p){return p.split('.').reduce((a,k)=>a==null?undefined:a[k],o
 function setPath(o,p,v){const ps=p.split('.');for(let i=0;i<ps.length-1;i++){if(o[ps[i]]==null)o[ps[i]]={};o=o[ps[i]];}o[ps[ps.length-1]]=v;}
 function rootFor(p){return p.indexOf('settings.')===0?data:cur();}
 function unit(){return n0(data.settings.roundUnit)||1e6;}
-function toast(t){const el=$('toast');el.textContent=t;el.classList.remove('undo');el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2800);}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.remove('undo');el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),Math.min(6000,Math.max(2800,String(t).length*55)));}
 function saveUI(){try{localStorage.setItem(LS,JSON.stringify({current:data.current,openSec}));}catch(e){}}
 function clone(o){return JSON.parse(JSON.stringify(o));}
 
@@ -2977,7 +2977,7 @@ function spMic(){const i=$('spNote');
   if(HOST!=='claude'&&window.navigator.standalone===true){spKbMic();return;}
   if(!DICT){if(i)i.focus();setVoice('Bấm biểu tượng micro trên bàn phím điện thoại rồi đọc, ví dụ: Bánh mì 10K Phở bò 40K. Đọc xong bấm Lưu, app tự tách từng khoản.');return;}
   if(spMicSt!=='idle'){DICT.stop().catch(()=>{});return;}
-  DICT.start({language:'vi'}).catch(e=>{if(HOST!=='claude'){DICT=null;spKbMic();return;}setVoice(e&&e.code==='not_granted'?'Micro chưa được cho phép. Vẫn gõ được.':e&&e.code==='unavailable'?'Micro chưa hỗ trợ tiếng Việt ở máy này. Dùng micro trên bàn phím.':'Chưa bật được micro. Thử lại.');});}
+  DICT.start({language:'vi'}).catch(e=>{if(HOST!=='claude'){DICT=null;spKbMic();return;}(setVoice(''),toast(e&&e.code==='not_granted'?'Micro chưa được cho phép. Vẫn gõ được.':e&&e.code==='unavailable'?'Micro chưa hỗ trợ tiếng Việt ở máy này. Dùng micro trên bàn phím.':'Chưa bật được micro. Thử lại.'));});}
 /* Nút mic ngoài Claude (13/12): giữ để nói, nhả ra gửi đoạn ghi âm cho Gemini qua Apps Script */
 let spRec=null;
 function recStart(){if(spRec)return;const st={chunks:[],up:false};spRec=st;if(HOST==='gas'&&!(recStart.w>Date.now()-240000)){recStart.w=Date.now();gs('appUrl').catch(()=>{});}
@@ -2990,10 +2990,10 @@ function recStart(){if(spRec)return;const st={chunks:[],up:false};spRec=st;if(HO
     pr.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0);if(Date.now()-st.t0<200)return;let q=0;for(let i=0;i<d.length;i+=8)q+=d[i]*d[i];st.lv=Math.sqrt(q/(d.length/8));st.chunks.push(new Float32Array(d));if(Date.now()-st.t0>60000)recStop();};
     src.connect(pr);pr.connect(st.ac.destination);spMicSt='listening';micCls('on',true);recBeep(true);recHud('on');st.iv=setInterval(()=>recHudTick(st),120);
     setVoice('Đang nghe… ví dụ: Phở bò 40K, KFC 70K mDigi. Nói xong nhả nút.');
-  }).catch(()=>{recClean(st);spRec=null;recHud('');setVoice('Chưa mở được micro. Vào Cài đặt iPhone > Safari > Micro để cho phép.');});}
+  }).catch(()=>{recClean(st);spRec=null;recHud('');(setVoice(''),toast('Chưa mở được micro. Vào Cài đặt iPhone > Safari > Micro để cho phép.'));});}
 function recClean(st){try{st.pr&&st.pr.disconnect();st.src&&st.src.disconnect();}catch(e){}try{st.stream&&st.stream.getTracks().forEach(t=>t.stop());}catch(e){}try{st.ac&&st.ac.close();}catch(e){}}
 function recStop(){const st=spRec;if(!st)return;st.up=true;if(!st.t0)return;spRec=null;clearInterval(st.iv);recClean(st);spMicSt='idle';micCls('on',false);recBeep(false);
-  if(Date.now()-st.t0<900||!st.chunks.length){recHud('');setVoice('Chưa nghe được gì. Giữ nút micro trong lúc nói, hoặc chạm 1 lần, nói, rồi chạm lại.');return;}
+  if(Date.now()-st.t0<900||!st.chunks.length){recHud('');(setVoice(''),toast('Chưa nghe được gì. Giữ nút micro trong lúc nói, hoặc chạm 1 lần, nói, rồi chạm lại.'));return;}
   recHud('send');
   const wav=wavEncode(st.chunks,st.rate,16000);const fr=new FileReader();fr.onload=()=>spVoiceSave(String(fr.result).split(',')[1],'audio/wav');fr.readAsDataURL(wav);}
 function wavEncode(chunks,rate,to){let n=0;chunks.forEach(c=>n+=c.length);let all=new Float32Array(n);let o=0;chunks.forEach(c=>{all.set(c,o);o+=c.length;});{let a=0,z=n-1;while(a<n&&Math.abs(all[a])<0.02)a++;while(z>a&&Math.abs(all[z])<0.02)z--;const pd=Math.round(rate*0.3);a=Math.max(0,a-pd);z=Math.min(n,z+pd);if(z-a>rate*0.3){all=all.subarray(a,z);n=all.length;}}
@@ -3005,9 +3005,9 @@ function wavEncode(chunks,rate,to){let n=0;chunks.forEach(c=>n+=c.length);let al
 function jsonLoose(t){t=String(t||'').replace(/```json|```/g,'').trim();const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)return null;try{return JSON.parse(t.slice(a,b+1));}catch(e){return null;}}
 async function spVoiceSave(b64,mime){const t0=Date.now(),sec=()=>((Date.now()-t0)/1000).toFixed(1).replace('.',',')+' giây';setVoice('AI đang nghe và tách khoản chi…');micCls('busy',true);
   try{const txt=await Promise.race([gs('aiVoice',b64,mime,spPrompt('',[],true)),new Promise((_,rj)=>setTimeout(()=>rj(new Error('quá 90 giây chưa có trả lời từ Apps Script')),90000))]),res=jsonLoose(txt),items=res&&spFromAI(res,[]);
-    if(!items){toast('AI chưa nghe ra khoản chi nào, giữ nút và nói lại');setVoice('AI chưa nghe ra khoản chi nào'+(res&&res.heard?': “'+res.heard+'”':'')+'. Giữ nút và nói lại, ví dụ: Phở bò 40K.');return;}
+    if(!items){toast('AI chưa nghe ra khoản chi nào, giữ nút và nói lại');(setVoice(''),toast('AI chưa nghe ra khoản chi nào'+(res&&res.heard?': “'+res.heard+'”':'')+'. Giữ nút và nói lại, ví dụ: Phở bò 40K.'));return;}
     spSaveItems(items);setVoice((res.heard?'Nghe được: “'+String(res.heard).slice(0,140)+'”':'Đã nhập')+' · '+sec());}
-  catch(e){setVoice('AI chưa chạy được: '+String((e&&e.message)||e).slice(0,160));toast('AI chưa chạy được: '+String((e&&e.message)||e).slice(0,100));}
+  catch(e){setVoice('');toast('AI chưa chạy được: '+String((e&&e.message)||e).slice(0,100));}
   finally{micCls('busy',false);recHud('');}}
 let spUndo=null,swOpen=null;
 function swClose(now){if(!swOpen)return false;const r=swOpen;swOpen=null;r.classList.remove('open');setTimeout(()=>r.classList.remove('swg'),now?0:260);const x=r.querySelector('.sptx,.swx');if(x){x.style.transition=now?'none':'';x.style.transform='';}return true;}
@@ -3024,7 +3024,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797256368';
+const APP_BUILD='1797258301';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||m[1]===APP_BUILD)return;const idle=!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
