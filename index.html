@@ -3237,7 +3237,7 @@ function wavEncode(chunks,rate,to){let n=0;chunks.forEach(c=>n+=c.length);let al
   w(0,'RIFF');d.setUint32(4,36+pcm.length*2,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,to,true);d.setUint32(28,to*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,pcm.length*2,true);
   new Int16Array(buf,44).set(pcm);return new Blob([buf],{type:'audio/wav'});}
 function jsonLoose(t){t=String(t||'').replace(/```json|```/g,'').trim();const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)return null;try{return JSON.parse(t.slice(a,b+1));}catch(e){return null;}}
-function aiErrMsg(e){const m=String((e&&e.message)||e||'');if(/\b(503|overloaded|high demand|UNAVAILABLE)\b/i.test(m)&&!/Groq/.test(m))return 'Gemini đang quá tải, thử lại sau ít phút hoặc chọn Groq trong Thêm.';if(/\b429\b|quota|RESOURCE_EXHAUSTED/i.test(m)&&!/Groq/.test(m))return 'Gemini đã hết lượt miễn phí tạm thời, thử lại sau.';return 'AI chưa chạy được: '+m.replace(/\{[\s\S]*$/,'').trim().slice(0,170);}
+function aiErrMsg(e){const m=String((e&&e.message)||e||'');if(/\{/.test(m)&&/Gemini/.test(m))return 'Apps Script vẫn đang chạy Code.gs cũ (chưa có Groq). Dán Code.gs mới rồi Deploy bản mới.';if(/\b(503|overloaded|high demand|UNAVAILABLE)\b/i.test(m)&&!/Groq/.test(m))return 'Gemini đang quá tải, thử lại sau ít phút hoặc chọn Groq trong Thêm.';if(/\b429\b|quota|RESOURCE_EXHAUSTED/i.test(m)&&!/Groq/.test(m))return 'Gemini đã hết lượt miễn phí tạm thời, thử lại sau.';return 'AI chưa chạy được: '+m.replace(/\{[\s\S]*$/,'').trim().slice(0,170);}
 function aiLabel(){return data.settings.ai==='groq'?'Groq, dự phòng Gemini':'Gemini, dự phòng Groq';}
 async function spVoiceSave(b64,mime){const t0=Date.now(),sec=()=>((Date.now()-t0)/1000).toFixed(1).replace('.',',')+' giây';setVoice('AI đang nghe và tách khoản chi…');micCls('busy',true);
   try{const txt=await Promise.race([gs('aiVoice',b64,mime,spPrompt('',[],true),data.settings.ai==='groq'?'groq':'gemini'),new Promise((_,rj)=>setTimeout(()=>rj(new Error('quá 90 giây chưa có trả lời từ Apps Script')),90000))]),res=jsonLoose(txt),items=res&&spFromAI(res,[]);
@@ -3260,7 +3260,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797266943';
+const APP_BUILD='1797267106';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||!(+m[1]>+APP_BUILD))return;const idle=!spRec&&!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
