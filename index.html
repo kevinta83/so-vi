@@ -3215,14 +3215,21 @@ function recStart(){if(spRec)return;const st={chunks:[],up:false};spRec=st;if(HO
     if(st.up&&!st.tap){recClean(st);spRec=null;recHud('');setVoice('Đã bật micro. Giữ nút micro hoặc chạm 1 lần rồi nói.');return;}
     const src=st.ac.createMediaStreamSource(stream),pr=st.ac.createScriptProcessor(4096,1,1);st.src=src;st.pr=pr;st.rate=st.ac.sampleRate;st.t0=Date.now();
     pr.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0);if(Date.now()-st.t0<200)return;let q=0;for(let i=0;i<d.length;i+=8)q+=d[i]*d[i];st.lv=Math.sqrt(q/(d.length/8));st.chunks.push(new Float32Array(d));if(Date.now()-st.t0>60000)recStop();};
-    src.connect(pr);pr.connect(st.ac.destination);spMicSt='listening';micCls('on',true);recBeep(true);recHud('on');st.iv=setInterval(()=>recHudTick(st),120);
+    src.connect(pr);pr.connect(st.ac.destination);if(st.ac.state!=='running'){try{st.ac.resume();}catch(e){}}if(window.MediaRecorder){try{st.mb=[];st.mr=new MediaRecorder(stream);st.mr.ondataavailable=e=>{if(e.data&&e.data.size)st.mb.push(e.data);};st.mr.start(250);}catch(e){st.mr=null;}}spMicSt='listening';micCls('on',true);recBeep(true);recHud('on');st.iv=setInterval(()=>recHudTick(st),120);
     setVoice('Đang nghe… ví dụ: Phở bò 40K, KFC 70K mDigi. Nói xong nhả nút.');
   }).catch(()=>{recClean(st);spRec=null;recHud('');(setVoice(''),toast('Chưa mở được micro. Vào Cài đặt iPhone > Safari > Micro để cho phép.'));});}
 function recClean(st){try{st.pr&&st.pr.disconnect();st.src&&st.src.disconnect();}catch(e){}try{st.stream&&st.stream.getTracks().forEach(t=>t.stop());}catch(e){}try{st.ac&&st.ac.close();}catch(e){}}
-function recStop(){const st=spRec;if(!st)return;st.up=true;if(!st.t0)return;spRec=null;clearInterval(st.iv);recClean(st);spMicSt='idle';micCls('on',false);recBeep(false);
-  if(Date.now()-st.t0<900||!st.chunks.length){recHud('');(setVoice(''),toast('Chưa nghe được gì. Giữ nút micro trong lúc nói, hoặc chạm 1 lần, nói, rồi chạm lại.'));return;}
-  recHud('send');
-  const wav=wavEncode(st.chunks,st.rate,16000);const fr=new FileReader();fr.onload=()=>spVoiceSave(String(fr.result).split(',')[1],'audio/wav');fr.readAsDataURL(wav);}
+function recStop(){const st=spRec;if(!st)return;st.up=true;if(!st.t0)return;spRec=null;clearInterval(st.iv);const dur=Date.now()-st.t0,mr=st.mr;
+  const done=()=>{if(st.fin)return;st.fin=true;recClean(st);spMicSt='idle';micCls('on',false);recBeep(false);setVoice('');
+    if(dur<900){recHud('');toast('Nói hơi ngắn. Giữ nút micro trong lúc nói, hoặc chạm 1 lần, nói, rồi chạm lại.');return;}
+    if(st.chunks.length>=2){recHud('send');recSendWav(st.chunks,st.rate);return;}
+    const blob=st.mb&&st.mb.length?new Blob(st.mb,{type:(mr&&mr.mimeType)||'audio/mp4'}):null;
+    if(!blob||blob.size<1500){recHud('');toast('Micro chưa thu được tiếng. Tắt hẳn app rồi mở lại và thử lần nữa.');return;}
+    recHud('send');recFromBlob(blob);};
+  if(mr&&mr.state!=='inactive'){mr.onstop=done;try{mr.stop();}catch(e){done();}setTimeout(done,1500);}else done();}
+function recSendWav(chunks,rate){const wav=wavEncode(chunks,rate,16000);const fr=new FileReader();fr.onload=()=>spVoiceSave(String(fr.result).split(',')[1],'audio/wav');fr.readAsDataURL(wav);}
+function recFromBlob(blob){const raw=()=>{const fr=new FileReader();fr.onload=()=>spVoiceSave(String(fr.result).split(',')[1],String(blob.type||'audio/mp4').split(';')[0]);fr.readAsDataURL(blob);};
+  blob.arrayBuffer().then(ab=>{recBeepInit();if(!recAC)throw new Error('no ac');return new Promise((ok,no)=>recAC.decodeAudioData(ab,ok,no));}).then(b=>recSendWav([new Float32Array(b.getChannelData(0))],b.sampleRate)).catch(raw);}
 function wavEncode(chunks,rate,to){let n=0;chunks.forEach(c=>n+=c.length);let all=new Float32Array(n);let o=0;chunks.forEach(c=>{all.set(c,o);o+=c.length;});{let a=0,z=n-1;while(a<n&&Math.abs(all[a])<0.02)a++;while(z>a&&Math.abs(all[z])<0.02)z--;const pd=Math.round(rate*0.3);a=Math.max(0,a-pd);z=Math.min(n,z+pd);if(z-a>rate*0.3){all=all.subarray(a,z);n=all.length;}}
   {let pk=0;for(let i=0;i<n;i++){const v=Math.abs(all[i]);if(v>pk)pk=v;}if(pk>0.01&&pk<0.7){const g=Math.min(8,0.9/pk),c=new Float32Array(n);for(let i=0;i<n;i++)c[i]=all[i]*g;all=c;}}
   const r=rate/to,m=Math.floor(n/r),pcm=new Int16Array(m);for(let i=0;i<m;i++){const a=Math.floor(i*r),b=Math.min(n,Math.floor((i+1)*r));let s=0;for(let j=a;j<b;j++)s+=all[j];const v=Math.max(-1,Math.min(1,s/Math.max(1,b-a)));pcm[i]=v<0?v*32768:v*32767;}
@@ -3230,12 +3237,13 @@ function wavEncode(chunks,rate,to){let n=0;chunks.forEach(c=>n+=c.length);let al
   w(0,'RIFF');d.setUint32(4,36+pcm.length*2,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,to,true);d.setUint32(28,to*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,pcm.length*2,true);
   new Int16Array(buf,44).set(pcm);return new Blob([buf],{type:'audio/wav'});}
 function jsonLoose(t){t=String(t||'').replace(/```json|```/g,'').trim();const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)return null;try{return JSON.parse(t.slice(a,b+1));}catch(e){return null;}}
+function aiErrMsg(e){const m=String((e&&e.message)||e||'');if(/\b(503|overloaded|high demand|UNAVAILABLE)\b/i.test(m)&&!/Groq/.test(m))return 'Gemini đang quá tải, thử lại sau ít phút hoặc chọn Groq trong Thêm.';if(/\b429\b|quota|RESOURCE_EXHAUSTED/i.test(m)&&!/Groq/.test(m))return 'Gemini đã hết lượt miễn phí tạm thời, thử lại sau.';return 'AI chưa chạy được: '+m.replace(/\{[\s\S]*$/,'').trim().slice(0,170);}
 function aiLabel(){return data.settings.ai==='groq'?'Groq, dự phòng Gemini':'Gemini, dự phòng Groq';}
 async function spVoiceSave(b64,mime){const t0=Date.now(),sec=()=>((Date.now()-t0)/1000).toFixed(1).replace('.',',')+' giây';setVoice('AI đang nghe và tách khoản chi…');micCls('busy',true);
   try{const txt=await Promise.race([gs('aiVoice',b64,mime,spPrompt('',[],true),data.settings.ai==='groq'?'groq':'gemini'),new Promise((_,rj)=>setTimeout(()=>rj(new Error('quá 90 giây chưa có trả lời từ Apps Script')),90000))]),res=jsonLoose(txt),items=res&&spFromAI(res,[]);
     if(!items){(setVoice(''),toast('AI chưa nghe ra khoản chi nào'+(res&&res.heard?': “'+res.heard+'”':'')+'. Giữ nút và nói lại, ví dụ: Phở bò 40K.'));return;}
     spSaveItems(items);setVoice((res.heard?'Nghe được: “'+String(res.heard).slice(0,140)+'”':'Đã nhập')+' · '+sec());}
-  catch(e){setVoice('');toast('AI chưa chạy được: '+String((e&&e.message)||e).slice(0,170));}
+  catch(e){setVoice('');toast(aiErrMsg(e));}
   finally{micCls('busy',false);recHud('');}}
 let spUndo=null,swOpen=null;
 function swClose(now){if(!swOpen)return false;const r=swOpen;swOpen=null;r.classList.remove('open');setTimeout(()=>r.classList.remove('swg'),now?0:260);const x=r.querySelector('.sptx,.swx');if(x){x.style.transition=now?'none':'';x.style.transform='';}return true;}
@@ -3252,9 +3260,9 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797261497';
+const APP_BUILD='1797264656';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
-  const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
+  const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='1797264656'/);
     if(!m||m[1]===APP_BUILD)return;const idle=!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
     if(force||idle)location.replace(location.pathname+'?v='+m[1]);else toast('Có bản mới, mở lại app để cập nhật');}).catch(()=>{busy=false;});};
   setTimeout(()=>chk(false),1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk(false);});})();
