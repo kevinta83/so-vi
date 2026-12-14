@@ -2945,15 +2945,15 @@ $('spOv').addEventListener('keydown',e=>{if(e.key==='Escape')closeSp();});
 const SP_KW=[
   [/shopee ?food/,'an',['food','online','shopee']],[/grab ?food|be ?food|baemin|gofood/,'an',['food','online']],
   [/shopee/,'ms',['online','shopee','ecom','shop']],[/lazada|tiktok|tik tok/,'ms',['online','ecom','shop']],
-  [/tiki|taobao|1688|amazon|sendo|aliexpress|temu|shein|alibaba|ebay|san tmdt|thuong mai dien tu/,'ms',['online','shop']],
+  [/tiki|taobao|1688|amazon|rakuten|sendo|aliexpress|temu|shein|alibaba|ebay|san tmdt|thuong mai dien tu/,'ms',['online','shop']],
   [/ve may bay|vietnam ?airlines?|\bvna\b|\bvnal\b|vietjet|bamboo|pacific airlines|vietravel airlines|sun phu quoc airways|hang bay/,'dl',['travel','online']],
   [/agoda|traveloka|booking|trip\.?com|airbnb|klook|expedia/,'dl',['travel','online']],
   [/khach san|hotel|resort|homestay|\btour\b|du lich/,'dl',['travel']],
   [/\bgrab\b|xanh ?sm|gojek|\bbe (car|bike)\b/,'xe',['online']],[/taxi|xe om|ve xe|xe khach|tau hoa|ve tau/,'xe',[]],
   [/xang|petrolimex|pvoil|dau nhot/,'xe',['fuel']],[/gui xe|do xe|rua xe|sua xe|bao duong|vetc|epass|phi duong|cau duong/,'xe',[]],
-  [/tien dien|dien nuoc|tien nuoc|\bevn\b|hoa don dien|nuoc sach|internet|wifi|fpt telecom|vnpt|truyen hinh|tien gas/,'nha',['utility']],
-  [/viettel|mobifone|vinaphone|nap dien thoai|cuoc dien thoai|nap the|goi cuoc|\b[45]g\b/,'dt',['telecom']],
-  [/momo|zalo ?pay|vnpay|shopee ?pay|nap vi/,'khac',['ewallet']],
+  [/tien dien|dien nuoc|tien nuoc|\bevn\b|hoa don dien|nuoc sach|internet|wifi|fpt telecom|vnpt(?! ?(money|pay))|truyen hinh|tien gas/,'nha',['utility']],
+  [/viettel(?! ?(money|pay))|mobifone|vinaphone|nap dien thoai|cuoc dien thoai|nap the|goi cuoc|\b[45]g\b/,'dt',['telecom']],
+  [/momo|zalo ?pay|vnpay|shopee ?pay|nap vi|viettel ?(money|pay)|vnpt ?(money|pay)/,'khac',['ewallet']],
   [/sieu thi|winmart|vinmart|coopmart|co\.?op|bach hoa xanh|\bbhx\b|lotte mart|aeon|big c|\bgo!|emart|mega ?market|tops market|kingfood|annam|circle ?k|7.?eleven|ministop|family ?mart|gs25/,'st',['market']],
   [/kfc|lotteria|mc ?donald|jollibee|pizza|burger|popeyes|texas chicken|domino/,'an',['food']],
   [/highlands|starbucks|phuc long|katinat|cong ca phe|tra sua|ca phe|\bcafe\b|coffee|gong ?cha|toco|koi the|\btch\b|trung nguyen|\bphe la\b/,'an',['food']],
@@ -3042,7 +3042,11 @@ function spParseOne(src){let s=' '+src.trim()+' ',q=noAcc(s);if(!q.trim())return
   if(lc&&lc.e&&!lc.e.i){it.c=lc.c;it.why.push('danh mục đã học');}else if(kw){it.c=kw[1];it.why.push('từ khóa');}else if(lc&&!lc.e){it.c=lc.c;it.why.push('danh mục đã học');}else it.c='khac';
   if(SP_ADV.test(q)&&it.c!=='tu'){it.c='tu';it.why.push('tạm ứng');}
   spPickRule(it,lc&&lc.e);return it;}
-function spPickRule(it,e){const c=spCardCfg(it.w);it.k='';if(!c||it.t==='i')return;
+const SP_MTAG=['online','ecom','shopee','ewallet'];
+function spTagRule(it){const c=spCardCfg(it.w);if(!c||it.t==='i'||!it.n)return null;const T=tagsOf(it.n);if(!T.some(x=>SP_MTAG.includes(x)))return null;
+  const ok=r=>!r.off&&!(r.xt||[]).some(x=>T.includes(x)),tg=c.rules.filter(r=>(r.tags||[]).some(x=>T.includes(x)&&SP_MTAG.includes(x))&&ok(r));if(!tg.length)return null;
+  return tg.find(r=>!rateAt(r,0)&&!r.free)||tg.slice().sort((a,b)=>rateAt(b,9)-rateAt(a,9))[0];}
+function spPickRule(it,e){const c=spCardCfg(it.w);it.k='';if(!c||it.t==='i')return;{const tr=spTagRule(it);if(tr){it.k=tr.id;return;}}
   if(e&&e.k&&e.k[it.w]&&c.rules.some(r=>r.id===e.k[it.w])){it.k=e.k[it.w];return;}
   const r=autoRule(c,it.c,tagsOf(it.n));if(r)it.k=r.id;}
 function spSplit(text){return String(text||'').normalize('NFC').split(/\s*(?:[;\n]|,(?=\s*[^\d\s])|\s(?:và|va|với lại|rồi)\s)\s*/i).map(x=>x.trim()).filter(Boolean).flatMap(splitByAmt);}
@@ -3080,7 +3084,7 @@ function spFromAI(res,local){const arr=res&&Array.isArray(res.items)?res.items:n
     it.t=x.type==='i'?'i':'e';it.c=spCats(it.t).some(c=>c.id===x.cat)?x.cat:(lo.c&&spCats(it.t).some(c=>c.id===lo.c)?lo.c:(it.t==='i'?'thukhac':'khac'));
     it.w=spWallets().some(w=>w.id===x.wallet)?x.wallet:(lo.w||'cash');it.d=/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')&&x.date<=todayISO()?x.date:(lo.d||todayISO());it.dx=it.d!==todayISO()||lo.dx;
     it.n=String(x.note||lo.n||'').trim().slice(0,80);if(it.w==='cash'&&it.n){const wd=walletOfText(noAcc(it.n));if(wd){it.w=wd.w;it.n=cut(it.n,noAcc(it.n),wd.hit).replace(/\s{2,}/g,' ').trim()||it.n;}}if(it.t==='e'&&it.n){const q=noAcc(it.n),hd=spCats('e').filter(c=>c.n&&noAcc(c.n).length>2).sort((x,y)=>y.n.length-x.n.length).find(c=>q.startsWith(noAcc(c.n)+' '));if(hd){it.c=hd.id;const r=it.n.slice(hd.n.length).replace(/^[\s,.:\-–]+/,'').trim();if(r)it.n=r.charAt(0).toUpperCase()+r.slice(1);}}const c=spCardCfg(it.w);
-    it.k=it.t==='e'&&c?(x.rule==='-'?'-':c.rules.some(r=>r.id===x.rule)?x.rule:''):'';if(it.t==='e'&&c&&!it.k)spPickRule(it,null);out.push(it);});
+    it.k=it.t==='e'&&c?(x.rule==='-'?'-':c.rules.some(r=>r.id===x.rule)?x.rule:''):'';if(it.t==='e'&&c){const tr=spTagRule(it);if(tr)it.k=tr.id;else if(it.k&&it.k!=='-'){const T=tagsOf(it.n),r=c.rules.find(r=>r.id===it.k);if(r&&(r.xt||[]).some(x=>T.includes(x)))it.k='';}}if(it.t==='e'&&c&&!it.k)spPickRule(it,null);out.push(it);});
   return out.length?out:null;}
 async function spQuickRun(){const inp=$('spQ');const text=(inp?inp.value:'').trim();if(!text){toast('Gõ hoặc đọc một câu, ví dụ: KFC 70K mDigi');if(inp)inp.focus();return;}
   if(DICT&&spMicSt!=='idle'){try{await DICT.stop();}catch(e){}}
@@ -3261,7 +3265,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797268064';
+const APP_BUILD='1797269733';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||!(+m[1]>+APP_BUILD))return;const idle=!spRec&&!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
