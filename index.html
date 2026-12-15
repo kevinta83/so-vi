@@ -3103,7 +3103,7 @@ function spFromAI(res,local){const arr=res&&Array.isArray(res.items)?res.items:n
     it.a=Math.round(+x.amount)>0?Math.round(+x.amount):lo.a;if(!(it.a>0))return;
     it.t=x.type==='i'?'i':'e';it.c=spCats(it.t).some(c=>c.id===x.cat)?x.cat:(lo.c&&spCats(it.t).some(c=>c.id===lo.c)?lo.c:(it.t==='i'?'thukhac':'khac'));
     it.w=spWallets().some(w=>w.id===x.wallet)?x.wallet:(lo.w||'cash');it.d=/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')&&x.date<=todayISO()?x.date:(lo.d||todayISO());it.dx=it.d!==todayISO()||lo.dx;
-    it.n=String(x.note||lo.n||'').trim().slice(0,80);if(it.w==='cash'&&it.n){const wd=walletOfText(noAcc(it.n));if(wd){it.w=wd.w;it.n=cut(it.n,noAcc(it.n),wd.hit).replace(/\s{2,}/g,' ').trim()||it.n;}}if(it.t==='e'&&it.n){const q=noAcc(it.n),hd=spCats('e').filter(c=>c.n&&noAcc(c.n).length>2).sort((x,y)=>y.n.length-x.n.length).find(c=>q.startsWith(noAcc(c.n)+' '));if(hd){it.c=hd.id;const r=it.n.slice(hd.n.length).replace(/^[\s,.:\-–]+/,'').trim();if(r)it.n=r.charAt(0).toUpperCase()+r.slice(1);}}const c=spCardCfg(it.w);
+    it.n=String(x.note||lo.n||'').trim().slice(0,80);if(it.n){const wd=walletOfText(noAcc(it.n));if(wd){it.w=wd.w;it.n=cut(it.n,noAcc(it.n),wd.hit).replace(/\s{2,}/g,' ').trim()||it.n;}}if(it.t==='e'&&it.n){const q=noAcc(it.n),hd=spCats('e').filter(c=>c.n&&noAcc(c.n).length>2).sort((x,y)=>y.n.length-x.n.length).find(c=>q.startsWith(noAcc(c.n)+' '));if(hd){it.c=hd.id;const r=it.n.slice(hd.n.length).replace(/^[\s,.:\-–]+/,'').trim();if(r)it.n=r.charAt(0).toUpperCase()+r.slice(1);}}const c=spCardCfg(it.w);
     it.k=it.t==='e'&&c?(x.rule==='-'?'-':c.rules.some(r=>r.id===x.rule)?x.rule:''):'';if(it.t==='e'&&c){const tr=spTagRule(it);if(tr)it.k=tr.id;else if(it.k&&it.k!=='-'){const T=tagsOf(it.n),r=c.rules.find(r=>r.id===it.k);if(r&&(r.xt||[]).some(x=>T.includes(x)))it.k='';}}if(it.t==='e'&&c&&!it.k)spPickRule(it,null);out.push(it);});
   return out.length?out:null;}
 async function spQuickRun(){const inp=$('spQ');const text=(inp?inp.value:'').trim();if(!text){toast('Gõ hoặc đọc một câu, ví dụ: KFC 70K mDigi');if(inp)inp.focus();return;}
@@ -3285,7 +3285,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797308813';
+const APP_BUILD='1797336501';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||!(+m[1]>+APP_BUILD))return;const idle=!spRec&&!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
