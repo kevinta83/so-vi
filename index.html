@@ -3301,7 +3301,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797338280';
+const APP_BUILD='1797338617';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||!(+m[1]>+APP_BUILD))return;const idle=!spRec&&!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
@@ -3664,9 +3664,9 @@ function qkOpen(p){
   N.focus();
 }
 function qkInit(){let q;try{q=new URLSearchParams(location.search);}catch(e){return;}
-  if(!q.has('them'))return;const p={a:q.get('a'),n:q.get('n'),c:q.get('c')};
+  if(!q.has('them'))return;const p={a:q.get('a'),n:q.get('n'),c:q.get('c')},er=q.get('e');
   try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}
-  const go=()=>{try{qkOpen(p);}catch(e){}};
+  const go=()=>{try{qkOpen(p);}catch(e){}if(er)setTimeout(()=>toast(er),250);};
   if(data&&data.sp&&(data.sp.cfg||ready))go();else{let t=0;const iv=setInterval(()=>{if(ready||++t>60){clearInterval(iv);go();}},100);}}
 
 boot();
