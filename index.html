@@ -1088,6 +1088,10 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #svSet .tg.on{background:var(--brand,#00897B)}#svSet .tg.on:after{left:21px}
 #svSet .v{color:#6B7C78;font-size:13.5px;white-space:nowrap}#svSet select{border:0;background:none;font:500 14px "Inter",system-ui,sans-serif;color:#6B7C78;text-align:right}
 #svSet .nt{font-size:12px;color:#6B7C78;padding:0 4px;line-height:1.5}#svSet .rw.dis{opacity:.45;pointer-events:none}
+/* màn thẻ: icon thể lệ, dòng Tiêu thêm một dòng, bỏ dòng 0đ */
+.pwt{display:inline-block}.spinfo{width:15px;height:15px;border-radius:50%;border:1.2px solid var(--brand);background:transparent;color:var(--brand);font:700 9px/1 Inter,sans-serif;padding:0;margin-left:4px;vertical-align:top;position:relative;top:-6px;display:inline-grid;place-items:center;cursor:pointer}
+.spinfo::after{content:'';position:absolute;inset:-12px}
+.sprl2:empty{display:none}.sprog{padding-bottom:5px!important}.spr2:last-child{padding-bottom:3px}
 </style>
 <div id="svLock" hidden></div>
 <div id="svSet" hidden></div>
@@ -2723,12 +2727,12 @@ function renderCardDetail(id){const w=spWallet(id);if(!w){spCard=null;return ren
     '<div class="spmbar"><button class="b icon" data-act="sp-ref" data-d="-1" aria-label="Kỳ trước">‹</button><b>'+prd(p)+'</b><button class="b icon" data-act="sp-ref" data-d="1" aria-label="Kỳ sau">›</button></div>'+
     '<div class="spsum"><div><span>Đã chi</span><b class="neg">'+fmt(o.spend)+'đ</b></div><div><span>Hoàn tiền</span><b class="pos">'+fmt(o.total)+'đ</b></div><div><span>Hoàn tối đa</span><b>'+((c&&tierMax(c,Math.min(Math.max(o.tier,has(c.goal)?+c.goal:o.tier),Math.max(0,(c.tiers||[]).length-1))))?fmt(tierMax(c,Math.min(Math.max(o.tier,has(c.goal)?+c.goal:o.tier),Math.max(0,(c.tiers||[]).length-1))))+'đ':'—')+'</b></div></div>';
   if(!o.has)h+='<p class="empty" style="padding:10px 4px">Thẻ này chưa có thiết lập hoàn tiền. Bấm Thiết lập hoàn tiền để thêm.</p>';
-  else{const gi=Math.min(Math.max(o.tier,has(c.goal)?+c.goal:o.tier),Math.max(0,(c.tiers||[]).length-1)),gm=tierMax(c,gi);h+='<div class="sprog">'+(gm?'<div class="prw"><span>Tiến độ hoàn</span><b>'+fmt(Math.min(o.total,gm))+' / '+fmt(gm)+'đ</b></div>'+bar(o.total,gm):'')+
+  else{const gi=Math.min(Math.max(o.tier,has(c.goal)?+c.goal:o.tier),Math.max(0,(c.tiers||[]).length-1)),gm=tierMax(c,gi);const ni=c.note?'<button class="spinfo" data-act="sp-note" data-id="'+esc(id)+'" aria-label="Thể lệ hoàn tiền" title="Thể lệ hoàn tiền">i</button>':'';h+='<div class="sprog">'+(gm?'<div class="prw"><span class="pwt">Tiến độ hoàn'+ni+'</span><b>'+fmt(Math.min(o.total,gm))+' / '+fmt(gm)+'đ</b></div>'+bar(o.total,gm):(ni?'<div class="prw"><span class="pwt">Hoàn tiền'+ni+'</span></div>':''))+
       (c.tiers&&c.tiers.length>1?'<p class="sphint">Bậc '+(o.tier+1)+': '+(o.tier+1<c.tiers.length?fmtTr(+c.tiers[o.tier])+'–'+fmtTr(+c.tiers[o.tier+1]):'từ '+fmtTr(+c.tiers[o.tier]))+'</p>':'')+
       '<div class="sphb">'+hintHtml(cbHints(id,o))+'</div>'+(!o.ok?'<p class="sphint warn">⚠ '+esc(o.why)+'. Chưa đạt thì không được hoàn.</p>':'')+
-      '<div class="sprl2">'+o.rules.filter(x=>x.rate>0||x.spent>0).map(x=>{const cp=capAt(x.r,gi),pct=(x.rate+'%'+(gi!==o.tier&&rateAt(x.r,gi)!==x.rate?'→'+rateAt(x.r,gi)+'%':'')).replace(/\./g,',');
+      '<div class="sprl2">'+o.rules.filter(x=>x.cb>0).map(x=>{const cp=capAt(x.r,gi),pct=(x.rate+'%'+(gi!==o.tier&&rateAt(x.r,gi)!==x.rate?'→'+rateAt(x.r,gi)+'%':'')).replace(/\./g,',');
         return'<div class="spr2'+(x.spent?'':' z')+'"><span class="ri" aria-hidden="true">'+ruleIcon(x.r)+'</span><span class="rn"><b>'+esc(x.r.n.split(' (')[0])+'</b> <i>'+pct+'</i></span><span class="rs">'+(x.spent?'chi '+KS(x.spent):'')+'</span><b class="ra">'+(x.cb?'+'+fmt(x.cb)+'đ':'0đ')+(cp?'<small>/'+KS(cp)+'</small>':'')+'</b>'+(cp&&x.cb?'<span class="rb">'+bar(x.cb,cp)+'</span>':'')+'</div>';}).join('')+'</div></div>';
-    if(c.note)h+='<details class="spnotes"><summary>Thể lệ đã lưu</summary><p>'+esc(c.note)+'</p></details>';}
+}
   return h+(ts.length?spList(ts,false):'<p class="empty" style="padding:10px 4px">Chưa có giao dịch nào trong kỳ này.</p>');}
 function renderReport_old(){const ts=spMonthTx(),ex=ts.filter(t=>t.t!=='i'),tot=ex.reduce((s,t)=>s+(+t.a||0),0),by={};
   ex.forEach(t=>by[t.c]=(by[t.c]||0)+(+t.a||0));const cats=Object.keys(by).sort((a,b)=>by[b]-by[a]),max=cats.length?by[cats[0]]:0;
@@ -2888,6 +2892,10 @@ app.addEventListener('change',e=>{const t=e.target;
 app.addEventListener('focusout',e=>{if(e.target.id==='spAmt'&&has(spF.amt)&&!isNaN(num(spF.amt))&&/^\s*\d[\d.,]*\s*(k|tr|m|triệu|trieu)?\s*$/i.test(spF.amt)){spF.amt=fmt(num(spF.amt));e.target.value=spF.amt;spAmtHint();}
   if(e.target.id==='spNote')setTimeout(()=>{const b=$('spSug');if(b&&!b.contains(document.activeElement))b.innerHTML='';},200);});
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='spAmt'||e.target.id==='spNote')){e.preventDefault();spSave();}});
+async function spNoteDlg(id){const w=spWallet(id),c=spCardCfg(id);if(!w||!c||!c.note)return;const D=(c.preset&&SP_MCC[c.preset])||{};
+  $('dlgNo').style.display='none';
+  await ask('Thể lệ hoàn tiền','<p><b>'+esc(wFull(w))+'</b></p><p style="white-space:pre-wrap;margin:6px 0 0">'+esc(c.note)+'</p>'+(D.src?'<p class="sphint" style="margin-top:8px">Nguồn: '+(D.url&&/^https:\/\//.test(D.url)?'<a href="'+esc(D.url)+'" target="_blank" rel="noopener">'+esc(D.src)+'</a>':esc(D.src))+'</p>':''),'Đóng');
+  $('dlgNo').style.display='';}
 async function spClick(a,b){
   if(await spClick2(a,b))return true;
   switch(a){
@@ -2912,6 +2920,7 @@ async function spClick(a,b){
   case'sp-ex':{spF.ex=!spF.ex;render();return true;}
   case'sp-bt':{const n=+b.getAttribute('data-n');spF.b=addDaysISO(spF.d,n);render();return true;}
   case'sp-ref':{const n=addMonths(refISO(),+b.getAttribute('data-d'));spRefD=n===todayISO()?'':n;}render();return true;
+  case'sp-note':{await spNoteDlg(b.getAttribute('data-id'));return true;}
   case'sp-card':spCard=b.getAttribute('data-id');render();window.scrollTo(0,0);return true;
   case'sp-back':spCard=null;render();return true;
   case'sp-cfg':openSpCfg(b.getAttribute('data-id'),false);return true;
@@ -3276,7 +3285,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797270317';
+const APP_BUILD='1797308813';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||!(+m[1]>+APP_BUILD))return;const idle=!spRec&&!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
@@ -3323,10 +3332,9 @@ function cbHints(wid,o){const c=spCardCfg(wid),L=[];if(!o||!o.has||!c)return{lin
   L.forEach(x=>{if(!x.t&&x.pl)x.t=x.pl;});
   const p=o.p,dl=daysLeft(p.to);if(!done&&L.length&&dl!=null&&dl>=0&&daysLeft(p.from)<=0)L.push({t:'Kỳ còn '+(dl+1)+' ngày (đến '+ddmm(p.to)+')',mut:true});
   return{lines:L,short:L.length?L[0].t:'',done,full};}
-function hintHtml(h,max){const g=(String(h.full||'').match(/kỳ vọng ([^,]+),/)||[])[1];const ps=h.lines.filter(x=>x.p);
-  const kl=h.lines.find(x=>x.mut&&/^Kỳ còn/.test(x.t)),km=kl?String(kl.t).match(/^Kỳ còn (\d+) ngày \(đến (.*)\)$/):null;let o='';
-  if(ps.length){o+='<div class="hk"><div class="hkl1">'+(g?'Hoàn tối đa <b>'+esc(g)+'</b>':'Hoàn tối đa')+(km?' · còn '+km[1]+' ngày (đến '+esc(km[2])+')':'')+'</div><div class="hkl2">'+needLine(h,true)+'</div></div>';}
-  o+=h.lines.filter(x=>!x.p&&!x.pl&&!(ps.length&&x.tx)&&!(km&&x===kl)).map(x=>'<span class="sph'+(x.ok?' ok':x.mut?' mut':'')+'">'+(x.ok?'✓ ':'')+esc(String(x.t).replace(/^Kỳ còn (\d+) ngày \(đến (.*)\)$/,'Còn $1 ngày · đến $2'))+'</span>').join('');return o;}
+function hintHtml(h,max){const kl=h.lines.find(x=>x.mut&&/^Kỳ còn/.test(x.t)),km=kl?String(kl.t).match(/^Kỳ còn (\d+) ngày \(đến (.*)\)$/):null,nl=needLine(h,true);let o='';
+  if(nl)o+='<div class="hk"><div class="hkl2">'+nl+(km?' - hạn '+esc(km[2])+' ('+km[1]+' ngày)':'')+'</div></div>';
+  o+=h.lines.filter(x=>!x.p&&!x.pl&&!x.tx&&!(nl&&km&&x===kl)).map(x=>'<span class="sph'+(x.ok?' ok':x.mut?' mut':'')+'">'+(x.ok?'✓ ':'')+esc(String(x.t).replace(/^Kỳ còn (\d+) ngày \(đến (.*)\)$/,'Còn $1 ngày · đến $2'))+'</span>').join('');return o;}
 function hintHtml_old(h,max){return(h.full?'<span class="sph lead">'+esc(h.full)+'</span>':'')+h.lines.filter(x=>!(h.full&&x.pl)).slice(0,max||9).map(x=>'<span class="sph'+(x.ok?' ok':x.mut?' mut':'')+'">'+(x.ok?'✓ ':x.mut?'':'→ ')+esc(x.t)+'</span>').join('');}
 /* dải thẻ ở màn hình Sổ: nhìn nhanh thẻ nào còn thiếu */
 function cardStrip(){const ref=todayISO(),ws=spWallets().filter(w=>w.kind!=='cash'&&spCardCfg(w.id));if(!ws.length)return'';
