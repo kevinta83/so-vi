@@ -1108,6 +1108,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #qkSh .qc button.on{background:#00897B;color:#fff}
 #qkSh .qs{margin-top:12px;width:100%;border:0;border-radius:14px;background:#00897B;color:#fff;font-weight:700;font-size:16px;line-height:1;font-family:inherit;padding:14px}
 #qkSh .qs:disabled{opacity:.45}
+#qkSh #qkA.qa::placeholder{font-size:17px;font-weight:600;color:#9aa5a4}
 </style>
 <div id="svLock" hidden></div>
 <div id="svSet" hidden></div>
@@ -3301,7 +3302,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797338617';
+const APP_BUILD='1797358098';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||!(+m[1]>+APP_BUILD))return;const idle=!spRec&&!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
@@ -3635,7 +3636,7 @@ function qkOpen(p){
       +'<div class="qi"><input class="qn" id="qkN" type="text" placeholder="Nội dung" autocomplete="off" enterkeyhint="done" maxlength="80"><button class="qx" id="qkX" type="button" aria-label="Xóa nội dung">×</button></div>'
       +'<div class="qc" id="qkC"></div><button class="qs" id="qkS" type="button">Lưu</button></div>';
     document.body.appendChild(ov);}
-  const st={a:Math.max(0,Math.round(Number(p.a)||0)),w:'cash',c:QK_CATS.includes(p.c)?p.c:'an',pick:!!p.c,saving:false};
+  const st={a:Math.max(0,Math.round(Number(p.a)||0)),w:'cash',c:QK_CATS.includes(p.c)?p.c:'an',pick:!!p.c,saving:false,aEd:false,nEd:false,closed:false};
   const A=$('qkA'),N=$('qkN'),W=$('qkW'),S=$('qkS'),C=$('qkC'),SH=$('qkSh');
   const amtParse=s=>{s=String(s||'').trim().toLowerCase();const k=/k$/.test(s);const d=s.replace(/[^0-9]/g,'');return d?Number(d)*(k?1000:1):0;};
   const showA=()=>{A.value=st.a?st.a.toLocaleString('vi-VN'):'';};
@@ -3643,11 +3644,11 @@ function qkOpen(p){
   const draw=()=>{W.textContent=st.w==='cash'?'Tiền mặt':wName();S.disabled=!(st.a>0);
     C.innerHTML=QK_CATS.map(id=>{const c=spCats('e').find(x=>x.id===id);return '<button type="button" data-q="'+id+'" class="'+(st.c===id?'on':'')+'">'+esc(c?c.n:id)+'</button>';}).join('');};
   N.value=String(p.n||'').slice(0,80);showA();draw();
-  const close=()=>{ov.hidden=true;if(window.visualViewport)window.visualViewport.removeEventListener('resize',fit);};
+  const close=()=>{st.closed=true;ov.hidden=true;if(window.visualViewport)window.visualViewport.removeEventListener('resize',fit);};
   const fit=()=>{const vv=window.visualViewport;if(!vv)return;SH.style.bottom=Math.max(8,window.innerHeight-(vv.height+vv.offsetTop)+8)+'px';};
-  A.oninput=()=>{st.a=amtParse(A.value);S.disabled=!(st.a>0);};
+  A.oninput=()=>{st.aEd=true;st.a=amtParse(A.value);S.disabled=!(st.a>0);};
   A.onblur=showA;
-  N.oninput=()=>{if(!st.pick){const lc=learnedCat(N.value);if(lc&&QK_CATS.includes(lc.c)){st.c=lc.c;draw();}}};
+  N.oninput=()=>{st.nEd=true;if(!st.pick){const lc=learnedCat(N.value);if(lc&&QK_CATS.includes(lc.c)){st.c=lc.c;draw();}}};
   $('qkX').onclick=()=>{N.value='';N.focus();};
   W.onclick=()=>{const ws=spWallets(),ix=ws.findIndex(w=>w.id===st.w);const nx=st.w==='cash'?ws[0]:ws[ix+1];st.w=nx?nx.id:'cash';draw();};
   C.onclick=e=>{const b=e.target.closest('button[data-q]');if(!b)return;st.c=b.dataset.q;st.pick=true;draw();};
@@ -3660,11 +3661,23 @@ function qkOpen(p){
     const it={d:todayISO(),a:st.a,t:'e',c:st.c,w:st.w,dx:true};const nn=N.value.trim();if(nn)it.n=nn;
     if(st.w!=='cash')spPickRule(it,null);
     close();spSaveItems([it]);st.saving=false;};
-  ov.hidden=false;if(window.visualViewport){window.visualViewport.addEventListener('resize',fit);fit();}
+  ov.hidden=false;A.placeholder='';if(window.visualViewport){window.visualViewport.addEventListener('resize',fit);fit();}
   N.focus();
+  /* Lối tắt mở cửa sổ trước, gửi ảnh sau: hỏi kết quả đọc ảnh theo mã t rồi điền vào ô chưa sửa */
+  if(p.t&&!(st.a>0)){A.placeholder='Đang đọc ảnh…';
+    (async()=>{const t0=Date.now();
+      while(!st.closed&&Date.now()-t0<30000){let r='';try{r=await gs('shotGet',String(p.t));}catch(e){}
+        if(st.closed)return;
+        if(r){const u=new URLSearchParams(r),er=u.get('e'),a=Number(u.get('a'))||0,n=u.get('n'),c=u.get('c');
+          if(a>0&&!st.aEd){st.a=a;showA();}
+          if(n&&!st.nEd&&!N.value.trim())N.value=n.slice(0,80);
+          if(c&&QK_CATS.includes(c)&&!st.pick)st.c=c;
+          A.placeholder='';draw();if(er)toast(er);return;}
+        await new Promise(r=>setTimeout(r,900));}
+      if(!st.closed){A.placeholder='';toast('Chưa nhận được kết quả đọc ảnh, anh gõ tay nhé');}})();}
 }
 function qkInit(){let q;try{q=new URLSearchParams(location.search);}catch(e){return;}
-  if(!q.has('them'))return;const p={a:q.get('a'),n:q.get('n'),c:q.get('c')},er=q.get('e');
+  if(!q.has('them'))return;const p={a:q.get('a'),n:q.get('n'),c:q.get('c'),t:q.get('t')},er=q.get('e');
   try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}
   const go=()=>{try{qkOpen(p);}catch(e){}if(er)setTimeout(()=>toast(er),250);};
   if(data&&data.sp&&(data.sp.cfg||ready))go();else{let t=0;const iv=setInterval(()=>{if(ready||++t>60){clearInterval(iv);go();}},100);}}
