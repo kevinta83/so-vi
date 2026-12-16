@@ -1580,7 +1580,7 @@ async function boot(){
     try{
       const docs=await gs('loadAll'),changed=applyDocs(docs);saveCache();
       if(!ready)startUI();else if(changed)rerender();
-      flushAll();
+      flushAll();spInboxSync();
       const sm={};keys().forEach(k=>sm[k]=summaryOf(data.months[k]));gs('saveSummaries',sm).catch(()=>{});
       gs('appUrl').then(u=>{if(u&&data.settings.gasUrl!==u){data.settings.gasUrl=u;touch('settings');}}).catch(()=>{});
     }catch(e){syncMsg=String((e&&e.message)||e||'');
@@ -2988,6 +2988,7 @@ const SP_KW=[
   [/ve may bay|vietnam ?airlines?|\bvna\b|\bvnal\b|vietjet|bamboo|pacific airlines|vietravel airlines|sun phu quoc airways|hang bay/,'dl',['travel','online']],
   [/agoda|traveloka|booking|trip\.?com|airbnb|klook|expedia/,'dl',['travel','online']],
   [/khach san|hotel|resort|homestay|\btour\b|du lich/,'dl',['travel']],
+  [/^(?=.*\bgrab\b)(?=.*\b(?:com|pho|bun|mien|banh|ga|vit|lau|nuong|sushi|pizza|burger|chao|xoi|tra sua|ca phe|cafe|coffee|do an|an trua|an toi|an sang|kfc|lotteria|jollibee|mcdonald|highlands|starbucks|phuc long)\b)/,'an',['food','online']],
   [/\bgrab\b|xanh ?sm|gojek|\bbe (car|bike)\b/,'xe',['online']],[/taxi|xe om|ve xe|xe khach|tau hoa|ve tau/,'xe',[]],
   [/xang|petrolimex|pvoil|dau nhot/,'xe',['fuel']],[/gui xe|do xe|rua xe|sua xe|bao duong|vetc|epass|phi duong|cau duong/,'xe',[]],
   [/tien dien|dien nuoc|tien nuoc|\bevn\b|hoa don dien|nuoc sach|internet|wifi|fpt telecom|vnpt(?! ?(money|pay))|truyen hinh|tien gas/,'nha',['utility']],
@@ -3052,7 +3053,7 @@ function amtOf(q){/* q: chữ không dấu */
     else{v=grp?+raw.replace(/[.,]/g,''):parseFloat(dec);if(!u&&v<1000)v*=1000;tail='';}
     if(!(v>0))continue;const sc=(u?2:grp?1:0);if(!best||sc>best.sc||(sc===best.sc&&v>best.v))best={v:Math.round(v),sc,s:m.index,e:m.index+m[0].length-(m[3]&&!tail?m[3].length:0)};}
   return best;}
-function dateOf(q){let d=null,hit='';const t=dOf(todayISO());
+function dateOf(q){let d=null,hit='';const t=dOf(SP_BASE||todayISO());
   let m=q.match(/hom kia/);if(m){t.setDate(t.getDate()-2);return{d:isoD(t),hit:m[0]};}
   m=q.match(/hom qua|qua roi/);if(m){t.setDate(t.getDate()-1);return{d:isoD(t),hit:m[0]};}
   m=q.match(/\b(\d{1,2})\s*(?:hom|ngay)\s*(?:truoc|qua)\b/);if(m){t.setDate(t.getDate()-(+m[1]));return{d:isoD(t),hit:m[0]};}
@@ -3066,7 +3067,7 @@ function dateOf(q){let d=null,hit='';const t=dOf(todayISO());
 function cut(s,q,hit){/* bỏ đoạn hit (tìm trên chữ không dấu) khỏi chuỗi gốc s, giữ dấu */
   if(!hit)return s;const i=q.indexOf(hit);if(i<0)return s;return s.slice(0,i)+' '+s.slice(i+hit.length);}
 function spParseOne(src){let s=' '+src.trim()+' ',q=noAcc(s);if(!q.trim())return null;
-  const it={src:src.trim(),t:'e',d:todayISO(),w:'cash',k:'',why:[]};
+  const it={src:src.trim(),t:'e',d:SP_BASE||todayISO(),w:'cash',k:'',why:[]};
   const a=amtOf(q);if(a){it.a=a.v;s=s.slice(0,a.s)+' '+s.slice(a.e);q=noAcc(s);}
   const wd=walletOfText(q);if(wd){it.w=wd.w;s=cut(s,q,wd.hit);q=noAcc(s);it.why.push('thẻ nêu trong câu');}
   const dt=dateOf(q);if(dt){it.d=dt.d;it.dx=1;s=cut(s,q,dt.hit);q=noAcc(s);}
@@ -3304,7 +3305,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797390181';
+const APP_BUILD='1797393134';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||!(+m[1]>+APP_BUILD))return;const idle=!spRec&&!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
@@ -3686,6 +3687,24 @@ function qkInit(){let q;try{q=new URLSearchParams(location.search);}catch(e){ret
 
 boot();
 qkInit();
+/* Hộp chờ từ Lối tắt Back Tap: Code.gs giữ nguyên câu gõ (inboxAdd), app tách bằng bộ tách có sẵn rồi báo xong (inboxDone).
+   Mỗi khoản mang mã ib để không thêm trùng nếu lần trước chưa kịp xóa hộp chờ. Ngày tính theo lúc gõ trên iPhone. */
+var SP_BASE=null,spInboxBusy=false;
+async function spInboxSync(){if(HOST!=='gas'||!ready||spInboxBusy||!data.sp||!data.sp.tx)return;spInboxBusy=true;
+  try{const list=await gs('inboxTake');if(!Array.isArray(list)||!list.length)return;
+    const have={};Object.values(data.sp.tx).forEach(a=>(a||[]).forEach(t=>{if(t&&t.ib)have[t.ib]=1;}));
+    let n=0,tot=0,bad=0;const ids=[];spNew={};
+    list.forEach(m=>{if(!m||!m.id)return;ids.push(m.id);const text=String(m.text||'');
+      SP_BASE=/^\d{4}-\d{2}-\d{2}$/.test(m.d||'')?m.d:null;let items;
+      try{items=spParse(text);if(!items.length&&text.trim()){const one=spParseOne(text);if(one){one.a=0;items=[one];bad++;}}}finally{SP_BASE=null;}
+      (items||[]).forEach((it,i)=>{const ib=m.id+'.'+i;if(have[ib])return;
+        const t={i:uid(),d:it.d,a:it.a||0,t:it.t,c:it.c,w:it.w,ib};if(it.n){const nn=spFixCase(it.n);t.n=(nn.charAt(0).toLocaleUpperCase('vi')+nn.slice(1)).slice(0,80);}if(it.t==='e'&&it.k)t.k=it.k;
+        const k=txKey(t.d);(data.sp.tx[k]=data.sp.tx[k]||[]).push(t);touchTx(k);if(t.a)spLearn(t);spNew[t.i]=1;n++;tot+=t.a;});});
+    if(n){Object.keys(cbMemo).forEach(k=>delete cbMemo[k]);render();flushAll();
+      toast('Đã thêm '+n+' khoản từ Lối tắt, tổng '+fmt(tot)+'đ'+(bad?'. '+bad+' dòng chưa có số tiền, ghi 0đ':''));}
+    if(ids.length)await gs('inboxDone',ids);
+  }catch(e){}finally{spInboxBusy=false;}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(spInboxSync,400);});
 }
 </script>
 </body>
