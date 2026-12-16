@@ -3302,7 +3302,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797388784';
+const APP_BUILD='1797388947';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||!(+m[1]>+APP_BUILD))return;const idle=!spRec&&!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
@@ -3371,7 +3371,7 @@ const SP_MCC={
   amex:{src:'Thể lệ Sacombank Platinum American Express',exc:'6211,7800-7802,9406,7995,5944,4900',
     rules:{dl:{m:MG.air+','+MG.hotel+',4722'},pos:{m:'*',how:'khi quẹt thẻ ở nước ngoài'},onl:{m:'*',how:'khi mua online ở web nước ngoài, trả ngoại tệ'},k:{m:'*'}}},
   spark:{src:'Danh sách MCC Spark cập nhật từ 21/11/2026 (Techcombank)',url:'https://techcombank.com/content/dam/techcombank/public-site/documents/spark-danh-sach-mcc-cap-nhat-2111.pdf',
-    exc:'4829,7631,6050,6051,6010,6011,6530,6211,6538,6540,7801,7802,7995,9754,5960,6513,7311,7999,7399,5734,5815-5818,5966-5969,4900,4814,4816,8999,5945,5999,4899',
+    exc:'4829,7631,6050,6051,6010,6011,6530,6211,6538,6540,7801,7802,7995,9754,5960,6513,7311,7999,7399,5734,5966-5969,4900,4814,4816,8999,4899',
     rules:{dl:{m:'3000-3308,3245,3299,4511,4722,7011'},tt:{m:'5611,5631,5641,5651,5691,5699,5621,5661,5655,5977,5944,5941,7298,7230,7997,5094'},st:{m:MG.market},nh:{m:'5811-5814,5821,0024,0025,0074,1339-1349,1399,2002,2340'},onl:{m:'*',how:'khi thanh toán online'},k:{m:'*'}}},
   mdigi:{src:'Thể lệ hoàn tiền MSB mDigi 04/2026',url:'https://www.msb.com.vn/msb-website/TnC-hoan-tien-the-MC-mDigi-202604-1.pdf',rules:{fb:{m:'5812-5814'}}},
   msbonline:{src:'Thể lệ MSB Visa Online 04/2026',url:'https://msbweb-cdn.msb.com.vn/msb-website/2025/03/TnC-Visa-Online-202604.pdf',rules:{ec:{m:'*',how:'chỉ khi cửa hàng là Shopee, Lazada, TikTok Shop hoặc vé phim online (xét theo tên cửa hàng, không theo MCC)'}}},
