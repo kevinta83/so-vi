@@ -1816,7 +1816,7 @@ function render(){
 }
 function refresh(){
   if((view!=='month'&&view!=='alloc')||!data.current)return;
-  const m=cur(),c=compute(m),o={},pd=pending(m),u=unit(),b=n0(data.settings.budget);
+  const m=cur(),c=compute(m),o={},pd=pending(m),u=unit();
   o.sv_assets=fmt(c.assets);o.sv_cards=fmt(-c.cards);o.sv_funds=fmt(-c.funds);o.sv_expenses=fmt(-c.exp);o.surplus=fmt(c.surplus);o.remaining=fmt(c.remaining);o.net=fmt(c.net);
   m.assets.forEach((g,i)=>o['gassets'+i]=fmt(sumItems(g.items)));m.expenses.forEach((g,i)=>o['gexpenses'+i]=fmt(sumItems(g.items)));
   m.funds.forEach((f,i)=>o['gfunds'+i]=fmt(sumItems(f.items)));m.cards.forEach((cd,i)=>o['c'+i]=fmt(n0(cd.stmt)+n0(cd.after)));
@@ -1824,9 +1824,7 @@ function refresh(){
   o.ccqsum=c.ccqFund?'Tổng mua CCQ tháng này: '+fmt(c.ccqTotal):'';
   const hero=$('hero');let st,off=true;
   if(c.remaining<0)st='Đang phân bổ vượt số tiền dư '+fmt(-c.remaining);
-  else if(c.remaining<b-u/2)st='Thấp hơn mức chi '+fmtTr(b)+' khoảng '+fmt(b-c.remaining);
-  else if(c.remaining>b+u/2)st='Còn '+fmt(c.remaining-b)+' trên mức chi, có thể phân bổ thêm';
-  else{st='Khớp mức chi '+fmtTr(b)+' mỗi tháng';off=false;}
+  else{st='Tổng phân bổ nằm trong số tiền dư';off=false;}
   if(pd.total)st='Đang nhập số liệu: còn '+pd.total+' ô so với tháng trước';
   hero.classList.toggle('off',off&&!pd.total);hero.classList.toggle('wait',!!pd.total);hero.classList.toggle('ok',!off&&!pd.total);o.rstatus=st;const rr=$('remRow');if(rr)rr.classList.toggle('neg',c.remaining<0);
   const segs=[],S=Math.max(c.surplus,0);
@@ -1834,7 +1832,6 @@ function refresh(){
   if(c.ccq>0)segs.push([c.ccq,'var(--ccq)','Mua CCQ']);if(c.remaining>0)segs.push([c.remaining,'var(--in)','Còn lại']);
   const tot=segs.reduce((s,x)=>s+x[0],0),base=Math.max(S,tot)||1;
   let bh=segs.map((x,i)=>'<div class="seg'+(i===segs.length-1?' last':'')+'" title="'+esc(x[2])+': '+fmt(x[0])+'" style="width:'+(x[0]/base*100)+'%;background:'+x[1]+'"></div>').join('');
-  if(S>0&&b>0&&b<base)bh+='<div class="mark" style="left:'+((base-b)/base*100)+'%"><span>mức chi '+fmtTr(b)+'</span></div>';
   $('bar').innerHTML=bh;$('over').hidden=!(c.remaining<0);$('over').textContent=c.remaining<0?'Tổng phân bổ lớn hơn tiền dư '+fmt(-c.remaining)+'.':'';
   const rv=review(m);let chip='';const v=$('verd');
   if(!rv)chip='<span class="chip muted">tháng đầu tiên</span>';
@@ -3438,7 +3435,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797416360';
+const APP_BUILD='1797416682';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||!(+m[1]>+APP_BUILD))return;const idle=!spRec&&!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
