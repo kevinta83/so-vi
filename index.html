@@ -2587,6 +2587,8 @@ function ensureSpCfg(){
 function spMigrate(cfg){cfg=spMigrate6(cfg);
   /* v7 (14/12): tên mục hoàn tiền không ghi MCC (MCC chỉ dùng khi Tra MCC) */
   if(!(cfg.ver>=7)){Object.keys(cfg.cards||{}).forEach(id=>{const c=cfg.cards[id];(c&&c.rules||[]).forEach(r=>{if(r&&typeof r.n==='string')r.n=r.n.replace(/\s*\(MCC[^)]*\)\s*$/,'');});});cfg.ver=7;touch('sp-cfg');}
+  /* v8 (16/12): thể lệ Spark mới có danh sách siêu thị; chỉ thay khi Kevin chưa tự sửa ghi chú */
+  if(!(cfg.ver>=8)){Object.keys(cfg.cards||{}).forEach(id=>{const c=cfg.cards[id],p=c&&c.preset==='spark'&&spPreset('spark');if(p&&p.note&&typeof c.note==='string'&&/^Điểm U-Point \(đổi trên OneU\)/.test(c.note)&&!/Siêu thị được hoàn/.test(c.note))c.note=p.note;});cfg.ver=8;touch('sp-cfg');}
   return cfg;}
 function spMigrate6(cfg){if(cfg.ver>=6)return cfg;if(cfg.ver>=4){/* chỉ chạy bước v5, v6 */}else if(!(cfg.ver>=3)){if(!(cfg.ver>=2)){
   Object.keys(cfg.cards||{}).forEach(id=>{const c=cfg.cards[id],p=c&&c.preset&&spPreset(c.preset);if(!p)return;
@@ -3302,7 +3304,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797388947';
+const APP_BUILD='1797390181';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||!(+m[1]>+APP_BUILD))return;const idle=!spRec&&!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
