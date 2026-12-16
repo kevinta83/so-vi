@@ -1511,7 +1511,6 @@ const API_LS='phanbo-api',API=(()=>{try{const v=JSON.parse(localStorage.getItem(
 const RUN=!!(window.google&&google.script&&google.script.run),IS_CLAUDE=!!(window.claude&&typeof claude.use==='function');
 const HOST=RUN?'gas':IS_CLAUDE?'claude':API?'gas':'none',WEB=!RUN&&!IS_CLAUDE;
 const LSD=HOST==='gas'?'phanbo-gs-cache-v1':'phanbo-claude-cache-v1',stamps={};
-const CLAUDE_URL='https://claude.ai/artifact/UP6JrpXyD9kMP2Sf4aQ3gm';
 let db=null,noStore=false,flushedOnce=false;
 function apiCall(u,k,fn,args){
   return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:k,fn:fn,args:args||[]})})
@@ -2465,10 +2464,10 @@ document.addEventListener('click',e=>{const mn=$('menu');if(mn&&!mn.contains(e.t
 /* ---------- chuyển dữ liệu sang bản kia + nhắc sao lưu ---------- */
 async function transferData(){
   const ok=await copyRaw(JSON.stringify({app:'phanbo',from:HOST,at:new Date().toISOString(),settings:data.settings,months:data.months,todo:data.todo,imgs:data.imgs,sp:data.sp}));
-  const other=HOST==='claude'?'bản Google Sheets':'bản Claude',url=HOST==='claude'?data.settings.gasUrl:(data.settings.claudeUrl||CLAUDE_URL);
+  const other=HOST==='claude'?'bản Google Sheets':'bản Claude',url=HOST==='claude'?data.settings.gasUrl:'';
   await ask(ok?'Đã sao chép dữ liệu':'Chưa sao chép được',(ok?'<p>Toàn bộ '+keys().length+' tháng, '+allTasks().length+' việc nhắc và '+allTx().length+' giao dịch chi tiêu đã nằm trong bộ nhớ tạm.</p>':'<p>Trình duyệt chặn sao chép. Thử lại, hoặc dùng Nhập dữ liệu từ file .json.</p>')+
     '<p>Mở '+other+', vào <b>Cài đặt → Dán dữ liệu từ bản kia</b>, dán vào ô và bấm Nhập.</p>'+
-    (url?'<p><a class="b pri" href="'+esc(url)+'" target="_blank" rel="noopener">Mở '+other+'</a></p>':'<p style="color:var(--ink3)">Chưa lưu link '+other+'. Thêm trong Cài đặt → Link bản Google Sheets.</p>'),'Xong');
+    (url?'<p><a class="b pri" href="'+esc(url)+'" target="_blank" rel="noopener">Mở '+other+'</a></p>':(HOST==='claude'?'<p style="color:var(--ink3)">Chưa lưu link '+other+'. Thêm trong Cài đặt → Link bản Google Sheets.</p>':'')),'Xong');
   return ok;
 }
 /* Bản Claude: sau khi chốt tháng, hỏi có sao lưu sang bản Google Sheets không. Chỉ nhắc, không tự đồng bộ. */
@@ -3396,7 +3395,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797400385';
+const APP_BUILD='1797400900';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||!(+m[1]>+APP_BUILD))return;const idle=!spRec&&!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
