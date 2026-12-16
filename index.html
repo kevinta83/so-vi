@@ -2554,7 +2554,7 @@ const SP_PRESETS={
     {id:'dl',n:'Du lịch',r:[12],c:[0],cats:['dl'],tags:['travel']},{id:'tt',n:'Thời trang',r:[12],c:[0],cats:['tt'],tags:['fashion']},{id:'st',n:'Siêu thị',r:[6],c:[0],cats:['st'],tags:['market']},
     {id:'nh',n:'Nhà hàng',r:[6],c:[0],cats:['an'],tags:['food']},{id:'onl',n:'Online',r:[6],c:[0],cats:[],tags:['online']},
     {id:'k',n:'Khác',r:[0.1],c:[0],cats:['*']},{id:'no',n:'Loại trừ (điện nước, viễn thông, ví)',r:[0],c:[0],cats:[],tags:['utility','telecom','ewallet']}],
-    note:'Điểm U-Point (đổi trên OneU), tính theo tháng dương lịch. Mức 12%/6% cần chuyển từ 40tr/tháng vào Lương+ (áp dụng tháng sau). Lương+ 20–40tr: 10%/4%, tối đa 700k. Không Lương+: 8%/2%, tối đa 500k.'},
+    note:'Điểm U-Point (đổi trên OneU), tính theo tháng dương lịch. Mức 12%/6% cần chuyển từ 40tr/tháng vào Lương+ (áp dụng tháng sau). Lương+ 20–40tr: 10%/4%, tối đa 700k. Không Lương+: 8%/2%, tối đa 500k.\nSiêu thị được hoàn: Winmart, AEON Mart, CoopMart, Bách Hóa Xanh, Lotte Mart, Family Mart, Big C, 7-Eleven, Circle K, GS25, Fujimart.'},
   mdigi:{label:'MSB mDigi',re:/mdigi/i,stmtDay:20,cycle:'stmt',tiers:[],cap:3e5,minSpend:0,minTx:0,rules:[
     {id:'fb',n:'Ăn uống, fastfood',r:[20],c:[0],cats:['an'],tags:['food']}],
     note:'20% lĩnh vực đã chọn, tối đa 300k/kỳ sao kê, tức chi đủ 1,5tr ăn uống. ShopeeFood mang mã MCC ẩm thực nên được tính. Đổi lĩnh vực trong app MSB.'},
@@ -2991,7 +2991,7 @@ const SP_KW=[
   [/tien dien|dien nuoc|tien nuoc|\bevn\b|hoa don dien|nuoc sach|internet|wifi|fpt telecom|vnpt(?! ?(money|pay))|truyen hinh|tien gas/,'nha',['utility']],
   [/viettel(?! ?(money|pay))|mobifone|vinaphone|nap dien thoai|cuoc dien thoai|nap the|goi cuoc|\b[45]g\b/,'dt',['telecom']],
   [/momo|zalo ?pay|vnpay|shopee ?pay|nap vi|viettel ?(money|pay)|vnpt ?(money|pay)/,'khac',['ewallet']],
-  [/sieu thi|winmart|vinmart|coopmart|co\.?op|bach hoa xanh|\bbhx\b|lotte mart|aeon|big c|\bgo!|emart|mega ?market|tops market|kingfood|annam|circle ?k|7.?eleven|ministop|family ?mart|gs25/,'st',['market']],
+  [/sieu thi|winmart|vinmart|coopmart|co\.?op|bach hoa xanh|\bbhx\b|lotte mart|aeon|big c|\bgo!|emart|mega ?market|tops market|kingfood|annam|circle ?k|7.?eleven|ministop|family ?mart|fuji ?mart|gs25/,'st',['market']],
   [/kfc|lotteria|mc ?donald|jollibee|pizza|burger|popeyes|texas chicken|domino/,'an',['food']],
   [/highlands|starbucks|phuc long|katinat|cong ca phe|tra sua|ca phe|\bcafe\b|coffee|gong ?cha|toco|koi the|\btch\b|trung nguyen|\bphe la\b/,'an',['food']],
   [/\bpho\b|\bbun\b|\bcom\b|banh mi|\blau\b|nuong|nha hang|an trua|an toi|an sang|an vat|an uong|nhau|\bbia\b|buffet|sushi|ramen|\bbbq\b|hu tieu|\bmi\b|\bchao\b|quan an|do an|\boc\b|banh|\bche\b|\bkem\b|tiec|\ban\b/,'an',['food']],
@@ -3302,7 +3302,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797358098';
+const APP_BUILD='1797388784';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||!(+m[1]>+APP_BUILD))return;const idle=!spRec&&!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
@@ -3370,9 +3370,9 @@ const SP_MCC={
     rules:{ms:{m:MG.shop+','+MG.fashion},dl:{m:MG.air+','+MG.hotel+','+MG.agency},an:{m:MG.dine},gt:{m:MG.ent},onl:{m:'*',how:'khi thanh toán online'},k:{m:'*'}}},
   amex:{src:'Thể lệ Sacombank Platinum American Express',exc:'6211,7800-7802,9406,7995,5944,4900',
     rules:{dl:{m:MG.air+','+MG.hotel+',4722'},pos:{m:'*',how:'khi quẹt thẻ ở nước ngoài'},onl:{m:'*',how:'khi mua online ở web nước ngoài, trả ngoại tệ'},k:{m:'*'}}},
-  spark:{src:'Danh sách MCC áp dụng và loại trừ Spark 10/2026 (Techcombank)',url:'https://techcombank.com/content/dam/techcombank/public-site/documents/danh-sach-mcc-ap-dung-va-loai-tru-spark-102026.pdf',
-    exc:'4829,5094,7631,6050,6051,6010,6011,6530,6211,6538,7801,7802,7995,9754,5960,6513,7311,7999,7399,5734,5815-5818,5966-5969,4900,4814,4816,8999,5945,5999,4899',
-    rules:{dl:{m:'3000-3308,3245,3299,4511,4722,7011'},tt:{m:'5611,5631,5641,5651,5691,5699,5621,5661,5655,5977,5944'},st:{m:MG.market},nh:{m:'5811-5814,5821,0024,0025,0074,1339-1349,1399,2002,2340'},onl:{m:'*',how:'khi thanh toán online'},k:{m:'*'}}},
+  spark:{src:'Danh sách MCC Spark cập nhật từ 21/11/2026 (Techcombank)',url:'https://techcombank.com/content/dam/techcombank/public-site/documents/spark-danh-sach-mcc-cap-nhat-2111.pdf',
+    exc:'4829,7631,6050,6051,6010,6011,6530,6211,6538,6540,7801,7802,7995,9754,5960,6513,7311,7999,7399,5734,5815-5818,5966-5969,4900,4814,4816,8999,5945,5999,4899',
+    rules:{dl:{m:'3000-3308,3245,3299,4511,4722,7011'},tt:{m:'5611,5631,5641,5651,5691,5699,5621,5661,5655,5977,5944,5941,7298,7230,7997,5094'},st:{m:MG.market},nh:{m:'5811-5814,5821,0024,0025,0074,1339-1349,1399,2002,2340'},onl:{m:'*',how:'khi thanh toán online'},k:{m:'*'}}},
   mdigi:{src:'Thể lệ hoàn tiền MSB mDigi 04/2026',url:'https://www.msb.com.vn/msb-website/TnC-hoan-tien-the-MC-mDigi-202604-1.pdf',rules:{fb:{m:'5812-5814'}}},
   msbonline:{src:'Thể lệ MSB Visa Online 04/2026',url:'https://msbweb-cdn.msb.com.vn/msb-website/2025/03/TnC-Visa-Online-202604.pdf',rules:{ec:{m:'*',how:'chỉ khi cửa hàng là Shopee, Lazada, TikTok Shop hoặc vé phim online (xét theo tên cửa hàng, không theo MCC)'}}},
   prime:{src:'Thể lệ VPBank Prime Debit',rules:{tap:{m:'*',how:'khi chạm thẻ hoặc Apple Pay tại máy POS'},onl:{m:'*',x:'7311,4900,5172,5541,5542,5983,4812,4814,4816,4899,7372,7379',how:'khi thanh toán online'},k:{m:'*',how:'cách thanh toán khác'}}},
