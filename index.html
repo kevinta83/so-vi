@@ -1792,10 +1792,7 @@ function renderMore(){
     mi('go-month',IC.pie,'Phân bổ tiền đầu tháng',cm?monthLabel(ck)+(cm.closed?' · đã phân bổ':' · chưa phân bổ'):'Chưa có tháng nào')+
     mi('history',IC.doc,'Lịch sử các tháng','Tài sản ròng, nạp quỹ, CCQ từng tháng')+'</div><div class="mh">Cài đặt</div><div class="mlist">'+
     mi('new-month',IC.cal,'Tạo tháng mới','Chốt tháng cuối cùng và chuyển quỹ sang tháng sau')+
-    mi('budget',IC.wallet,'Mức chi tiêu tháng',fmtTr(n0(data.settings.budget))+' mỗi tháng')+
     mi('sp-catsed',IC.book,'Danh mục chi tiêu','Thêm, đổi tên danh mục của Sổ chi tiêu')+mi('lock-cfg',svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),'Bảo mật',SVL.status())+'</div><div class="mlist">'+
-    (HOST==='claude'?mi('transfer',IC.copy,'Chuyển sang Google Sheets','Sao chép toàn bộ dữ liệu để dán vào bản Google'):mi('transfer',IC.copy,'Chuyển sang bản Claude','Sao chép toàn bộ dữ liệu để dán vào bản Claude (cần gói Pro)'))+
-    mi('paste-import',IC.down,'Dán dữ liệu từ bản kia','Nhận dữ liệu đã sao chép từ bản '+(HOST==='claude'?'Google Sheets':'Claude'))+
     (WEB?mi('api-cfg',IC.link,'Kết nối Google Sheets','Đổi link Apps Script hoặc mã bí mật')+mi('ai-pick',IC.mic,'AI nghe giọng nói',aiLabel()):mi('links',IC.link,'Link bản Google Sheets',data.settings.gasUrl?'Đã lưu link':'Chưa có link'))+
     mi('import',IC.doc,'Nhập dữ liệu từ file .json','Thay các tháng trùng bằng dữ liệu trong file')+'</div>'+
     (data.current?'<div class="mlist">'+mi('del-month',IC.trash,'Xóa '+monthLabel(data.current),'Không hoàn tác được','del')+'</div>':'')+
@@ -2449,12 +2446,7 @@ app.addEventListener('click',async e=>{
   case'tab':{const pv=view,pt=spTab;view=b.getAttribute('data-v');if(b.hasAttribute('data-t')){spTab=b.getAttribute('data-t');spCard=null;}if(view==='spend'&&spTab==='book'&&!(pv==='spend'&&pt==='book')){spInfoOff=true;if(!spF.id&&!spF.n&&!spF.amt){spF.w='cash';spF.wp=false;}}}render();window.scrollTo(0,0);break;
   case'ai-pick':{const cur=data.settings.ai==='groq'?'groq':'gemini';const v=await ask('AI nghe giọng nói','<select id="aiSel" class="amt" style="text-align:left"><option value="gemini"'+(cur==='gemini'?' selected':'')+'>Gemini (Google)</option><option value="groq"'+(cur==='groq'?' selected':'')+'>Groq (Whisper)</option></select>','Lưu');
     if(v){data.settings.ai=$('aiSel').value==='groq'?'groq':'gemini';touch('settings');render();toast('Đã chọn '+aiLabel());}break;}
-  case'budget':{const v=await ask('Mức chi tiêu tháng','<p>Số tiền giữ lại để sinh hoạt mỗi tháng.</p><input class="amt" value="'+esc(data.settings.budget)+'" inputmode="decimal" aria-label="Mức chi tiêu tháng">','Lưu');
-    if(v!=null&&!isNaN(num(v))&&num(v)>0){data.settings.budget=fmt(num(v));touch('settings');render();}break;}
   case'import':$('importFile').click();break;
-  case'transfer':await transferData();break;
-  case'paste-import':{const v=await ask('Dán dữ liệu từ bản kia','<p>Dán dữ liệu đã sao chép bằng nút Chuyển sang… ở bản kia.</p><textarea rows="5" style="width:100%;border:0;border-radius:16px;background:var(--soft);padding:12px;font-size:15px" placeholder="Dán vào đây"></textarea>','Tiếp tục');
-    if(v&&v.trim())await importData(v,'từ bản kia');break;}
   case'lock-cfg':SVL.openSettings();break;
   case'api-cfg':{const v=await ask('Kết nối Google Sheets','<p>Link Apps Script (đuôi /exec)</p><div class="cprow"><input id="apiU" class="amt" style="text-align:left" value="'+esc(API?API.url:'')+'" placeholder="https://script.google.com/macros/s/…/exec"><button type="button" class="b sm" data-cp="apiU">Chép</button></div><p>Mã bí mật</p><div class="cprow"><input id="apiK" class="amt" style="text-align:left" autocomplete="off" autocapitalize="off" value="'+esc(API?API.key:'')+'"><button type="button" class="b sm" data-cp="apiK">Chép</button></div>','Kết nối');
     if(v==null)break;const u=v.trim(),k=($('apiK').value||'').trim();
@@ -3446,7 +3438,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797415065';
+const APP_BUILD='1797416360';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||!(+m[1]>+APP_BUILD))return;const idle=!spRec&&!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
