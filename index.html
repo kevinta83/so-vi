@@ -3446,7 +3446,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797403136';
+const APP_BUILD='1797414310';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||!(+m[1]>+APP_BUILD))return;const idle=!spRec&&!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
@@ -3833,19 +3833,41 @@ boot();
 qkInit();
 /* Hộp chờ từ Lối tắt Back Tap: Code.gs giữ nguyên câu gõ (inboxAdd), app tách bằng bộ tách có sẵn rồi báo xong (inboxDone).
    Mỗi khoản mang mã ib để không thêm trùng nếu lần trước chưa kịp xóa hộp chờ. Ngày tính theo lúc gõ trên iPhone. */
+/* ---- "NV: …" từ Lối tắt: tạo việc trong Nhắc việc (không phải khoản chi) ---- */
+const NV_RE=/^\s*(?:nv|nh[ắa]c vi[ệe]c)\s*[:：]\s*/i;
+function nvParse(raw,base){let s=String(raw||'').normalize('NFC').replace(NV_RE,'').trim();if(!s)return null;const b=dOf(base||todayISO())||dOf(todayISO());
+  let remind=0,time='09:00',due='',m;
+  const cutS=(re)=>{const x=s.match(re);if(x)s=s.slice(0,x.index)+' '+s.slice(x.index+x[0].length);return x;};
+  if(m=cutS(/(?:nh[ắa]c|b[áa]o)\s*(?:tr[ưu][ớo]c)?\s*(\d{1,2})\s*(ng[àa]y|tu[ầa]n)/i))remind=Math.min(90,(+m[1])*(/^tu/i.test(m[2])?7:1));
+  if(m=cutS(/(?:v[àa]o\s*)?l[úu]c\s*(\d{1,2})\s*(?:h|gi[ờo]|:)\s*(\d{2})?/i)){const h=+m[1],mi=+(m[2]||0);if(h<24&&mi<60)time=String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0');}
+  const mk=(y,mo,d)=>{const x=new Date(y,mo-1,d);return x.getMonth()===mo-1&&x.getDate()===d?x:null;};
+  if(m=cutS(/(?:ng[àa]y\s*)?(\d{1,2})\s*(?:[\/\-.]|\s+th[áa]ng\s+)\s*(\d{1,2})(?:\s*[\/\-.]\s*(\d{2,4}))?/i)){const d=+m[1],mo=+m[2];let y=m[3]?+m[3]:b.getFullYear();if(y<100)y+=2000;let x=mk(y,mo,d);
+    if(x&&!m[3]&&x<new Date(b.getFullYear(),b.getMonth(),b.getDate()))x=mk(y+1,mo,d);if(x)due=isoD(x);else{s+=' '+m[0];}}
+  else if(m=cutS(/ng[àa]y\s*mai/i)){const x=new Date(b);x.setDate(x.getDate()+1);due=isoD(x);}
+  else if(m=cutS(/ng[àa]y\s*kia/i)){const x=new Date(b);x.setDate(x.getDate()+2);due=isoD(x);}
+  else if(m=cutS(/h[ôo]m\s*nay/i))due=isoD(b);
+  else if(m=cutS(/(\d{1,2})\s*ng[àa]y\s*(?:n[ữu]a|t[ớo]i|sau)/i)){const x=new Date(b);x.setDate(x.getDate()+(+m[1]));due=isoD(x);}
+  else if(m=cutS(/(?:v[àa]o\s*)?(?:th[ứu]\s*([2-7])|(ch[ủu]\s*nh[ậa]t))/i)){const wd=m[1]?+m[1]-1:0;let k=(wd-b.getDay()+7)%7;if(k===0)k=7;const x=new Date(b);x.setDate(x.getDate()+k);due=isoD(x);}
+  let title=s.replace(/\(\s*\)/g,' ').replace(/\s{2,}/g,' ').replace(/^[\s,;:\-–.]+|[\s,;:\-–.(]+$/g,'').trim().slice(0,120);
+  if(!title)return null;title=title.charAt(0).toLocaleUpperCase('vi')+title.slice(1);
+  return{title,due,time,remind:due?remind:0};}
 var SP_BASE=null,spInboxBusy=false;
 async function spInboxSync(){if(HOST!=='gas'||!ready||spInboxBusy||!data.sp||!data.sp.tx)return;spInboxBusy=true;
   try{const list=await gs('inboxTake');if(!Array.isArray(list)||!list.length)return;
     const have={};Object.values(data.sp.tx).forEach(a=>(a||[]).forEach(t=>{if(t&&t.ib)have[t.ib]=1;}));
-    let n=0,tot=0,bad=0;const ids=[];spNew={};
+    let n=0,tot=0,bad=0,nv=0;const ids=[],nvT=[];spNew={};
+    const haveNv={};['due','stmt','promo'].forEach(l=>(data.todo[l]||[]).forEach(t=>{if(t&&t.ib)haveNv[t.ib]=1;}));
     list.forEach(m=>{if(!m||!m.id)return;ids.push(m.id);const text=String(m.text||'');
+      if(NV_RE.test(text)){if(haveNv[m.id])return;const v=nvParse(text,/^\d{4}-\d{2}-\d{2}$/.test(m.d||'')?m.d:null);if(!v){nvT.push('Chưa có nội dung việc');return;}
+        data.todo.due.push({id:uid(),kind:'',title:v.title,due:v.due,time:v.time,remind:v.remind,repeat:'none',note:'',star:false,done:false,cat:'gen',created:todayISO(),ib:m.id});touchList('due');nv++;nvT.push(v);return;}
       SP_BASE=/^\d{4}-\d{2}-\d{2}$/.test(m.d||'')?m.d:null;let items;
       try{items=spParse(text);if(!items.length&&text.trim()){const one=spParseOne(text);if(one){one.a=0;items=[one];bad++;}}}finally{SP_BASE=null;}
       (items||[]).forEach((it,i)=>{const ib=m.id+'.'+i;if(have[ib])return;
         const t={i:uid(),d:it.d,a:it.a||0,t:it.t,c:it.c,w:it.w,ib};if(it.n){const nn=spFixCase(it.n);t.n=(nn.charAt(0).toLocaleUpperCase('vi')+nn.slice(1)).slice(0,80);}if(it.t==='e'&&it.k)t.k=it.k;
         const k=txKey(t.d);(data.sp.tx[k]=data.sp.tx[k]||[]).push(t);touchTx(k);if(t.a)spLearn(t);spNew[t.i]=1;n++;tot+=t.a;});});
     if(n){Object.keys(cbMemo).forEach(k=>delete cbMemo[k]);render();flushAll();
-      toast('Đã thêm '+n+' khoản từ Lối tắt, tổng '+fmt(tot)+'đ'+(bad?'. '+bad+' dòng chưa có số tiền, ghi 0đ':''));}
+      toast('Đã thêm '+n+' khoản từ Lối tắt, tổng '+fmt(tot)+'đ'+(bad?'. '+bad+' dòng chưa có số tiền, ghi 0đ':'')+(nv?'. Và '+nv+' việc trong Nhắc việc':''));}
+    if(nv){render();flushAll();const v=nvT.find(x=>x&&x.title);if(!n)toast('Đã tạo việc: '+(nv>1?nv+' việc':v.title+(v.due?', hạn '+v.due.slice(8)+'/'+v.due.slice(5,7):', chưa có hạn')+(v.remind?', nhắc trước '+v.remind+' ngày':'')));}
     if(ids.length)await gs('inboxDone',ids);
   }catch(e){}finally{spInboxBusy=false;}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(spInboxSync,400);});
