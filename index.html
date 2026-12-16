@@ -1089,60 +1089,6 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #svSet .tg.on{background:var(--brand,#00897B)}#svSet .tg.on:after{left:21px}
 #svSet .v{color:#6B7C78;font-size:13.5px;white-space:nowrap}#svSet select{border:0;background:none;font:500 14px "Inter",system-ui,sans-serif;color:#6B7C78;text-align:right}
 #svSet .nt{font-size:12px;color:#6B7C78;padding:0 4px;line-height:1.5}#svSet .rw.dis{opacity:.45;pointer-events:none}
-/* màn thẻ: icon thể lệ, dòng Tiêu thêm một dòng, bỏ dòng 0đ */
-.pwt{display:inline-block}.spinfo{width:15px;height:15px;border-radius:50%;border:1.2px solid var(--brand);background:transparent;color:var(--brand);font:700 9px/1 Inter,sans-serif;padding:0;margin-left:4px;vertical-align:top;position:relative;top:-6px;display:inline-grid;place-items:center;cursor:pointer}
-.spinfo::after{content:'';position:absolute;inset:-12px}
-.sprl2:empty{display:none}.sprog{padding-bottom:5px!important}.spr2:last-child{padding-bottom:3px}
-
-/* cửa sổ xác nhận khoản chi nhanh (mở từ Lối tắt: ?them=1&a=số tiền&n=nội dung&c=mã danh mục) */
-#qkOv{position:fixed;left:0;right:0;top:0;bottom:0;z-index:60;background:rgba(8,20,18,.42)}
-#qkOv[hidden]{display:none}
-#qkSh{position:absolute;left:8px;right:8px;bottom:8px;background:#fff;border-radius:20px;padding:12px 14px 14px;box-shadow:0 8px 30px rgba(0,0,0,.25);max-width:520px;margin:0 auto}
-#qkSh .qt{display:flex;align-items:center;gap:10px}
-#qkSh #qkA.qa{flex:1;min-width:0;border:0;background:transparent;font-weight:700!important;font-size:26px!important;line-height:1.2;height:auto;font-family:inherit;color:#1d2b2a;padding:0;width:100%;outline:none}
-#qkSh .qw{background:#E6F3F1;color:#00695C;border:0;border-radius:10px;padding:8px 11px;font-weight:700;font-size:13px;line-height:1;font-family:inherit;white-space:nowrap}
-#qkSh .qi{position:relative;margin-top:10px}
-#qkSh .qn{width:100%;background:#F3F6F6;border:1.5px solid #00897B;border-radius:12px;padding:11px 40px 11px 12px;font-size:16px;line-height:1.3;font-family:inherit;outline:none;color:#1d2b2a}
-#qkSh .qx{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;border:0;background:#C9D2D1;color:#fff;font-weight:700;font-size:15px;line-height:24px;font-family:inherit;padding:0}
-#qkSh .qc{display:flex;gap:6px;margin-top:10px}
-#qkSh .qc button{flex:1;border:0;border-radius:10px;background:#F3F6F6;color:#445;font-weight:600;font-size:12.5px;line-height:1;font-family:inherit;padding:9px 0;white-space:nowrap}
-#qkSh .qc button.on{background:#00897B;color:#fff}
-#qkSh .qs{margin-top:12px;width:100%;border:0;border-radius:14px;background:#00897B;color:#fff;font-weight:700;font-size:16px;line-height:1;font-family:inherit;padding:14px}
-#qkSh .qs:disabled{opacity:.45}
-#qkSh #qkA.qa::placeholder{font-size:17px;font-weight:600;color:#9aa5a4}
-/* dãy thẻ: ảnh thẻ góc bo nhỏ, tỉ lệ như thẻ thật (85,6 x 54mm), cả ô Tiền mặt */
-.hchips .spw .cth:not(.more),.hwal .cth{border-radius:3px!important}
-.hchips .spw .cth:not(.more){width:51px;height:32px}
-/* màn thẻ: khối chi tiêu riêng, nền kem */
-.spzh{display:flex;justify-content:space-between;align-items:center;margin:16px 0 0;background:#00897B;color:#fff;border-radius:14px 14px 0 0;padding:10px 16px;font-size:14px;font-weight:700}
-.spzh span{font-weight:500;font-size:12px;opacity:.92}
-.spzb{background:#FAF1DE;border-radius:0 0 16px 16px;padding:2px 0 6px;overflow:hidden}
-.spzb .spday.rpday{margin:0;padding:10px 14px 4px}
-.spzb .spday.rpday b{color:#556;font-size:13px}.spzb .spday.rpday span{color:#6b6657}
-.spzb .splist{margin:0}
-.spzb .spsw>.sptx.rptx{background:#FAF1DE;padding:9px 14px}
-.spzb .spsw>.sptx.rptx.ed{background:var(--ccq-t)}
-.spzb .spsw+.spsw{border-top:1px solid rgba(0,0,0,.07)}
-.spzb .sptx .ic{background:#fff}.spzb .sptx .v em{background:#fff}
-/* Nhắc việc: thêm ảnh sao kê thì tự đọc chữ, điền số tiền và hạn */
-#tdOv .tdrow.tdatt .lbf{white-space:nowrap;flex:none}
-.tdaistat{margin-left:auto;margin-right:12px;border:0;font:inherit;font-size:12.5px;font-weight:600;color:#00796B;background:#E0F2EF;border-radius:999px;padding:5px 11px;white-space:nowrap;cursor:default}
-.tdaistat[hidden]{display:none}
-.tdaistat.busy::before{content:'';display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px;border:2px solid #00897B;border-right-color:transparent;border-radius:50%;animation:tdspin .8s linear infinite}
-.tdaistat.err{color:#B3261E;background:#FCE8E6}.tdaistat.btn{cursor:pointer;text-decoration:underline}
-@keyframes tdspin{to{transform:rotate(360deg)}}
-.tdrow.tdfill{animation:tdfill 1.8s ease}
-@keyframes tdfill{0%,60%{background:#DFF3EE}100%{background:transparent}}
-.cprow{display:flex;gap:6px;align-items:center}.cprow .amt{flex:1;min-width:0;width:auto}.cprow .b{flex:none}
-
-/* AI đọc điều khoản */
-.tmbox{display:grid;gap:8px;background:var(--soft);border-radius:14px;padding:10px 12px}.tmbox .amt{width:100%;text-align:left;font-size:14px;min-width:0}
-.tmbt{display:flex;gap:8px}.tmbt .b{flex:1;justify-content:center}
-#spOv.terms .df{display:none}
-.tmres{gap:8px}.tmc{display:flex;gap:10px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px;color:var(--ink2)}
-.tmc>span{display:block;min-width:0}.tmc b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}.tmc input{margin-top:3px;flex:none;width:18px;height:18px;accent-color:var(--brand)}
-.tmc em{font-style:normal;font-weight:700;margin-right:4px}.tmc em.add{color:var(--in)}.tmc em.del{color:var(--card)}.tmc.info{background:var(--soft);border-color:transparent}
-.tmnote{display:block;margin-top:4px;white-space:pre-wrap;color:var(--ink)}
 </style>
 <div id="svLock" hidden></div>
 <div id="svSet" hidden></div>
@@ -1198,7 +1144,7 @@ const SVL=(()=>{
         '<div class="pd">'+[1,2,3,4,5,6,7,8,9].map(n=>'<button class="k" data-k="'+n+'"'+(wait&&flow!=='set'?' disabled':'')+'>'+n+'</button>').join('')+
         (faceOn()&&flow!=='set'?'<button class="k n" data-l="face" aria-label="Face ID">'+FACE_SVG('#00897B',30)+'</button>':'<button class="k x"></button>')+
         '<button class="k" data-k="0"'+(wait&&flow!=='set'?' disabled':'')+'>0</button><button class="k n" data-k="del">Xóa</button></div>'+
-        (flow?'<button class="ln" data-l="cancel" style="margin-top:auto">Hủy</button>':'<button class="ln" data-l="forgot" style="margin-top:auto">Quên mã PIN?</button>');
+        (flow==='set'||flow==='verify'?'<button class="ln" data-l="cancel" style="margin-top:auto">Hủy</button>':'<button class="ln" data-l="forgot" style="margin-top:auto">Quên mã PIN?</button>'+(flow==='gate'?'<button class="ln" data-l="cancel" style="margin-top:0">Hủy</button>':''));
       clearInterval(tick);if(wait&&flow!=='set')tick=setInterval(()=>{if(Date.now()>=(st.until||0)){clearInterval(tick);draw();}else{const e=o.querySelector('.er');if(e)e.textContent='Sai quá '+FAIL_MAX+' lần. Thử lại sau '+Math.ceil(((st.until||0)-Date.now())/1000)+' giây';}},500);
     }}
   function show(){const o=L();o.classList.remove('out');o.hidden=false;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}
@@ -1241,14 +1187,26 @@ const SVL=(()=>{
   /* Xác nhận chủ máy trước khi đổi cài đặt: Face ID, không được thì PIN */
   function verify(){return new Promise(res=>{locked=true;faceFails=0;pinBuf='';flow='verify';sub='Nhập mã PIN hiện tại';onOk=()=>res(true);cancelFn=()=>res(false);show();
     if(faceOn())tryFace();else{mode='pin';draw();}});}
-  /* Khóa lại khi quay lại app sau N phút; tải lại trang ngay sau khi mở khóa (app tự cập nhật) thì không hỏi lại */
+  /* Khóa theo tab: tab Thẻ và Báo cáo cần Face ID (hoặc PIN) khi vào. Mở app không hỏi. Vừa mở khóa thì giữ st.relock phút (0 = mỗi lần vào tab). */
   const relockMin=()=>st.relock==null?1:st.relock;
+  const okMs=()=>{let t=0;try{t=+sessionStorage.getItem(SS)||0;}catch(e){}return t;};
+  const recentOk=()=>{const m=relockMin();if(!m)return false;return Date.now()-okMs()<m*60000;};
+  const PROT=t=>t==='cards'||t==='report';
+  const onProt=()=>typeof view!=='undefined'&&view==='spend'&&PROT(spTab);
+  function gate(pass,cancel){if(!enabled()||recentOk()){pass();return;}
+    locked=true;faceFails=0;pinBuf='';flow='gate';sub='';onOk=()=>{pass();};cancelFn=cancel||(()=>{});show();
+    if(faceOn())tryFace();else{mode='pin';draw();}}
+  let bypass=false;
+  /* chặn lúc chạm tab Thẻ/Báo cáo (pha bắt sự kiện, trước khi app xử lý). Được mở khóa thì bấm lại đúng nút đó */
+  document.addEventListener('click',e=>{if(bypass||!enabled()||!e.target||!e.target.closest)return;const b=e.target.closest('[data-act]');if(!b)return;
+    const a=b.getAttribute('data-act');const t=a==='sp-report'?'report':(a==='tab'||a==='sp-tab')?b.getAttribute('data-t'):null;
+    if(!PROT(t))return;if(typeof view!=='undefined'&&view==='spend'&&spTab===t)return;
+    e.stopImmediatePropagation();e.preventDefault();
+    gate(()=>{bypass=true;try{b.click();}finally{bypass=false;}},()=>{});},true);
+  /* quay lại app mà đang ở tab được bảo vệ và đã hết thời gian giữ: hỏi lại, hủy thì về tab Sổ */
   document.addEventListener('visibilitychange',()=>{if(!enabled())return;
-    if(document.visibilityState==='hidden'){if(!locked){hiddenAt=Date.now();mark();}return;}
-    const m=relockMin();if(locked||!hiddenAt||m<0){hiddenAt=0;return;}if(Date.now()-hiddenAt>=m*60000)lock();hiddenAt=0;});
-  window.addEventListener('pagehide',()=>{if(!locked&&enabled())mark();});
-  window.addEventListener('pageshow',e=>{if(e.persisted&&enabled()&&!locked&&relockMin()>=0)lock();});
-  const recentOk=()=>{let t=0;try{t=+sessionStorage.getItem(SS)||0;}catch(e){}if(!t)return false;const m=relockMin(),dt=Date.now()-t;return dt<Math.max(m*60000,10000);};
+    if(document.visibilityState==='hidden'){if(!locked)mark();return;}
+    if(!locked&&onProt()&&!recentOk())gate(()=>{},()=>{spTab='book';render();});});
 
   /* ---------- Cài đặt › Bảo mật ---------- */
   const S=()=>el('svSet');
@@ -1256,13 +1214,13 @@ const SVL=(()=>{
     const opt=(v,t)=>'<option value="'+v+'"'+(m===v?' selected':'')+'>'+t+'</option>';
     s.innerHTML='<div class="sh2"><div class="hd"><b>Bảo mật</b><button data-s="close">Xong</button></div>'+
       '<div class="gl">Khóa app</div><div class="gp">'+
-      '<button class="rw" data-s="toggle"><span>Khóa khi mở app<small>'+(on?'Đang bật trên máy này':'Đặt mã PIN 4 số để bật')+'</small></span><span class="tg'+(on?' on':'')+'"></span></button>'+
+      '<button class="rw" data-s="toggle"><span>Khóa tab Thẻ và Báo cáo<small>'+(on?'Cần Face ID hoặc PIN khi vào 2 tab này':'Đặt mã PIN 4 số để bật')+'</small></span><span class="tg'+(on?' on':'')+'"></span></button>'+
       '<button class="rw'+(on&&fa?'':' dis')+'" data-s="face"><span>Mở bằng Face ID<small>'+(!fa?(isClaude()?'Bản Claude không dùng được Face ID, chỉ dùng PIN':'Trình duyệt này không hỗ trợ'):faceOn()?'Đã đăng ký trên máy này':'Chưa đăng ký')+'</small></span><span class="tg'+(faceOn()?' on':'')+'"></span></button>'+
-      '<label class="rw'+(on?'':' dis')+'"><span>Khóa lại sau khi rời app</span><select data-s="relock">'+opt(0,'Ngay')+opt(1,'1 phút')+opt(5,'5 phút')+opt(15,'15 phút')+opt(-1,'Chỉ khi mở app')+'</select></label></div>'+
+      '<label class="rw'+(on?'':' dis')+'"><span>Giữ mở khóa sau khi vào</span><select data-s="relock">'+opt(0,'Mỗi lần vào tab')+opt(1,'1 phút')+opt(5,'5 phút')+opt(15,'15 phút')+'</select></label></div>'+
       '<div class="gl">Mã PIN</div><div class="gp">'+
       '<button class="rw'+(on?'':' dis')+'" data-s="chg"><span>Đổi mã PIN</span><span class="v">›</span></button>'+
       '<button class="rw'+(on&&faceOn()?'':' dis')+'" data-s="forgot"><span>Quên mã PIN<small>Xác thực Face ID để đặt PIN mới</small></span><span class="v">›</span></button></div>'+
-      '<div class="nt">Mã PIN chỉ lưu dạng đã mã hóa một chiều trên máy này, không gửi lên Google Sheets hay GitHub và không đi theo nút chuyển dữ liệu. Mỗi máy (iPhone, máy tính) bật khóa và đặt PIN riêng. Khóa này ngăn người khác cầm máy mở app; dữ liệu đã lưu trên máy không được mã hóa.</div></div>';}
+      '<div class="nt">Mã PIN chỉ lưu dạng đã mã hóa một chiều trên máy này, không gửi lên Google Sheets hay GitHub và không đi theo nút chuyển dữ liệu. Mỗi máy (iPhone, máy tính) bật khóa và đặt PIN riêng. Khóa này ngăn người khác mở tab Thẻ và Báo cáo trên máy này; dữ liệu đã lưu trên máy không được mã hóa. Mở app không bị hỏi.</div></div>';}
   S().addEventListener('click',async e=>{const s=S();if(e.target===s){s.hidden=true;return;}const b=e.target.closest('[data-s]');if(!b||b.tagName==='SELECT')return;const a=b.getAttribute('data-s');
     if(a==='close'){s.hidden=true;return;}
     if(a==='toggle'){if(enabled()){if(!(await verify()))return;st={cred:st.cred,face:st.face};save();setDraw();toast2('Đã tắt khóa app trên máy này');return;}
@@ -1278,8 +1236,7 @@ const SVL=(()=>{
   function toast2(t){if(typeof toast==='function')toast(t);}
   function openSettings(){setDraw();S().hidden=false;}
   function status(){return enabled()?(faceOn()?'Face ID, dự phòng mã PIN':'Mã PIN 4 số'):'Đang tắt';}
-  if(enabled()&&!recentOk())lock();
-  return{lock,openSettings,status,enabled,_st:()=>st,_hash:hashPin};
+  return{gate,lock,openSettings,status,enabled,_st:()=>st,_hash:hashPin};
 })();
 </script>
 <!-- ===== hết khóa app ===== -->
@@ -3435,7 +3392,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797416682';
+const APP_BUILD='1797417882';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||!(+m[1]>+APP_BUILD))return;const idle=!spRec&&!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
