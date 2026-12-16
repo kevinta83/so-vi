@@ -1132,6 +1132,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @keyframes tdspin{to{transform:rotate(360deg)}}
 .tdrow.tdfill{animation:tdfill 1.8s ease}
 @keyframes tdfill{0%,60%{background:#DFF3EE}100%{background:transparent}}
+.cprow{display:flex;gap:6px;align-items:center}.cprow .amt{flex:1;min-width:0;width:auto}.cprow .b{flex:none}
 </style>
 <div id="svLock" hidden></div>
 <div id="svSet" hidden></div>
@@ -1418,6 +1419,7 @@ function saveUI(){try{localStorage.setItem(LS,JSON.stringify({current:data.curre
 function clone(o){return JSON.parse(JSON.stringify(o));}
 
 /* ---------- hộp thoại thay cho confirm/prompt ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cp]');if(!b)return;const i=$(b.getAttribute('data-cp'));if(i)copyText(i.value,'Đã chép');});
 function ask(title,html,okLabel,danger,noLabel){
   return new Promise(res=>{
     $('dlgTitle').textContent=title;$('dlgBody').innerHTML=html;$('dlgOk').textContent=okLabel||'Đồng ý';$('dlgNo').textContent=noLabel||'Hủy';
@@ -2445,7 +2447,7 @@ app.addEventListener('click',async e=>{
   case'paste-import':{const v=await ask('Dán dữ liệu từ bản kia','<p>Dán dữ liệu đã sao chép bằng nút Chuyển sang… ở bản kia.</p><textarea rows="5" style="width:100%;border:0;border-radius:16px;background:var(--soft);padding:12px;font-size:15px" placeholder="Dán vào đây"></textarea>','Tiếp tục');
     if(v&&v.trim())await importData(v,'từ bản kia');break;}
   case'lock-cfg':SVL.openSettings();break;
-  case'api-cfg':{const v=await ask('Kết nối Google Sheets','<p>Link Apps Script (đuôi /exec)</p><input class="amt" style="text-align:left" value="'+esc(API?API.url:'')+'" placeholder="https://script.google.com/macros/s/…/exec"><p>Mã bí mật</p><input id="apiK" class="amt" style="text-align:left" autocomplete="off" autocapitalize="off" value="'+esc(API?API.key:'')+'">','Kết nối');
+  case'api-cfg':{const v=await ask('Kết nối Google Sheets','<p>Link Apps Script (đuôi /exec)</p><div class="cprow"><input id="apiU" class="amt" style="text-align:left" value="'+esc(API?API.url:'')+'" placeholder="https://script.google.com/macros/s/…/exec"><button type="button" class="b sm" data-cp="apiU">Chép</button></div><p>Mã bí mật</p><div class="cprow"><input id="apiK" class="amt" style="text-align:left" autocomplete="off" autocapitalize="off" value="'+esc(API?API.key:'')+'"><button type="button" class="b sm" data-cp="apiK">Chép</button></div>','Kết nối');
     if(v==null)break;const u=v.trim(),k=($('apiK').value||'').trim();
     if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)){toast('Link phải có dạng https://script.google.com/macros/s/…/exec');break;}
     if(!k){toast('Chưa nhập mã bí mật');break;}
@@ -3127,7 +3129,7 @@ function learnedCat(note){const L=spL(),key=noteKey(note);if(!key)return null;if
   const best=Object.keys(v).sort((a,b)=>v[b]-v[a])[0];return best&&v[best]>=2?{c:best,how:'đã học'}:null;}
 /* ---- đọc câu: "KFC 70K mDigi", "Sạc dự phòng Lazada 450K Stepup", "Phở 15k, cà phê 30k hôm qua" ---- */
 const SP_ALIAS=[['stepup',/step ?up|xtep ?up|stepop|\b(x ?)?tep ?(up|ap|op)\b|\bstep ?ap\b|\bstip ?up\b|\bxi ?tep\b/],['mdigi',/m ?digi|em ?di ?(gi|zi|ji|di|dz)|emdigi|\bm ?di ?(zi|ji)\b|\bm ?d ?[zg]\b|\bmdz\b|\bmidi ?gi\b/],['amex',/amex|american|sacom(bank)?|\b(e|a) ?mex\b|\bamec\b/],['spark',/spark|\btcb\b|techcom(bank)?|\bx ?pac\b|\bxi ?pac\b|\bspac\b|\bsparc\b|\bx ?park\b/],
-  ['vibb',/boundless|\bbao ?les+\b|\bbaun ?les+\b/],['vibmax',/\bvib\b|max ?card|\bmax\b/],['uob',/\buob\b|prvi|u o b/],['prime',/prime|vp ?debit|ghi no|\bpraim\b|\bpram\b/],['msbonline',/visa online|msb online|msb visa|vi ?sa on ?lai/]];
+  ['vibb',/boundless|\bbao ?les+\b|\bbaun ?les+\b/],['vibmax',/\bvib\b|max ?card|\bmax\b/],['uob',/\buob\b|prvi|u o b/],['prime',/prime|vp ?debit|ghi no|\bpraim\b|\bpram\b/],['msbonline',/visa ?online|msb online|msb visa|vi ?sa on ?lai|\bvo\b|\bv ?online\b|\bvisa ?o\b/]];
 function walletOfText(q){const ws=spWallets(),cards=spCfg().cards;
   for(const [k,re] of SP_ALIAS){const m=q.match(re);if(!m)continue;const w=ws.find(w=>cards[w.id]&&cards[w.id].preset===k);if(w)return{w:w.id,hit:m[0]};}
   for(const w of ws){if(w.id==='cash')continue;const toks=noAcc(w.name).split(/[^a-z0-9]+/).filter(x=>x.length>=4&&!['visa','card','debit','platinum','the'].includes(x));
@@ -3394,7 +3396,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797394993';
+const APP_BUILD='1797400385';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||!(+m[1]>+APP_BUILD))return;const idle=!spRec&&!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
