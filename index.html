@@ -1068,7 +1068,13 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* Nhắc việc + Voucher: 2 nút đầu trang */
 .hero.tdh{overflow:visible}
 /* 2 nút đầu trang: lập thể nhẹ, không viền trắng; cảnh báo = icon + số vàng trong ô icon */
-.hA{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:8px 0 2px}
+.hA{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:4px 0 2px}
+/* tiêu đề các tab cùng cỡ 24, cùng căn lề trái */
+.hero.hc:not(.rpc) .hct{font-size:24px;font-weight:600;letter-spacing:-.2px}
+.hero.hc:not(.rpc) .htop{min-height:56px}
+.hero.hc.tdh{display:block;padding:8px 0 10px;gap:0}
+.hero.hc.tdh .htop{min-height:40px}
+.hero .hv[style*="26px"]{font-size:24px!important}
 .hA .bt{position:relative;display:grid;grid-template-columns:50px minmax(0,1fr);align-items:center;gap:7px;border:0;border-radius:12px;padding:9px 8px;color:#fff;font:inherit;text-align:left;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;
   background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -2px 4px rgba(0,50,44,.2)}
 .hA .bt.on{background:linear-gradient(180deg,#4FD1C0 0%,#1FA392 45%,#00796B 100%);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -3px 5px rgba(0,60,52,.35),0 6px 10px rgba(0,50,44,.38),0 2px 3px rgba(0,50,44,.3)}
@@ -3716,7 +3722,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797502870';
+const APP_BUILD='1797503093';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
