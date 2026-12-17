@@ -3446,7 +3446,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797464991';
+const APP_BUILD='1797476064';
 (()=>{if(!WEB||APP_BUILD==='dev')return;let busy=false;
   const chk=force=>{if(busy)return;busy=true;fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{busy=false;const m=t.match(/const APP_BUILD='(\d+)'/);
     if(!m||!(+m[1]>+APP_BUILD))return;const idle=!spRec&&!spF.id&&!spF.amt&&!spF.n&&!Object.keys(pend).length;
@@ -3575,7 +3575,7 @@ async function spClick2(a,b){switch(a){
   case'sp-wpage':{const w=document.querySelector('.spwc');if(w)w.scrollBy({left:(+b.getAttribute('data-d'))*w.clientWidth,behavior:'smooth'});return true;}
   case'sp-k':{const i=$('spAmt'),v=String(spF.amt||'').trim();if(!v||!isPlain(v)||isNaN(num(v))){if(i)i.focus();return true;}spF.amt=fmt(num(v)*1000);if(i){i.value=spF.amt;spAmtHint();i.focus();try{i.setSelectionRange(i.value.length,i.value.length);}catch(e){}}return true;}
   case'sp-catmore':openCatPick();return true;
-  case'sp-day':{const d=dOf(spF.d)||dOf(todayISO());d.setDate(d.getDate()+(+b.getAttribute('data-d')));let v=isoD(d);if(v>todayISO())v=todayISO();spF.d=v;spMonth=v.slice(0,7);render();const g=$('spd-'+v);if(g&&v!==todayISO())setTimeout(()=>g.scrollIntoView({behavior:'smooth',block:'start'}),60);return true;}
+  case'sp-day':{const d=dOf(spF.d)||dOf(todayISO());d.setDate(d.getDate()+(+b.getAttribute('data-d')));let v=isoD(d);if(v>todayISO())v=todayISO();const y=window.scrollY;spF.d=v;spMonth=v.slice(0,7);render();window.scrollTo(0,y);return true;}
   case'sp-sort':{const k=Object.keys(SP_SORTS),n=k[(k.indexOf(spSortMode())+1)%k.length];try{localStorage.setItem('sp-sort',n);}catch(e){}render();toast('Sắp xếp: '+SP_SORTS[n]);return true;}
   case'sp-w':{const wid=b.getAttribute('data-id');if(wid===spF.w&&spF.wp&&spTab==='book'){spInfoOff=!spInfoOff;render();return true;}spInfoOff=false;spF.w=wid;spF.k='';spF.wp=true;render();}if(scrollY>0)scrollTo({top:0,behavior:'smooth'});return true;
   case'sp-qsave':spQuickSave();return true;
