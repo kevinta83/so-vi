@@ -1073,11 +1073,12 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .hA .bt.on .ic{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 3px rgba(0,60,52,.25)}
 .hA .ic svg{width:30px;height:30px}
 .hA .bt.warn .ic{background:linear-gradient(180deg,rgba(255,214,64,.34),rgba(255,176,0,.16))}
-.hA .bt.warn .ic svg{stroke:#FFD43B;filter:drop-shadow(0 0 1.5px rgba(255,212,59,.9));margin-left:-12px}
+.hA .bt.warn .ic{display:flex;align-items:center;justify-content:center;gap:0}
+.hA .bt.warn .ic svg{stroke:#FFD43B;filter:drop-shadow(0 0 1.5px rgba(255,212,59,.9));margin:0 0 0 -2px;width:28px;height:28px}
 .hA .hnm{min-width:0;line-height:1.2}
 .hA .hnm b{display:block;font-weight:700;font-size:15px;white-space:nowrap}
 .hA .hnm small{display:block;font-weight:500;font-size:11.5px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.hA .bdg{position:absolute;top:3px;right:5px;color:#FFD43B;font-size:12.5px;font-weight:800;line-height:1;filter:drop-shadow(0 0 1.5px rgba(255,212,59,.9))}
+.hA .bdg{position:static;align-self:flex-start;margin-top:5px;margin-left:-1px;color:#FFD43B;font-size:12px;font-weight:800;line-height:1;filter:drop-shadow(0 0 1.5px rgba(255,212,59,.9))}
 .hmenu{position:absolute;top:calc(100% + 8px);z-index:40;min-width:210px;max-width:calc(100vw - 28px);max-height:60vh;overflow-y:auto;background:#fff;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.28);padding:6px;color:var(--ink)}
 .hmenu.mL{left:0}.hmenu.mR{right:0}
 .hmenu button{display:flex;width:100%;align-items:center;gap:10px;border:0;background:none;padding:11px 12px;border-radius:10px;font:inherit;font-size:15px;text-align:left;color:var(--ink)}
@@ -3710,7 +3711,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797500583';
+const APP_BUILD='1797500921';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
