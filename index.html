@@ -1063,19 +1063,21 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
 /* Nhắc việc + Voucher: 2 nút đầu trang */
 .hero.tdh{overflow:visible}
-.hA{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 2px}
-.hA .bt{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:9px;border:0;border-radius:12px;padding:10px 10px;color:#fff;background:linear-gradient(135deg,#1E9C8F,#006B5E);box-shadow:0 3px 10px rgba(0,0,0,.18);}
-.hA .bt:not(.on){background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.08));box-shadow:none}
+/* 2 nút đầu trang: lập thể nhẹ, không viền trắng; cảnh báo = icon + số vàng trong ô icon */
+.hA{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:16px 0 2px}
+.hA .bt{position:relative;display:grid;grid-template-columns:50px minmax(0,1fr);align-items:center;gap:7px;border:0;border-radius:12px;padding:9px 8px;color:#fff;font:inherit;text-align:left;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -2px 4px rgba(0,50,44,.2)}
+.hA .bt.on{background:linear-gradient(180deg,#4FD1C0 0%,#1FA392 45%,#00796B 100%);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -3px 5px rgba(0,60,52,.35),0 6px 10px rgba(0,50,44,.38),0 2px 3px rgba(0,50,44,.3)}
 .hA .bt:not(.on) .ic,.hA .bt:not(.on) .hnm{opacity:.62}
-.hA .bt{font:inherit;text-align:left;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-.hA .bt.on{opacity:1;background:linear-gradient(135deg,#2DBBAA,#007A6B);box-shadow:0 0 0 2.5px #fff,0 6px 16px rgba(0,0,0,.25)}
-.hA .ic{width:42px;height:42px;border-radius:10px;background:rgba(255,255,255,.2);display:grid;place-items:center}
+.hA .ic{position:relative;width:50px;height:42px;border-radius:10px;background:rgba(255,255,255,.2);display:grid;place-items:center}
+.hA .bt.on .ic{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 3px rgba(0,60,52,.25)}
 .hA .ic svg{width:30px;height:30px}
+.hA .bt.warn .ic{background:linear-gradient(180deg,rgba(255,214,64,.34),rgba(255,176,0,.16))}
+.hA .bt.warn .ic svg{stroke:#FFD43B;filter:drop-shadow(0 0 1.5px rgba(255,212,59,.9));margin-left:-12px}
 .hA .hnm{min-width:0;line-height:1.2}
-.hA .hnm b{display:block;font-weight:700;font-size:15.5px;white-space:nowrap}
+.hA .hnm b{display:block;font-weight:700;font-size:15px;white-space:nowrap}
 .hA .hnm small{display:block;font-weight:500;font-size:11.5px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.bdg{min-width:24px;height:24px;border-radius:12px;background:#E5484D;color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center;padding:0 6px;box-shadow:0 0 0 2px #fff;line-height:1}
-.hA .bdg{position:absolute;top:-9px;right:-7px}
+.hA .bdg{position:absolute;top:3px;right:5px;color:#FFD43B;font-size:12.5px;font-weight:800;line-height:1;filter:drop-shadow(0 0 1.5px rgba(255,212,59,.9))}
 .hmenu{position:absolute;top:calc(100% + 8px);z-index:40;min-width:210px;max-width:calc(100vw - 28px);max-height:60vh;overflow-y:auto;background:#fff;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.28);padding:6px;color:var(--ink)}
 .hmenu.mL{left:0}.hmenu.mR{right:0}
 .hmenu button{display:flex;width:100%;align-items:center;gap:10px;border:0;background:none;padding:11px 12px;border-radius:10px;font:inherit;font-size:15px;text-align:left;color:var(--ink)}
@@ -2092,7 +2094,7 @@ function tdAlertBar(){const O=allTasks().filter(t=>!t.done&&t.due).sort(byDue);i
   const t=O[0],n=daysLeft(t.due);return'<div class="al6" role="status"><span>Gần nhất: '+esc(t.title)+' · '+(n===0?'hôm nay':'còn '+n+' ngày')+'</span></div>';}
 function renderTodoHead(){const ls=tdLists();if(!ls.find(x=>x.id===tdF))tdF='all';if(!vcGroups().find(g=>g.id===vcF))vcF='all';
   setTimeout(tdHeadFit,0);const cur=ls.find(x=>x.id===tdF),nT=tdPoolOf(tdF).filter(x=>!x.t.done).length,nV=data.vc.filter(v=>!v.used&&(vcF==='all'||vcGid(v)===vcF)).length;
-  const bt=(m,svg,nm,sub,b)=>'<button class="bt'+(tdMode===m?' on':'')+'" data-act="h-tab" data-m="'+m+'" aria-pressed="'+(tdMode===m)+'" aria-haspopup="menu" aria-expanded="'+(hMenu===m)+'"><span class="ic">'+svg+'</span><span class="hnm"><b>'+nm+'</b><small>'+esc(sub)+'</small></span>'+(b?'<span class="bdg" aria-label="'+b+' sắp đến hạn">'+b+'</span>':'')+'</button>';
+  const bt=(m,svg,nm,sub,b)=>'<button class="bt'+(tdMode===m?' on':'')+(b?' warn':'')+'" data-act="h-tab" data-m="'+m+'" aria-pressed="'+(tdMode===m)+'" aria-haspopup="menu" aria-expanded="'+(hMenu===m)+'"><span class="ic">'+svg+(b?'<span class="bdg" aria-label="'+b+' sắp đến hạn">'+b+'</span>':'')+'</span><span class="hnm"><b>'+nm+'</b><small>'+esc(sub)+'</small></span></button>';
   return'<header class="hero hc tdh"><div class="wrap"><div class="htop"><span class="hct">Nhắc việc</span>'+renderNav()+'<span class="grow"></span><span class="sync" id="sync"></span></div>'+
     '<div class="hA">'+bt('todo',HSV.b,'Nhắc việc',(cur?cur.n:'Tất cả')+' · '+nT,alerts().length)+bt('vc',HSV.v,'Voucher',(vcF==='all'?'Tất cả':vcGrp(vcF).n)+' · '+nV+' mã',vcBadgeN())+(hMenu?hMenuHtml():'')+'</div></div></header>';}
 function hMenuHtml(){const it=(act,f,on,lb,n)=>'<button role="menuitem" class="'+(on?'on':'')+'" data-act="'+act+'" data-f="'+esc(f)+'">'+lb+(n!=null?'<i>'+n+'</i>':'')+'</button>';
@@ -3659,7 +3661,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797498051';
+const APP_BUILD='1797498944';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
