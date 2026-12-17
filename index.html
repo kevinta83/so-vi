@@ -932,8 +932,8 @@ body.padopen{padding-bottom:300px}body.padopen .tabbar{visibility:hidden}
 .rplist{margin:12px -14px 0;background:#fff;border-top:1px solid #E6ECEB}
 .rprow{display:grid;grid-template-columns:10px 36px minmax(0,1fr) auto 12px;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid #EEF2F1;background:#fff;padding:7px 14px;text-align:left;font-family:inherit}
 .rprow .dot{width:9px;height:9px;border-radius:50%}.rprow .e{width:36px;height:36px;border-radius:9px;background:#F3F6F5;display:grid;place-items:center;font-size:20px}.rprow .e img,.rprow .e svg{width:24px;height:24px}
-.rprow .nm{font-size:15px;font-weight:600;line-height:19px}.rprow small{display:block;font-size:12px;color:#7B8A87;font-weight:500}
-.rprow .v{text-align:right;font-size:15px;font-weight:700;color:#D9480F;line-height:19px}.rprow .v small{text-align:right}.rprow .ch{color:#A9B5B2;font-size:18px}
+.rprow .nm{font-size:16.5px;font-weight:600;line-height:21px}.rprow small{display:block;font-size:13.5px;color:#7B8A87;font-weight:500}
+.rprow .v{text-align:right;font-size:16.5px;font-weight:700;color:#D9480F;line-height:21px}.rprow .v small{text-align:right}.rprow .ch{color:#A9B5B2;font-size:18px}
 .rpc .hct{font-size:20px;letter-spacing:.5px}.rpsub{color:rgba(255,255,255,.85);font-size:13px;margin:2px 0 4px 40px}.rpback{margin-right:8px}
 
 .hero.rph2{overflow:visible}
@@ -3725,7 +3725,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797518241';
+const APP_BUILD='1797521318';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
