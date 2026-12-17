@@ -1,0 +1,151 @@
+/**
+ * Sổ ví: máy chủ Apps Script, bản KHUNG. Dán file này vào Code.gs MỘT LẦN rồi Deploy > Manage deployments > New version.
+ * Sau đó mở app, vào Thêm > Cập nhật máy chủ để nạp phần xử lý. Lần sau chỉ cần bấm Cập nhật máy chủ trong app.
+ * Các bước đầu: chạy taoMaBiMat để lấy mã bí mật (nếu chưa có), Deploy web app (Execute as: Me, Anyone), chép link /exec vào app.
+ */
+// @@LOADER-BEGIN (phần cố định: nhận yêu cầu, kiểm tra mã bí mật, nạp phần xử lý đã lưu từ app. Phần còn lại của file này là "logic", cập nhật được từ app)
+function doGet() {
+  if (!isOwner_()) return HtmlService.createHtmlOutput('<p style="font-family:sans-serif">Không có quyền xem trang này.</p>');
+  try {
+    return HtmlService.createHtmlOutputFromFile('index')
+      .setTitle('Phân bổ tiền đầu tháng')
+      .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover')
+      .addMetaTag('apple-mobile-web-app-capable', 'yes');
+  } catch (e) {
+    return HtmlService.createHtmlOutput('<p style="font-family:sans-serif">Máy chủ Sổ ví đang chạy.</p>');
+  }
+}
+
+/** Link ứng dụng web này, để bản Claude biết mở bản Google ở đâu. */
+function appUrl() {
+  return ScriptApp.getService().getUrl();
+}
+
+/** Chủ sở hữu script đang mở trang (người lạ ở bản "Anyone" sẽ có email rỗng). */
+function isOwner_() {
+  const a = Session.getActiveUser().getEmail(), o = Session.getEffectiveUser().getEmail();
+  return !!a && a === o;
+}
+function needOwner_() { if (!isOwner_()) throw new Error('Không có quyền'); }
+
+/** Chạy 1 lần trong trình soạn Apps Script để tạo mã bí mật cho bản trang riêng. Chạy lại sẽ đổi mã. */
+function taoMaBiMat() {
+  const k = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '').slice(0, 8);
+  PropertiesService.getScriptProperties().setProperty('API_KEY', k);
+  Logger.log('Mã bí mật: ' + k);
+  return k;
+}
+
+/** Cổng dữ liệu cho bản trang riêng. Nhận {key, fn, args}, trả {ok, result} hoặc {ok:false, error}. */
+function doPost(e) {
+  let out, req = {};
+  try {
+    req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const key = PropertiesService.getScriptProperties().getProperty('API_KEY');
+    if (!key || typeof req.key !== 'string' || req.key !== key) throw new Error('Sai mã bí mật');
+    const ctl = { logicInfo: logicInfo_, logicSetKey: logicSetKey_, logicUpdate: logicUpdate_, logicReset: logicReset_ };
+    let f = ctl[req.fn];
+    if (!f) {
+      const fns = getLogic_() || (typeof fnMap_ === 'function' ? fnMap_() : null);
+      if (!fns) throw new Error('Máy chủ chưa có phần xử lý. Mở app, vào Thêm > Cập nhật máy chủ.');
+      f = /^@/.test(String(req.fn)) ? null : fns[req.fn];
+    }
+    if (!f) throw new Error('Không có lệnh ' + req.fn);
+    const args = Array.isArray(req.args) ? req.args : (req.fn === 'aiShot' ? [req.b64, req.mime, req.t, req.text] : req.fn === 'inbox' ? [req.text] : []);
+    out = { ok: true, result: f.apply(null, args) };
+  } catch (err) {
+    out = { ok: false, error: String((err && err.message) || err) };
+  }
+  // Lối tắt iPhone gửi out:'text' để hiện thẳng câu trả lời trong thông báo
+  if (req && req.out === 'text') return ContentService.createTextOutput(out.ok ? String(out.result) : 'Chưa lưu được: ' + out.error);
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ---- Cập nhật phần xử lý (logic) ngay từ app: app gửi code, máy chủ kiểm tra rồi lưu vào Thuộc tính tập lệnh (LOGIC_0, LOGIC_1…). ---- */
+function sha_(s) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8).map(b => ('0' + ((b + 256) % 256).toString(16)).slice(-2)).join('');
+}
+function logicCode_(props) {
+  const n = +props.LOGIC_N || 0;
+  if (!n) return '';
+  let c = '';
+  for (let i = 0; i < n; i++) { const p = props['LOGIC_' + i]; if (typeof p !== 'string') return ''; c += p; }
+  return c;
+}
+function getLogic_() {
+  const props = PropertiesService.getScriptProperties().getProperties(), code = logicCode_(props);
+  if (!code || (props.LOGIC_SHA && sha_(code) !== props.LOGIC_SHA)) return null;
+  try { const m = new Function(code)(); return m && typeof m.loadAll === 'function' ? m : null; } catch (x) { return null; }
+}
+function logicInfo_() {
+  const props = PropertiesService.getScriptProperties().getProperties(), code = logicCode_(props);
+  let ok = false, err = '';
+  if (code) { try { const m = new Function(code)(); ok = !!(m && m.loadAll); } catch (x) { err = String((x && x.message) || x); } }
+  return { has: !!code, ok: ok, err: err, ver: props.LOGIC_VER || '', sha: String(props.LOGIC_SHA || '').slice(0, 8), at: props.LOGIC_AT || '', hasKey: !!props.UPDATE_KEY, full: typeof fnMap_ === 'function' };
+}
+function logicSetKey_(newKey, oldKey) {
+  const p = PropertiesService.getScriptProperties(), cur = p.getProperty('UPDATE_KEY');
+  if (cur && cur !== oldKey) throw new Error('Mã cập nhật cũ không đúng');
+  if (typeof newKey !== 'string' || !/^[A-Za-z0-9_-]{16,64}$/.test(newKey)) throw new Error('Mã cập nhật cần 16 đến 64 ký tự chữ và số');
+  p.setProperty('UPDATE_KEY', newKey);
+  return true;
+}
+function needUpd_(k) {
+  const cur = PropertiesService.getScriptProperties().getProperty('UPDATE_KEY');
+  if (!cur || typeof k !== 'string' || k !== cur) throw new Error('Mã cập nhật không đúng');
+}
+function logicUpdate_(updKey, code, ver) {
+  needUpd_(updKey);
+  code = String(code || '');
+  if (code.length < 2000 || code.length > 380000) throw new Error('Code mới có kích thước không hợp lệ');
+  let m;
+  try { m = new Function(code)(); } catch (x) { throw new Error('Code mới bị lỗi, chưa lưu: ' + String((x && x.message) || x).slice(0, 160)); }
+  const need = ['loadAll', 'saveDoc', 'deleteDoc', 'saveSummaries', 'aiVoice', 'inbox', 'inboxTake', 'inboxDone'];
+  const miss = need.filter(k => !m || typeof m[k] !== 'function');
+  if (miss.length) throw new Error('Code mới thiếu lệnh ' + miss.join(', ') + ', chưa lưu');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const p = PropertiesService.getScriptProperties();
+    Object.keys(p.getProperties()).filter(k => /^LOGIC_/.test(k)).forEach(k => p.deleteProperty(k));
+    const o = {}, CH = 2500;
+    let n = 0, i = 0;
+    while (i < code.length) {
+      let e = Math.min(code.length, i + CH);
+      const last = code.charCodeAt(e - 1);
+      if (e < code.length && last >= 0xD800 && last <= 0xDBFF) e -= 1; // không cắt giữa cặp ký tự đặc biệt
+      o['LOGIC_' + n] = code.slice(i, e); n++; i = e;
+    }
+    o.LOGIC_N = String(n); o.LOGIC_SHA = sha_(code); o.LOGIC_VER = String(ver || '').slice(0, 80); o.LOGIC_AT = new Date().toISOString();
+    p.setProperties(o, false);
+  } finally { lock.releaseLock(); }
+  return logicInfo_();
+}
+function logicReset_(updKey) {
+  needUpd_(updKey);
+  const p = PropertiesService.getScriptProperties();
+  Object.keys(p.getProperties()).filter(k => /^LOGIC_/.test(k)).forEach(k => p.deleteProperty(k));
+  return logicInfo_();
+}
+// @@LOADER-END
+
+/** Các hàm chạy từ trình soạn thảo hoặc bộ hẹn giờ: chuyển sang phần xử lý đã lưu. */
+function run_(name, args) {
+  const m = getLogic_();
+  if (!m) throw new Error('Máy chủ chưa có phần xử lý. Mở app, vào Thêm > Cập nhật máy chủ.');
+  return m['@' + name].apply(null, args);
+}
+function caiNhacSaoKe() { return run_('caiNhacSaoKe', []); }
+function tatNhacSaoKe() { return run_('tatNhacSaoKe', []); }
+function nhacSaoKe(ngayThu) { return run_('nhacSaoKe', [ngayThu]); }
+function thuNhacLich() { return run_('thuNhacLich', []); }
+function dongBoNhacViec() { return run_('dongBoNhacViec', []); }
+function xemFileDuLieu() { return run_('xemFileDuLieu', []); }
+
+/** Không bao giờ chạy. Có mặt để Apps Script biết dự án cần các quyền: Sheets, Lịch, gọi web, hẹn giờ, khóa, bộ nhớ đệm, email chủ. */
+function khaiBaoQuyen_() {
+  SpreadsheetApp.getActive(); SpreadsheetApp.create('x'); SpreadsheetApp.openById('x');
+  CalendarApp.getDefaultCalendar(); UrlFetchApp.fetch('https://example.com');
+  ScriptApp.getProjectTriggers(); LockService.getScriptLock(); CacheService.getScriptCache();
+  Session.getActiveUser().getEmail();
+}

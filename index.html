@@ -1705,6 +1705,16 @@ async function pull(){
   try{const docs=await gs('loadAll');if(applyDocs(docs)){saveCache();rerender();}}catch(e){}
   pulling=false;
 }
+/* Máy chủ Apps Script tự nạp phần xử lý mới (server/logic.js, cùng chỗ với app trên GitHub). Không cần dán Code.gs, không cần Deploy lại.
+   Mã cập nhật suy ra từ mã bí mật trên máy (SHA-256), nên máy nào có mã bí mật cũng cập nhật được. Code.gs cũ chưa có khung thì bỏ qua. */
+async function srvKey(){const b=new TextEncoder().encode(String(API.key)+'|sovi-upd');const h=await crypto.subtle.digest('SHA-256',b);return Array.from(new Uint8Array(h)).map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40);}
+async function srvAutoUpdate(force){if(!WEB||!API||!window.crypto||!crypto.subtle||srvAutoUpdate.busy)return false;srvAutoUpdate.busy=true;
+  try{const base=location.pathname.replace(/[^/]*$/,'');const r=await fetch(base+'server/logic.js?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return false;
+    const code=await r.text(),m=code.match(/^\/\*LOGIC (\{.*?\}) \*\//);if(!m)return false;const meta=JSON.parse(m[1]),ver=(String(meta.v||'')+' · '+String(meta.n||'')).slice(0,80);
+    const info=await gs('logicInfo');if(!info)return false;if(!force&&info.ok&&info.ver===ver)return false;
+    const k=await srvKey();if(!info.hasKey)await gs('logicSetKey',k,'');
+    const res=await gs('logicUpdate',k,code,ver);if(res&&res.ok){toast('Đã cập nhật máy chủ: '+(meta.n||meta.v));return true;}return false;
+  }catch(e){srvAutoUpdate.err=String((e&&e.message)||e);return false;}finally{srvAutoUpdate.busy=false;}}
 async function boot(){
   let cache=null;try{cache=JSON.parse(localStorage.getItem(LSD)||'null');}catch(e){}
   if(cache&&cache.months){
@@ -1718,10 +1728,11 @@ async function boot(){
     try{
       const docs=await gs('loadAll'),changed=applyDocs(docs);saveCache();
       if(!ready)startUI();else if(changed)rerender();
-      flushAll();spInboxSync();
+      flushAll();spInboxSync();setTimeout(()=>srvAutoUpdate(false),2500);
       const sm={};keys().forEach(k=>sm[k]=summaryOf(data.months[k]));gs('saveSummaries',sm).catch(()=>{});
       gs('appUrl').then(u=>{if(u&&data.settings.gasUrl!==u){data.settings.gasUrl=u;touch('settings');}}).catch(()=>{});
     }catch(e){syncMsg=String((e&&e.message)||e||'');
+      if(/chưa có phần xử lý/.test(syncMsg)&&await srvAutoUpdate(true)){location.reload();return;}
       if(!ready)stateMsg('Chưa tải được dữ liệu','<p>'+esc(syncMsg?'Lỗi: '+syncMsg+'. ':'')+'Kiểm tra kết nối mạng'+(WEB?', link và mã bí mật trong Thêm > Cài đặt > Kết nối Google Sheets':' và đăng nhập Google')+', rồi mở lại trang.</p>'+(WEB?'<p><button class="b pri" data-act="api-cfg">Nhập link và mã</button></p>':''));
       else if(navigator.onLine===false){setSync();toast('Đang không có mạng. App dùng dữ liệu trên máy, tự đồng bộ khi có mạng.');}
       else{syncErr=true;setSync();toast('Chưa tải được dữ liệu: '+syncMsg);}
@@ -3648,7 +3659,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797497646';
+const APP_BUILD='1797498051';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
