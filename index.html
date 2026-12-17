@@ -1173,6 +1173,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .vln #vcCode{font-family:ui-monospace,Menlo,monospace;letter-spacing:.3px}
 .vtb{flex:none;border:0;border-radius:999px;background:#E0F2EF;color:#00695C;font:inherit;font-size:12.5px;font-weight:600;padding:6px 11px}
 .vtb[hidden]{display:none}
+@media (max-width:1020px){#vcOv .dlg{height:76vh;max-height:76vh;display:flex;flex-direction:column}#vcOv .db.vcf{flex:1;min-height:0;overflow-y:auto;align-content:start}#vcOv .vbox textarea{min-height:150px}#vcOv .df,#vcOv .dh{flex:none}}
 .vbox textarea{display:block;width:100%;border:0;border-top:1px solid var(--line2);background:none;font:inherit;font-size:15px;padding:10px 14px;resize:none;min-height:56px;color:var(--ink)}
 #vcOv .df{padding:8px 14px 12px}
 .b.sm2{padding:8px 14px;font-size:14px;min-height:0}
@@ -2224,7 +2225,9 @@ function vcSheet(id,pre){const v=id?vcFind(id):null;vcCur=v?v.id:null;const x=v|
   vcS={g:vcGid(x)};$('vcH').textContent=v?'Sửa mã':'Thêm voucher, mã';
   $('vcGrp').innerHTML=vcGroups().map(g=>'<button type="button" data-vc="grp" data-g="'+esc(g.id)+'"><em>'+esc(g.ic)+'</em><span>'+esc(g.n)+'</span></button>').join('');
   $('vcTitle').value=x.title||'';$('vcExp').value=x.exp||'';$('vcCode').value=x.code||'';$('vcNote').value=x.note||'';
-  $('vcDel').hidden=!v;$('vcUsedBtn').hidden=!v;if(v)$('vcUsedBtn').textContent=v.used?'Chưa dùng':'Đã dùng';vcSync();$('vcOv').hidden=false;if(!v&&!x.title)$('vcTitle').focus();}
+  $('vcDel').hidden=!v;$('vcUsedBtn').hidden=!v;setTimeout(vcFit,0);if(v)$('vcUsedBtn').textContent=v.used?'Chưa dùng':'Đã dùng';vcSync();$('vcOv').hidden=false;if(!v&&!x.title)$('vcTitle').focus();}
+function vcFit(){const t=$('vcNote');if(!t)return;t.style.height='auto';t.style.height=Math.max(150,t.scrollHeight)+'px';}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='vcNote')vcFit();});
 function vcSync(){document.querySelectorAll('#vcGrp button').forEach(b=>{const on=b.getAttribute('data-g')===vcS.g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
   const d=$('vcExp').value,n=d?daysLeft(d):null;$('vcExpTxt').textContent=d?(n<0?'đã hết hạn':n===0?'hôm nay':'còn '+n+' ngày'):'';$('vcCopyIn').hidden=!$('vcCode').value.trim();}
 function vcSave(){const title=$('vcTitle').value.replace(/\s+/g,' ').trim();if(!title){$('vcTitle').focus();toast('Nhập tiêu đề trước');return false;}
@@ -3722,7 +3725,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797503207';
+const APP_BUILD='1797503358';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
