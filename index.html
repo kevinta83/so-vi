@@ -813,7 +813,7 @@ body.padopen{padding-bottom:300px}body.padopen .tabbar{visibility:hidden}
 /* iPhone: trang ngắn không cuộn được thì thanh tab bị nhấc lên khỏi đáy; luôn để trang dài hơn màn hình 1px */
 @media (max-width:1020px){body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}}
 /* ô Thêm việc / Thêm voucher: cố định ngay trên thanh tab, không dính sát list */
-@media (max-width:1020px){.td4 .tdaddbar{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom)*.3);margin:0;z-index:25;background:rgba(0,137,123,.14);border:1px solid rgba(0,137,123,.35);box-shadow:0 6px 22px rgba(12,40,35,.12),inset 0 1px 0 rgba(255,255,255,.5)}.gmore{margin-left:auto;border:0;border-radius:999px;background:rgba(21,101,192,.12);color:#1565C0;font:inherit;font-size:12px;font-weight:600;padding:4px 10px;line-height:1.2}.mhg small{font-size:12px;font-weight:500;color:var(--ink3)}#vcPop{bottom:calc(150px + env(safe-area-inset-bottom))}}
+@media (max-width:1020px){.td4 .tdaddbar{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom)*.3);margin:0;z-index:25;background:rgba(0,137,123,.06);border:1px solid rgba(0,137,123,.22);box-shadow:0 4px 14px rgba(12,40,35,.06)}.gmore{margin-left:auto;border:0;border-radius:999px;background:rgba(21,101,192,.12);color:#1565C0;font:inherit;font-size:12px;font-weight:600;padding:4px 10px;line-height:1.2}.mhg small{font-size:12px;font-weight:500;color:var(--ink3)}#vcPop{bottom:calc(150px + env(safe-area-inset-bottom))}}
 
 /* 13/12 vòng 11: màn thẻ và thiết lập hoàn tiền gọn */
 .secf{gap:10px!important}.secf label{gap:3px!important}
@@ -3729,7 +3729,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797522966';
+const APP_BUILD='1797523089';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
