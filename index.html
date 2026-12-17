@@ -653,7 +653,7 @@ main{padding-top:26px;padding-bottom:40px}
 .spw{flex:0 0 66px;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 2px 6px;border-radius:14px;position:relative;cursor:pointer;color:var(--ink2)}
 .spw .n{font-size:11px;line-height:1.25;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 .spw.on{background:var(--brand-t);color:var(--brand);font-weight:600}.spw.on .cth{box-shadow:0 0 0 2px var(--brand)}
-.cth.cash{background:#E6F4EA;font-size:17px}.cth.more{background:var(--soft);color:var(--ink2);font-size:18px}
+.cth.cash{background:#E6F4EA;font-size:17px}.rpcp{cursor:pointer}.cth.more{background:var(--soft);color:var(--ink2);font-size:18px}
 .spw.more select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .spar{display:flex;align-items:center;gap:10px}.spar .spamt{flex:1;min-width:0}
 .spdn{display:flex;align-items:center;gap:0;background:var(--soft);border-radius:16px;padding:3px;flex:none}
@@ -3648,7 +3648,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797497517';
+const APP_BUILD='1797497646';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
@@ -3941,7 +3941,7 @@ function renderReport(){if(RP.cat)return rpCatPage();const p=rpPeriod(),ts=rpTx(
 function rpCatPage(){const ts=rpTx().filter(t=>t.c===RP.cat),tot=ts.reduce((s,t)=>s+(+t.a||0),0);let cb=0;ts.forEach(t=>cb+=txCb(t));const days=[...new Set(ts.map(t=>t.d))].sort().reverse();
   if(RP.cat==='tu'){const back=ts.filter(t=>t.rp).reduce((s,t)=>s+(+t.a||0),0);return'<div class="rpsum"><div><span>Đã ứng</span><b>'+fmt(tot)+'đ</b></div><div><span>Đã trả lại</span><b class="pos">'+fmt(back)+'đ</b></div><div><span>Chưa thu hồi</span><b class="neg">'+fmt(tot-back)+'đ</b></div></div>'+rpList(ts);}
   return'<div class="rpsum"><div><span>Chi phí</span><b class="neg">'+fmt(tot)+'đ</b></div><div><span>Hoàn tiền</span><b class="pos">+'+fmt(cb)+'đ</b></div><div><span>Số khoản</span><b>'+ts.length+'</b></div></div>'+rpList(ts);}
-function rpList(ts){const by={};ts.forEach(t=>(by[t.d]=by[t.d]||[]).push(t));return Object.keys(by).sort().reverse().map(d=>{const L=by[d],tot=L.reduce((s,t)=>s+(+t.a||0),0);return'<div class="rpday"><b>'+esc(dayName(d))+'</b><span>'+L.length+' khoản · '+fmt(tot)+'đ</span></div><div class="rpdl">'+L.slice().reverse().map(t=>{const w=spWallet(t.w),cb=txCb(t),c=spCat(t.c),tu=RP.cat==='tu';return'<div class="rptx'+(tu?' tu'+(t.rp?' paid':''):'')+'"><span class="ic">'+catE(c.e)+'</span><span class="mid"><b>'+esc(t.n||c.n)+'</b><span>'+(w?(w.kind==='cash'?'<i class="cth cash">💵</i>':cardThumb(w))+esc(w.id==='cash'?'Tiền mặt':shortW(w.name)):'')+'</span></span><span class="v"><b>'+fmt(+t.a)+'đ</b>'+(cb?'<em>Hoàn '+fmt(cb)+'đ</em>':'')+(tu&&t.rp?'<em class="rpd2">Đã trả'+(t.rpd?' '+ddmm(t.rpd):'')+'</em>':'')+'</span>'+(tu?'<button class="rpok'+(t.rp?' on':'')+'" data-act="rp-paid" data-id="'+t.i+'" aria-label="Đã được trả lại" aria-pressed="'+!!t.rp+'">✓</button>':'')+'</div>';}).join('')+'</div>';}).join('');}
+function rpList(ts){const by={};ts.forEach(t=>(by[t.d]=by[t.d]||[]).push(t));return Object.keys(by).sort().reverse().map(d=>{const L=by[d],tot=L.reduce((s,t)=>s+(+t.a||0),0);return'<div class="rpday"><b>'+esc(dayName(d))+'</b><span>'+L.length+' khoản · '+fmt(tot)+'đ</span></div><div class="rpdl">'+L.slice().reverse().map(t=>{const w=spWallet(t.w),cb=txCb(t),c=spCat(t.c),tu=RP.cat==='tu';return'<div class="rptx'+(tu?' tu'+(t.rp?' paid':''):'')+'"><span class="ic">'+catE(c.e)+'</span><span class="mid"><b>'+esc(t.n||c.n)+'</b><span>'+(w?(w.kind==='cash'?'<i class="cth cash">💵</i>':cardThumb(w))+esc(w.id==='cash'?'Tiền mặt':shortW(w.name)):'')+'</span></span><span class="v"><b class="rpcp" data-act="rp-copy" data-a="'+Math.round(+t.a)+'">'+fmt(+t.a)+'đ</b>'+(cb?'<em>Hoàn '+fmt(cb)+'đ</em>':'')+(tu&&t.rp?'<em class="rpd2">Đã trả'+(t.rpd?' '+ddmm(t.rpd):'')+'</em>':'')+'</span>'+(tu?'<button class="rpok'+(t.rp?' on':'')+'" data-act="rp-paid" data-id="'+t.i+'" aria-label="Đã được trả lại" aria-pressed="'+!!t.rp+'">✓</button>':'')+'</div>';}).join('')+'</div>';}).join('');}
 function renderPageHead(title,noMon,compact){if(!(compact&&spTab==='report'))return renderPageHead_old(title,noMon,compact);
   if(RP.cat){const c=spCat(RP.cat);return'<header class="hero hc ioff rpc"><div class="wrap"><div class="htop"><button class="rpback" data-act="rp-back" aria-label="Quay lại">‹</button><span class="hct">'+esc(c.n.toUpperCase())+'</span>'+renderNav()+'<span class="grow"></span></div><div class="rpsub">'+rpLabel()+' · '+(RP.sel.length?RP.sel.length+' ví/thẻ':'Tất cả ví')+'</div></div></header>';}
   const ids=['all','cash'].concat(rpOrder());
@@ -3953,6 +3953,7 @@ function renderPageHead(title,noMon,compact){if(!(compact&&spTab==='report'))ret
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="rp-"]');if(!b)return;e.stopPropagation();e.preventDefault();const a=b.getAttribute('data-act');
   if(a==='rp-w'){const id=b.getAttribute('data-id');if(id==='all')RP.sel=[];else RP.sel=RP.sel.includes(id)?RP.sel.filter(x=>x!==id):RP.sel.concat(id);if(!rpHasCard()&&RP.mode==='stmt')RP.mode='month';}
   else if(a==='rp-off')RP.off+=+b.getAttribute('data-d');else if(a==='rp-menu')RP.menu=!RP.menu;else if(a==='rp-mode'){RP.mode=b.getAttribute('data-m');RP.off=0;RP.menu=false;}
+  else if(a==='rp-copy'){copyText(b.getAttribute('data-a'),'Đã sao chép số tiền');}
   else if(a==='rp-cat'){RP.cat=b.getAttribute('data-c');scrollTo(0,0);}else if(a==='rp-back')RP.cat=null;else if(a==='rp-paid'){const f=findTx(b.getAttribute('data-id'));if(f){if(f.t.rp){delete f.t.rp;delete f.t.rpd;}else{f.t.rp=true;f.t.rpd=todayISO();}touchTx(f.k);}}render();},true);
 
 document.addEventListener('change',e=>{const k=e.target.getAttribute&&e.target.getAttribute('data-rp');if(!k||!e.target.value)return;RP[k]=e.target.value;render();});
