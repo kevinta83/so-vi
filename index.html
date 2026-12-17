@@ -1105,7 +1105,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .vc4 .vcl{display:block}
 .vrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:7px 14px 7px 4px;border-bottom:1px solid var(--line2);background:#fff}
 .vrow:last-child{border-bottom:0}
-.vc4.page{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+@media (max-width:1020px){.td4.page,.vc4.page{padding-bottom:calc(178px + env(safe-area-inset-bottom))!important}}
 .vcsw{border-bottom:1px solid var(--line2)}.vcsw:last-child{border-bottom:0}.vcsw>.vrow{border-bottom:0}
 .vrow .ck{width:40px;height:40px;border:0;background:none;display:grid;place-items:center;padding:0}
 .vrow .ck::before{content:'';width:21px;height:21px;border-radius:50%;border:1.8px solid #8a9894;box-sizing:border-box}
@@ -3729,7 +3729,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797523089';
+const APP_BUILD='1797523890';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
