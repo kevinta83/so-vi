@@ -810,6 +810,10 @@ body.padopen{padding-bottom:300px}body.padopen .tabbar{visibility:hidden}
 .hchips .spwc{padding-top:2px}
 @media (max-width:700px){.hchips{margin:12px -14px 0;padding:4px 10px 2px}}
 @media (max-width:1020px){main,.page,main.sp{padding-bottom:calc(140px + env(safe-area-inset-bottom))!important}}
+/* iPhone: trang ngắn không cuộn được thì thanh tab bị nhấc lên khỏi đáy; luôn để trang dài hơn màn hình 1px */
+@media (max-width:1020px){body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}}
+/* ô Thêm việc / Thêm voucher: cố định ngay trên thanh tab, không dính sát list */
+@media (max-width:1020px){.td4 .tdaddbar{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom)*.3);margin:0;z-index:25}#vcPop{bottom:calc(150px + env(safe-area-inset-bottom))}}
 
 /* 13/12 vòng 11: màn thẻ và thiết lập hoàn tiền gọn */
 .secf{gap:10px!important}.secf label{gap:3px!important}
@@ -3712,7 +3716,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797501535';
+const APP_BUILD='1797501854';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
