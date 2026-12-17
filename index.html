@@ -1094,6 +1094,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .vc4 .vcl{display:block}
 .vrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:7px 14px 7px 4px;border-bottom:1px solid var(--line2);background:#fff}
 .vrow:last-child{border-bottom:0}
+.vcsw{border-bottom:1px solid var(--line2)}.vcsw:last-child{border-bottom:0}.vcsw>.vrow{border-bottom:0}
 .vrow .ck{width:40px;height:40px;border:0;background:none;display:grid;place-items:center;padding:0}
 .vrow .ck::before{content:'';width:21px;height:21px;border-radius:50%;border:1.8px solid #8a9894;box-sizing:border-box}
 .vrow.used .ck::before{border-color:var(--brand);background:var(--brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3Cpath d='M1 5l3.5 3.5L11 1' stroke='white' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center}
@@ -2186,10 +2187,11 @@ function vcAlertBar(){const O=data.vc.filter(v=>!v.used&&v.exp&&vcDays(v)>=0).so
   const v=O[0];return'<div class="al6" role="status"><span>Gần nhất: '+esc(v.title)+' · còn '+vcDays(v)+' ngày</span></div>';}
 function vcRow(v){const n=vcDays(v),r=!v.used&&v.exp&&n<=15;
   const sub=v.used?'Đã dùng'+(v.usedAt?' '+vcDm(v.usedAt):''):v.exp?'HSD '+vcDm(v.exp)+(n<0?' · đã hết hạn':n===0?' · hôm nay':' · còn '+n+' ngày'):'Không có hạn';
-  return'<div class="vrow'+(v.used?' used':'')+'"><button class="ck" data-act="vc-used" data-id="'+esc(v.id)+'" aria-label="'+(v.used?'Bỏ đánh dấu đã dùng':'Đánh dấu đã dùng')+'"></button>'+
+  const id=esc(v.id),sw='<div class="spswa"><button type="button" class="dup" data-act="vc-dup" data-id="'+id+'">'+IC.copy+'<span>Nhân bản</span></button><button type="button" class="rm" data-act="vc-rm" data-id="'+id+'">'+IC.trash+'<span>Xóa</span></button></div>';
+  return'<div class="spsw vcsw">'+sw+'<div class="vrow swx'+(v.used?' used':'')+'"><button class="ck" data-act="vc-used" data-id="'+esc(v.id)+'" aria-label="'+(v.used?'Bỏ đánh dấu đã dùng':'Đánh dấu đã dùng')+'"></button>'+
     '<button class="mn" data-act="vc-open" data-id="'+esc(v.id)+'"><span class="t">'+esc(v.title||'(chưa đặt tên)')+'</span><span class="s'+(r?' r':'')+'">'+esc(sub)+'</span></button>'+
     (has(v.code)?'<button class="cp" data-act="vc-copy" data-id="'+esc(v.id)+'" aria-label="Chép mã">'+HSV.c+'</button>':'')+
-    '</div>';}
+    '</div></div>';}
 function renderVc(){if(!vcGroups().find(g=>g.id===vcF))vcF='all';
   const L=data.vc.filter(v=>vcF==='all'||vcGid(v)===vcF),open=L.filter(v=>!v.used&&!(v.exp&&vcDays(v)<0)).sort(vcBy),
     ex=L.filter(v=>!v.used&&v.exp&&vcDays(v)<0).sort(vcBy).reverse(),used=L.filter(v=>v.used).sort((a,b)=>(a.usedAt||'')<(b.usedAt||'')?1:-1);
@@ -2650,6 +2652,10 @@ app.addEventListener('click',async e=>{
   case'vc-add':vcQuick();break;
   case'vc-open':vcSheet(b.getAttribute('data-id'));break;
   case'vc-used':vcToggleUsed(b.getAttribute('data-id'));break;
+  case'vc-dup':{const v=vcFind(b.getAttribute('data-id'));swClose(true);if(!v)break;const c=clone(v);c.id=uid();c.used=false;delete c.usedAt;c.created=todayISO();
+    data.vc.splice(data.vc.indexOf(v)+1,0,c);touch('vc');render();toast('Đã nhân bản: '+(c.title||'mã'));break;}
+  case'vc-rm':{const v=vcFind(b.getAttribute('data-id'));swClose(true);if(!v)break;
+    if(await ask('Xóa mã','<p>Xóa <b>'+esc(v.title||'mã này')+'</b>?</p>','Xóa',true)){data.vc=data.vc.filter(x=>x.id!==v.id);touch('vc');render();toast('Đã xóa');}break;}
   case'vc-copy':vcCopy(b.getAttribute('data-id'));break;
   case'vc-showused':vcShowUsed=!vcShowUsed;render();break;
   case'td-reuse':reuseTask(b.getAttribute('data-id'));break;
@@ -3704,7 +3710,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797500159';
+const APP_BUILD='1797500583';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
