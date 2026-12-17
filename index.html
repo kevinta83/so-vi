@@ -387,7 +387,7 @@ main{padding-top:26px;padding-bottom:40px}
 .todo .star.on{color:var(--ccq)}.todo .star.on svg path{fill:currentColor}
 .tdh2{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;background:var(--paper);box-shadow:var(--sh);font-weight:600;font-size:14px;padding:9px 14px;margin:16px 0 8px;color:var(--ink2)}
 .tdh2 .car{width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transition:transform .15s}
-.tdaddbar{position:sticky;bottom:14px;z-index:5;display:flex;align-items:center;gap:6px;background:var(--paper);border-radius:16px;box-shadow:0 6px 22px rgba(12,40,35,.16);padding:4px 6px 4px 4px;margin-top:14px}
+.tdaddbar{position:sticky;bottom:14px;z-index:5;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:16px;box-shadow:0 6px 22px rgba(12,40,35,.16);padding:4px 6px 4px 4px;margin-top:14px}
 .tdaddbar .plus2{width:46px;height:46px;border:0;background:none;color:var(--brand);display:grid;place-items:center;flex:none}
 .tdaddbar .plus2 svg{width:24px;height:24px}
 .tdaddbar input{flex:1;min-width:0;border:0;background:none;padding:10px 0;font-size:16px}
@@ -813,7 +813,7 @@ body.padopen{padding-bottom:300px}body.padopen .tabbar{visibility:hidden}
 /* iPhone: trang ngắn không cuộn được thì thanh tab bị nhấc lên khỏi đáy; luôn để trang dài hơn màn hình 1px */
 @media (max-width:1020px){body{min-height:calc(100vh + 1px);min-height:calc(100lvh + 1px)}}
 /* ô Thêm việc / Thêm voucher: cố định ngay trên thanh tab, không dính sát list */
-@media (max-width:1020px){.td4 .tdaddbar{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom)*.3);margin:0;z-index:25}#vcPop{bottom:calc(150px + env(safe-area-inset-bottom))}}
+@media (max-width:1020px){.td4 .tdaddbar{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom)*.3);margin:0;z-index:25;background:rgba(0,137,123,.14);border:1px solid rgba(0,137,123,.35);box-shadow:0 6px 22px rgba(12,40,35,.12),inset 0 1px 0 rgba(255,255,255,.5)}.gmore{margin-left:auto;border:0;border-radius:999px;background:rgba(21,101,192,.12);color:#1565C0;font:inherit;font-size:12px;font-weight:600;padding:4px 10px;line-height:1.2}.mhg small{font-size:12px;font-weight:500;color:var(--ink3)}#vcPop{bottom:calc(150px + env(safe-area-inset-bottom))}}
 
 /* 13/12 vòng 11: màn thẻ và thiết lập hoàn tiền gọn */
 .secf{gap:10px!important}.secf label{gap:3px!important}
@@ -2181,7 +2181,7 @@ function tdGroups(open){const g=[],get=(k,lb,cls)=>{let x=g.find(y=>y.k===k);if(
 /* ---- Voucher, mã giảm giá: data.vc (doc 'vc'), nhóm ở settings.vcGroups ---- */
 const HSV={b:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/><path d="M9 9.5l2 2 4-4"/></svg>',v:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h15A1.5 1.5 0 0 1 21 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 16.5V14a2 2 0 0 0 0-4z"/><path d="M14.5 6v12" stroke-dasharray="1.6 2"/><path d="M7 14.5l4-5M7.3 10h.01M10.7 14h.01"/></svg>',c:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#00897B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>'};
 const VC_GROUPS=[{id:'v',n:'Voucher',ic:'🎟️'},{id:'d',n:'Thẻ ĐT, Data',ic:'📶'},{id:'o',n:'Others',ic:'🎁'}];
-let tdMode='todo',hMenu=null,vcF='all',vcSort='grp',vcShowUsed=false,vcCur=null,vcS=null;
+let tdMode='todo',hMenu=null,vcF='all',vcSort='grp',vcShowUsed=false,vcCur=null,vcS=null,vcGOpen={};
 try{if(sessionStorage.getItem('tdMode')==='vc')tdMode='vc';const q=localStorage.getItem('vc-sort');if(q==='near'||q==='grp')vcSort=q;}catch(e){}
 function vcGroups(){const S=Array.isArray(data.settings.vcGroups)?data.settings.vcGroups.filter(x=>x&&x.id):[],out=[];
   S.forEach(x=>{const d=VC_GROUPS.find(y=>y.id===x.id);if((d||/^g_/.test(x.id))&&!out.find(y=>y.id===x.id))out.push({id:x.id,n:has(x.n)?String(x.n):(d?d.n:'Nhóm'),ic:has(x.ic)?String(x.ic):(d?d.ic:'🏷️')});});
@@ -2213,7 +2213,10 @@ function renderVc(){if(!vcGroups().find(g=>g.id===vcF))vcF='all';
   h+='<div class="sum6">'+vcAlertBar()+'<button class="srt6" data-act="vc-sort">'+TIC.sort+(vcSort==='grp'?'Theo nhóm':'Hạn gần nhất')+'</button></div>';
   if(!open.length)h+='<p class="empty" style="padding:8px 4px">'+(L.length?'Không có mã nào còn hạn.':'Chưa có mã nào. Bấm ＋ ở dưới để thêm voucher, thẻ cào, data.')+'</p>';
   const blk=(hd,A)=>hd+'<div class="grp4 vcl">'+A.map(vcRow).join('')+'</div>';
-  if(vcSort==='grp')vcGroups().forEach(g=>{const A=open.filter(v=>vcGid(v)===g.id);if(A.length)h+=blk('<div class="mhg"><i>'+esc(g.ic)+'</i>'+esc(g.n)+'</div>',A);});
+  if(vcSort==='grp')vcGroups().forEach(g=>{const A=open.filter(v=>vcGid(v)===g.id);if(!A.length)return;
+    const early=A.filter(v=>vcLevel(v)>=2).length,lim=Math.max(3,early),open1=!!vcGOpen[g.id],sh=open1?A:A.slice(0,lim);
+    const mb=A.length>lim?'<button class="gmore" data-act="vc-gmore" data-g="'+esc(g.id)+'">'+(open1?'Thu gọn ▴':'Xem thêm '+(A.length-lim)+' ▾')+'</button>':'';
+    h+=blk('<div class="mhg"><i>'+esc(g.ic)+'</i>'+esc(g.n)+'<small>'+A.length+' mã</small>'+mb+'</div>',sh);});
   else{const G=[];const get=(k,lb,c)=>{let x=G.find(y=>y.k===k);if(!x){x={k,lb,c,A:[]};G.push(x);}return x;};
     open.forEach(v=>{const n=vcDays(v);if(n===null)get('zz','Không có hạn','').A.push(v);else if(n<=15)get('a1','15 ngày tới','r').A.push(v);else{const d=dOf(v.exp);get('m'+v.exp.slice(0,7),'Tháng '+(d.getMonth()+1)+'/'+d.getFullYear(),'').A.push(v);}});
     G.sort((a,b)=>a.k==='zz'?1:b.k==='zz'?-1:a.k<b.k?-1:1).forEach(g=>{h+=blk('<div class="mh4'+(g.c?' '+g.c:'')+'"><span>'+g.lb+'</span></div>',g.A);});}
@@ -2673,6 +2676,7 @@ app.addEventListener('click',async e=>{
     if(await ask('Xóa mã','<p>Xóa <b>'+esc(v.title||'mã này')+'</b>?</p>','Xóa',true)){data.vc=data.vc.filter(x=>x.id!==v.id);touch('vc');render();toast('Đã xóa');}break;}
   case'vc-copy':vcCopy(b.getAttribute('data-id'));break;
   case'vc-showused':vcShowUsed=!vcShowUsed;render();break;
+  case'vc-gmore':{const k=b.getAttribute('data-g');vcGOpen[k]=!vcGOpen[k];render();break;}
   case'td-reuse':reuseTask(b.getAttribute('data-id'));break;
   case'td-star':{const f=findTask(b.getAttribute('data-id'));if(f){f.t.star=!f.t.star;touchList(f.l);render();}break;}
   case'td-open':{const r=b.closest('.spsw');if(r&&r._sw&&Date.now()-r._sw<450)break;}if(swClose())break;openTask(b.getAttribute('data-id'));break;
@@ -3725,7 +3729,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797521921';
+const APP_BUILD='1797522966';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
