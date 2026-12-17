@@ -1136,6 +1136,39 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
 .sync.off i{background:#B8C4C2}
 .sync.off.saving i{background:#FFD27A}
+
+/* Voucher: danh sách gọn, copy sát lề phải */
+.vrow{grid-template-columns:40px minmax(0,1fr) auto!important;padding:7px 8px 7px 4px!important}
+.vrow .cp{margin:0}
+/* Voucher: cửa sổ nhập gọn */
+#vcOv .dlg{max-width:520px}
+#vcOv .dh{padding:12px 16px 4px}#vcOv .dh h2{font-size:17px}
+#vcOv .db.vcf{padding:6px 14px 6px;gap:8px}
+.vgrp{display:flex;flex-wrap:wrap;gap:6px}
+.vgrp button{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;border:0;background:#fff;border-radius:11px;padding:8px 6px;font:inherit;font-size:13px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.vgrp button em{font-style:normal;font-size:15px;flex:none}
+.vgrp button span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.vgrp button.on{background:var(--brand);color:#fff}
+.vbox{background:#fff;border-radius:14px;overflow:hidden}
+.vbox .vt{display:block;width:100%;border:0;background:none;font:inherit;font-size:16.5px;font-weight:600;padding:12px 14px;color:var(--ink)}
+.vbox .vt:focus,.vbox input:focus,.vbox textarea:focus{outline:none}
+.vln{display:flex;align-items:center;gap:8px;padding:0 10px 0 14px;min-height:42px;border-top:1px solid var(--line2)}
+.vln .k{flex:none;width:58px;font-size:12.5px;color:var(--ink3);font-weight:600}
+.vln input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:15.5px;padding:8px 0;color:var(--ink)}
+.vln input[type=date]{min-height:38px}
+.vln i{font-style:normal;flex:none;font-size:12px;color:var(--brand);font-weight:600}
+.vln #vcCode{font-family:ui-monospace,Menlo,monospace;letter-spacing:.3px}
+.vtb{flex:none;border:0;border-radius:999px;background:#E0F2EF;color:#00695C;font:inherit;font-size:12.5px;font-weight:600;padding:6px 11px}
+.vtb[hidden]{display:none}
+.vbox textarea{display:block;width:100%;border:0;border-top:1px solid var(--line2);background:none;font:inherit;font-size:15px;padding:10px 14px;resize:none;min-height:56px;color:var(--ink)}
+#vcOv .df{padding:8px 14px 12px}
+.b.sm2{padding:8px 14px;font-size:14px;min-height:0}
+
+.vged .vgr{display:grid;grid-template-columns:50px minmax(0,1fr) 34px 34px;gap:6px;align-items:center;border-radius:10px;transition:background .3s}
+.vged .vgr.mvd{background:#E0F2EF}
+.vged .vgmv{width:34px;height:34px;border:0;border-radius:9px;background:#E0F2EF;color:#00695C;font-size:13px;padding:0}
+.vged .vgr:first-child .vgmv[data-d="-1"],.vged .vgr:last-child .vgmv[data-d="1"],.vged .vgr.fx+.vgr .vgmv[data-d="-1"],.vged .vgr:has(+label) .vgmv[data-d="1"]{opacity:.3}
+.vged .vgr>span{color:var(--ink3);font-size:13px;text-align:center}
 </style>
 </head>
 <body>
@@ -1444,14 +1477,15 @@ const SVL=(()=>{
 <div class="ov" id="vcOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="vcH">
   <div class="dh"><h2 id="vcH">Thêm voucher, mã</h2><button class="b icon" data-vc="close" aria-label="Đóng">✕</button></div>
   <div class="db vcf">
-    <div class="tdcat vcg" id="vcGrp" role="group" aria-label="Nhóm"></div>
-    <label class="vf"><span>Tiêu đề</span><input id="vcTitle" placeholder="Ví dụ: Voucher Shopee" autocomplete="off" maxlength="80"></label>
-    <div class="vf2"><label class="vf"><span>Số tiền</span><input id="vcAmt" placeholder="Ví dụ: 50K" autocomplete="off" maxlength="20"></label>
-      <label class="vf"><span>Hết hạn <i id="vcExpTxt"></i></span><input type="date" id="vcExp" aria-label="Ngày hết hạn"></label></div>
-    <div class="vf"><span>Mã code</span><span class="vcode"><input id="vcCode" placeholder="Dán mã voucher vào đây" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Mã code"><button type="button" class="b" data-vc="paste">Dán</button><button type="button" class="b" data-vc="copy" id="vcCopyIn">Chép</button></span></div>
-    <label class="vf"><span>Ghi chú</span><textarea id="vcNote" rows="3" placeholder="Điều kiện dùng, nơi dùng…"></textarea></label>
+    <div class="vgrp" id="vcGrp" role="group" aria-label="Nhóm"></div>
+    <div class="vbox">
+      <input class="vt" id="vcTitle" placeholder="Tiêu đề, ví dụ: Voucher Shopee 50K" aria-label="Tiêu đề" autocomplete="off" maxlength="80">
+      <label class="vln"><span class="k">Hết hạn</span><input type="date" id="vcExp" aria-label="Ngày hết hạn"><i id="vcExpTxt"></i></label>
+      <div class="vln"><span class="k">Mã</span><input id="vcCode" placeholder="Dán mã voucher" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Mã code"><button type="button" class="vtb" data-vc="paste" aria-label="Dán mã">Dán</button><button type="button" class="vtb" data-vc="copy" id="vcCopyIn" aria-label="Chép mã">Chép</button></div>
+      <textarea id="vcNote" rows="2" placeholder="Ghi chú: điều kiện, nơi dùng…" aria-label="Ghi chú"></textarea>
+    </div>
   </div>
-  <div class="df"><span style="display:flex;gap:8px"><button class="b" data-vc="del" id="vcDel" style="color:var(--card)">Xóa</button><button class="b" data-vc="used" id="vcUsedBtn">Đã dùng</button></span><span style="display:flex;gap:10px"><button class="b" data-vc="close">Hủy</button><button class="b pri" data-vc="save">Lưu</button></span></div>
+  <div class="df"><span style="display:flex;gap:6px"><button class="b sm2" data-vc="del" id="vcDel" style="color:var(--card)">Xóa</button><button class="b sm2" data-vc="used" id="vcUsedBtn">Đã dùng</button></span><span style="display:flex;gap:8px"><button class="b sm2" data-vc="close">Hủy</button><button class="b pri sm2" data-vc="save">Lưu</button></span></div>
 </div></div>
 <div class="ov" id="spOv" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="spTitle">
   <div class="dh"><h2 id="spTitle">Thiết lập hoàn tiền</h2><button class="b icon" data-se="close" aria-label="Đóng">✕</button></div>
@@ -2107,8 +2141,8 @@ async function tdListAdd(){const r=await ask('Thêm danh mục','<div class="lst
 function tdHeadFit(){const l=$('tdLst'),nx=document.querySelector('.lstnx');if(l&&nx)nx.hidden=l.scrollWidth<=l.clientWidth+4;const on=l&&l.querySelector('.on');if(on&&on.offsetLeft+on.offsetWidth>l.clientWidth-30)l.scrollLeft=on.offsetLeft-60;
   const a=document.querySelector('.al6'),sp=a&&a.firstElementChild;if(a&&sp){const o=sp.scrollWidth-a.clientWidth+24;a.classList.toggle('mq',o>0);if(o>0){sp.style.setProperty('--mq',-o+'px');sp.style.animationDuration=Math.max(6,o/18)+'s';}}}
 async function tdListsEdit(){const ls=tdLists();
-  const r=await ask('Danh sách Nhắc việc','<div class="lsted">'+ls.map((x,i)=>'<label><span>'+(i+1)+'</span><input data-id="'+esc(x.id)+'" value="'+esc(x.n)+'" maxlength="24" aria-label="Tên danh sách"></label>').join('')+
-    '<label class="nw"><span>＋</span><input data-id="new" value="" maxlength="24" placeholder="Thêm danh sách mới" aria-label="Tên danh sách mới"></label></div><p class="tsn">Sửa tên rồi bấm Lưu. Xóa trắng tên một danh sách anh tự thêm để bỏ danh sách đó (việc vẫn giữ).</p>','Lưu');
+  const r=await ask('Danh sách Nhắc việc','<div class="lsted vged">'+ls.map((x,i)=>x.id==='all'?'<div class="vgr fx"><span>'+(i+1)+'</span><input data-id="all" value="'+esc(x.n)+'" maxlength="24" aria-label="Tên danh sách"><i></i><i></i></div>':'<div class="vgr"><span>'+(i+1)+'</span><input data-id="'+esc(x.id)+'" value="'+esc(x.n)+'" maxlength="24" aria-label="Tên danh sách"><button type="button" class="vgmv" data-d="-1" aria-label="Đưa lên trước">▲</button><button type="button" class="vgmv" data-d="1" aria-label="Đưa xuống sau">▼</button></div>').join('')+
+    '<label class="nw"><span>＋</span><input data-id="new" value="" maxlength="24" placeholder="Thêm danh sách mới" aria-label="Tên danh sách mới"></label></div><p class="tsn">Sửa tên, dùng ▲ ▼ để đổi thứ tự rồi bấm Lưu. Xóa trắng tên một danh sách anh tự thêm để bỏ danh sách đó (việc vẫn giữ).</p>','Lưu');
   if(r===null)return;const out=[];
   $('dlgBody').querySelectorAll('input[data-id]').forEach(i=>{const id=i.getAttribute('data-id'),v=i.value.trim();
     if(id==='new'){if(v)out.push({id:'u_'+uid(),n:v});return;}
@@ -2154,8 +2188,8 @@ function vcRow(v){const n=vcDays(v),r=!v.used&&v.exp&&n<=15;
   const sub=v.used?'Đã dùng'+(v.usedAt?' '+vcDm(v.usedAt):''):v.exp?'HSD '+vcDm(v.exp)+(n<0?' · đã hết hạn':n===0?' · hôm nay':' · còn '+n+' ngày'):'Không có hạn';
   return'<div class="vrow'+(v.used?' used':'')+'"><button class="ck" data-act="vc-used" data-id="'+esc(v.id)+'" aria-label="'+(v.used?'Bỏ đánh dấu đã dùng':'Đánh dấu đã dùng')+'"></button>'+
     '<button class="mn" data-act="vc-open" data-id="'+esc(v.id)+'"><span class="t">'+esc(v.title||'(chưa đặt tên)')+'</span><span class="s'+(r?' r':'')+'">'+esc(sub)+'</span></button>'+
-    (has(v.code)?'<button class="cp" data-act="vc-copy" data-id="'+esc(v.id)+'" aria-label="Chép mã">'+HSV.c+'</button>':'<span></span>')+
-    '<span class="a">'+esc(v.amt||'')+'</span></div>';}
+    (has(v.code)?'<button class="cp" data-act="vc-copy" data-id="'+esc(v.id)+'" aria-label="Chép mã">'+HSV.c+'</button>':'')+
+    '</div>';}
 function renderVc(){if(!vcGroups().find(g=>g.id===vcF))vcF='all';
   const L=data.vc.filter(v=>vcF==='all'||vcGid(v)===vcF),open=L.filter(v=>!v.used&&!(v.exp&&vcDays(v)<0)).sort(vcBy),
     ex=L.filter(v=>!v.used&&v.exp&&vcDays(v)<0).sort(vcBy).reverse(),used=L.filter(v=>v.used).sort((a,b)=>(a.usedAt||'')<(b.usedAt||'')?1:-1);
@@ -2170,34 +2204,43 @@ function renderVc(){if(!vcGroups().find(g=>g.id===vcF))vcF='all';
   if(ex.length)h+=blk('<div class="mh4"><span>Đã hết hạn</span></div>',ex);
   if(used.length){const sh=used.slice(0,vcShowUsed?80:5);h+=blk('<div class="mh4"><span>Đã dùng</span></div>',sh)+(used.length>5?'<button class="fch more" data-act="vc-showused">'+(vcShowUsed?'Thu gọn':'Xem thêm '+(used.length-5)+' mã')+'</button>':'');}
   h+='<div class="tdaddbar"><button class="plus2" data-act="vc-new" aria-label="Thêm voucher chi tiết">'+IC.plus+'</button><input id="vcNew" placeholder="Thêm voucher, mã giảm giá" aria-label="Thêm voucher" autocomplete="off" enterkeyhint="next"><button class="go" data-act="vc-add" id="vcGo" hidden>Thêm</button></div>';
-  return h+'<p class="pnote">Số đỏ trên nút Voucher là số mã còn 15 ngày nữa hết hạn.</p></main>';}
+  return h+'<p class="pnote">Số vàng trên nút Voucher là số mã còn 15 ngày nữa hết hạn.</p></main>';}
 function vcFind(id){return data.vc.find(v=>v.id===id)||null;}
 function vcSheet(id,pre){const v=id?vcFind(id):null;vcCur=v?v.id:null;const x=v||Object.assign({title:'',amt:'',exp:'',code:'',note:'',g:vcF!=='all'?vcF:'v'},pre||{});
   vcS={g:vcGid(x)};$('vcH').textContent=v?'Sửa mã':'Thêm voucher, mã';
-  $('vcGrp').innerHTML=vcGroups().map(g=>'<button type="button" data-vc="grp" data-g="'+esc(g.id)+'"><em>'+esc(g.ic)+'</em>'+esc(g.n)+'</button>').join('');
-  $('vcTitle').value=x.title||'';$('vcAmt').value=x.amt||'';$('vcExp').value=x.exp||'';$('vcCode').value=x.code||'';$('vcNote').value=x.note||'';
+  $('vcGrp').innerHTML=vcGroups().map(g=>'<button type="button" data-vc="grp" data-g="'+esc(g.id)+'"><em>'+esc(g.ic)+'</em><span>'+esc(g.n)+'</span></button>').join('');
+  $('vcTitle').value=x.title||'';$('vcExp').value=x.exp||'';$('vcCode').value=x.code||'';$('vcNote').value=x.note||'';
   $('vcDel').hidden=!v;$('vcUsedBtn').hidden=!v;if(v)$('vcUsedBtn').textContent=v.used?'Chưa dùng':'Đã dùng';vcSync();$('vcOv').hidden=false;if(!v&&!x.title)$('vcTitle').focus();}
 function vcSync(){document.querySelectorAll('#vcGrp button').forEach(b=>{const on=b.getAttribute('data-g')===vcS.g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
   const d=$('vcExp').value,n=d?daysLeft(d):null;$('vcExpTxt').textContent=d?(n<0?'đã hết hạn':n===0?'hôm nay':'còn '+n+' ngày'):'';$('vcCopyIn').hidden=!$('vcCode').value.trim();}
-function vcAmtNorm(a){a=String(a||'').trim();if(/^\d[\d.,]*$/.test(a)){const n=num(a);if(!isNaN(n)&&n>=1000)return fmtK(n);}return a;}
 function vcSave(){const title=$('vcTitle').value.replace(/\s+/g,' ').trim();if(!title){$('vcTitle').focus();toast('Nhập tiêu đề trước');return false;}
   let v=vcCur?vcFind(vcCur):null;if(!v){v={id:uid(),created:todayISO(),used:false};data.vc.push(v);vcCur=v.id;}
-  Object.assign(v,{g:vcS.g,title,amt:vcAmtNorm($('vcAmt').value),exp:$('vcExp').value||'',code:$('vcCode').value.trim(),note:$('vcNote').value.trim()});
+  Object.assign(v,{g:vcS.g,title,exp:$('vcExp').value||'',code:$('vcCode').value.trim(),note:$('vcNote').value.trim()});
   touch('vc');return true;}
 function vcClose(){$('vcOv').hidden=true;vcCur=null;}
 function vcQuick(){const i=$('vcNew');const t=i?i.value.trim():'';if(i){i.value='';const g=$('vcGo');if(g)g.hidden=true;}vcSheet(null,t?{title:t}:null);}
 function vcToggleUsed(id){const v=vcFind(id);if(!v)return;v.used=!v.used;if(v.used)v.usedAt=todayISO();else delete v.usedAt;touch('vc');render();toast(v.used?'Đã chuyển xuống mục Đã dùng':'Đã đưa lại vào danh sách');}
-function vcCopy(id){const v=vcFind(id);if(!v||!has(v.code))return;copyRaw(v.code).then(ok=>vcPop(v,ok));}
+/* nhóm Thẻ ĐT, Data: bấm copy = mở sẵn cửa sổ tin nhắn với nội dung là mã code (số nhận Kevin tự nhập). Chỉ trên iPhone/Android bản trang riêng; nơi khác vẫn chép mã + popup. */
+function vcSms(code){const ua=navigator.userAgent||'',ios=/iP(hone|ad|od)/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),an=/Android/i.test(ua);
+  if(!(ios||an)||HOST==='claude')return false;
+  const x=document.createElement('a');x.href='sms:'+(ios?'&':'?')+'body='+encodeURIComponent(code);x.rel='noopener';x.style.display='none';document.body.appendChild(x);x.click();x.remove();return true;}
+function vcCopy(id){const v=vcFind(id);if(!v||!has(v.code))return;
+  if(vcGid(v)==='d'){copyRaw(v.code);if(vcSms(v.code))return;}
+  copyRaw(v.code).then(ok=>vcPop(v,ok));}
 function vcPop(v,ok){let p=$('vcPop');if(!p){p=document.createElement('div');p.id='vcPop';p.setAttribute('role','status');p.addEventListener('click',()=>{p.hidden=true;});document.body.appendChild(p);}
   p.innerHTML='<div class="h"><span>'+(ok?'✓ Đã chép mã ':'Chưa chép được mã ')+'<b>'+esc(v.code)+'</b></span><span>5s</span></div><div class="t">'+esc(v.title)+(v.amt?' · '+esc(v.amt):'')+'</div><div class="nt">'+(has(v.note)?esc(v.note).replace(/\n/g,'<br>'):'Không có ghi chú')+'</div>';
   p.hidden=false;clearTimeout(vcPop.tm);let k=5;const c=p.querySelector('.h span+span');clearInterval(vcPop.iv);vcPop.iv=setInterval(()=>{k--;if(c)c.textContent=k+'s';if(k<=0)clearInterval(vcPop.iv);},1000);
   vcPop.tm=setTimeout(()=>{p.hidden=true;clearInterval(vcPop.iv);},5000);}
 function vcIcon(s){s=String(s||'').trim();if(!s)return'';try{if(window.Intl&&Intl.Segmenter){const it=new Intl.Segmenter('vi',{granularity:'grapheme'}).segment(s)[Symbol.iterator]().next();return it.value?it.value.segment:'';}}catch(e){}return Array.from(s).slice(0,2).join('');}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.vgmv');if(!b||!$('dlgBody')||!$('dlgBody').contains(b))return;e.preventDefault();e.stopPropagation();
+  const row=b.closest('.vgr'),d=+b.getAttribute('data-d'),sib=d<0?row.previousElementSibling:row.nextElementSibling;if(!sib||!sib.classList.contains('vgr')||sib.classList.contains('fx'))return;
+  if(d<0)row.parentNode.insertBefore(row,sib);else row.parentNode.insertBefore(sib,row);row.parentNode.querySelectorAll('.vgr>span').forEach((x,i)=>{x.textContent=i+1;});row.classList.add('mvd');setTimeout(()=>row.classList.remove('mvd'),400);
+  const bt=row.querySelector('.vgmv[data-d="'+d+'"]');if(bt)bt.focus();},true);
 async function vcGroupAdd(){const r=await ask('Thêm nhóm','<div class="vgadd"><input id="vgName" maxlength="24" placeholder="Tên nhóm" aria-label="Tên nhóm"><label><span>Icon</span><input id="vgIc" maxlength="16" placeholder="🏷️" aria-label="Icon (emoji)"></label></div><p class="tsn">Bấm ô Icon rồi mở bàn phím emoji của iPhone để chọn.</p>','Thêm');
   if(r===null)return;const n=($('vgName')||{}).value||'',ic=vcIcon(($('vgIc')||{}).value);if(!n.trim()){toast('Chưa nhập tên nhóm');return;}
   const G=vcGroups().map(g=>({id:g.id,n:g.n,ic:g.ic})),id='g_'+uid();G.push({id,n:n.trim(),ic:ic||'🏷️'});data.settings.vcGroups=G;touch('settings');vcF=id;tdMode='vc';render();toast('Đã thêm nhóm '+n.trim());}
 async function vcGroupsEdit(){const G=vcGroups();
-  const r=await ask('Nhóm voucher','<div class="lsted vged">'+G.map(g=>'<label><input class="ic" data-ic="'+esc(g.id)+'" value="'+esc(g.ic)+'" maxlength="16" aria-label="Icon nhóm"><input data-id="'+esc(g.id)+'" value="'+esc(g.n)+'" maxlength="24" aria-label="Tên nhóm"></label>').join('')+'</div><p class="tsn">Sửa icon, tên rồi bấm Lưu. Xóa trắng tên một nhóm anh tự thêm để bỏ nhóm đó (mã trong nhóm chuyển sang Others).</p>','Lưu');
+  const r=await ask('Nhóm voucher','<div class="lsted vged">'+G.map(g=>'<div class="vgr"><input class="ic" data-ic="'+esc(g.id)+'" value="'+esc(g.ic)+'" maxlength="16" aria-label="Icon nhóm"><input data-id="'+esc(g.id)+'" value="'+esc(g.n)+'" maxlength="24" aria-label="Tên nhóm"><button type="button" class="vgmv" data-d="-1" aria-label="Đưa lên trước">▲</button><button type="button" class="vgmv" data-d="1" aria-label="Đưa xuống sau">▼</button></div>').join('')+'</div><p class="tsn">Sửa icon, tên, dùng ▲ ▼ để đổi thứ tự nhóm rồi bấm Lưu. Xóa trắng tên một nhóm anh tự thêm để bỏ nhóm đó (mã trong nhóm chuyển sang Others).</p>','Lưu');
   if(r===null)return;const out=[];
   $('dlgBody').querySelectorAll('input[data-id]').forEach(i=>{const id=i.getAttribute('data-id'),v=i.value.trim(),ic=vcIcon((($('dlgBody').querySelector('input[data-ic="'+id+'"]'))||{}).value),d=VC_GROUPS.find(x=>x.id===id);
     if(!d&&!v){data.vc.forEach(x=>{if(x.g===id)x.g='o';});touch('vc');return;}
@@ -3661,7 +3704,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797498944';
+const APP_BUILD='1797500159';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
