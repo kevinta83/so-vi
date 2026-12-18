@@ -1160,6 +1160,8 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .vgrp{display:flex;flex-wrap:wrap;gap:6px}
 .vgrp button{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;border:0;background:#fff;border-radius:11px;padding:8px 6px;font:inherit;font-size:13px;font-weight:600;color:var(--ink2);white-space:nowrap}
 .vgrp button em{font-style:normal;font-size:15px;flex:none}
+.vgrp button.sugg{animation:vsugg 1.1s ease-in-out infinite;box-shadow:0 0 0 2px #F9A825}
+@keyframes vsugg{50%{box-shadow:0 0 0 2px #F9A825,0 0 0 7px rgba(249,168,37,.28)}}
 .vgrp button span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .vgrp button.on{background:var(--brand);color:#fff}
 .vbox{background:#fff;border-radius:14px;overflow:hidden}
@@ -2245,13 +2247,24 @@ function renderVc(){if(!vcGroups().find(g=>g.id===vcF))vcF='all';
   return h+'</main>';}
 function vcFind(id){return data.vc.find(v=>v.id===id)||null;}
 function vcSheet(id,pre){const v=id?vcFind(id):null;vcCur=v?v.id:null;const x=v||Object.assign({title:'',amt:'',exp:'',code:'',note:'',g:vcF!=='all'?vcF:'v'},pre||{});
-  vcS={g:vcGid(x)};$('vcH').textContent=v?'Sửa mã':'Thêm voucher, mã';
+  vcS={g:vcGid(x),manual:!!v};$('vcH').textContent=v?'Sửa mã':'Thêm voucher, mã';
   $('vcGrp').innerHTML=vcGroups().map(g=>'<button type="button" data-vc="grp" data-g="'+esc(g.id)+'"><em>'+esc(g.ic)+'</em><span>'+esc(g.n)+'</span></button>').join('');
   $('vcTitle').value=x.title||'';$('vcExp').value=x.exp||'';$('vcCode').value=x.code||'';$('vcNote').value=x.note||'';$('vcSrc').value=x.src||'';$('vcSrcList').hidden=true;
   $('vcDel').hidden=!v;$('vcUsedBtn').hidden=!v;setTimeout(vcFit,0);vcImg=Object.assign({changed:false},v?vcImgsOf(v.id):{B:[],L:[]});drawVcImg();$('vcAiStat').hidden=true;if(v)$('vcUsedBtn').textContent=v.used?'Chưa dùng':'Đã dùng';vcSync();$('vcOv').hidden=false;if(!v&&!x.title)$('vcTitle').focus();}
 function vcFit(){const t=$('vcNote');if(!t)return;t.style.height='auto';t.style.height=Math.max(150,t.scrollHeight)+'px';}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='vcNote')vcFit();});
-function vcSync(){document.querySelectorAll('#vcGrp button').forEach(b=>{const on=b.getAttribute('data-g')===vcS.g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
+/* Gợi ý nhóm theo tiêu đề: chỉ khi anh chưa tự chọn nhóm. Nhóm được gợi ý nhấp nháy, anh bấm để chọn. */
+const VC_HINT={food:{name:['an uong','am thuc','food','cafe','coffee','quan'],title:['highland','coffee','cafe','pizza','kfc','lotte','starbucks','tra sua','com ','pho ','bun ','banh ','lau ','nuong','an uong','do an','food','ca phe']},
+ shop:{name:['shop','mua sam','online','tmdt'],title:['shopee','lazada','tiki','sendo','mua sam','sale','shop']},
+ phone:{name:['the dt','data','sim','dien thoai','nap'],title:['nap ','viettel','mobifone','vinaphone','vietnamobile','data','the cao','gb ','sim ']}};
+function vcSuggest(){
+  if(!vcS||vcS.manual){document.querySelectorAll('#vcGrp button.sugg').forEach(b=>b.classList.remove('sugg'));return;}
+  const t=vcNorm(' '+$('vcTitle').value+' ');let best=null,bs=0;
+  vcGroups().forEach(g=>{const gn=vcNorm(g.n);let sc=0;Object.keys(VC_HINT).forEach(k=>{const H=VC_HINT[k];if(H.name.some(w=>gn.indexOf(w)>=0)&&H.title.some(w=>t.indexOf(w)>=0))sc+=2;});if(sc>bs){bs=sc;best=g.id;}});
+  document.querySelectorAll('#vcGrp button').forEach(b=>b.classList.toggle('sugg',b.getAttribute('data-g')===best&&best!==vcS.g));
+}
+$('vcTitle').addEventListener('input',()=>vcSuggest());
+function vcSync(){document.querySelectorAll('#vcGrp button').forEach(b=>{const on=b.getAttribute('data-g')===vcS.g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});vcSuggest();
   const d=$('vcExp').value,n=d?daysLeft(d):null;$('vcExpTxt').textContent=d?(n<0?'đã hết hạn':n===0?'hôm nay':'còn '+n+' ngày'):'';$('vcCopyIn').hidden=!$('vcCode').value.trim();}
 const VC_IMGK=id=>[id,id+'b',id+'c'];let vcImg=null;
 /* Ảnh voucher: lưu riêng trên máy (IndexedDB), không đưa lên Sheet, bản gốc chất lượng. Tự xóa khi hết hạn. */
@@ -2890,7 +2903,7 @@ $('vcFile').addEventListener('change',async e=>{const fs=[...e.target.files];e.t
   if(used.length)vcAiRead(used);});
 $('vcOv').addEventListener('click',async e=>{if(e.target===$('vcOv'))return vcClose();const b=e.target.closest('[data-vc]');if(!b)return;const a=b.getAttribute('data-vc');
   if(a==='close')vcClose();
-  else if(a==='grp'){vcS.g=b.getAttribute('data-g');vcSync();}
+  else if(a==='grp'){vcS.g=b.getAttribute('data-g');vcS.manual=true;vcSync();}
   else if(a==='save'){if(vcSave()){vcClose();render();}}
   else if(a==='used'){if(!vcSave())return;const id=vcCur;vcClose();vcToggleUsed(id);}
   else if(a==='del'){const v=vcFind(vcCur);if(!v)return;if(!await ask('Xóa mã','<p>Xóa <b>'+esc(v.title)+'</b>?</p>','Xóa',true))return;vcDropImgs(v.id);data.vc=data.vc.filter(x=>x.id!==v.id);touch('vc');vcClose();render();toast('Đã xóa');}
@@ -3804,7 +3817,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797576674';
+const APP_BUILD='1797577325';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
