@@ -1163,7 +1163,8 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .vgrp button span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .vgrp button.on{background:var(--brand);color:#fff}
 .vbox{background:#fff;border-radius:14px;overflow:hidden}
-.vsugg{margin:0 10px 10px 72px;border:1px solid var(--line2);border-radius:10px;background:#fff;max-height:190px;overflow:auto;box-shadow:0 6px 16px rgba(0,0,0,.08)}
+.vsrcrow{position:relative}
+.vsugg{position:absolute;left:72px;right:10px;bottom:calc(100% + 4px);z-index:5;border:1px solid var(--line2);border-radius:10px;background:#fff;max-height:190px;overflow:auto;box-shadow:0 6px 16px rgba(0,0,0,.12)}
 .vsugg button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;font:inherit;font-size:14px;color:var(--ink)}
 .vsugg button+button{border-top:1px solid var(--line2)}
 .vbox .vt{display:block;width:100%;border:0;background:none;font:inherit;font-size:16.5px;font-weight:600;padding:12px 14px;color:var(--ink)}
@@ -1512,8 +1513,7 @@ const SVL=(()=>{
       <label class="vln"><span class="k">Hết hạn</span><input type="date" id="vcExp" aria-label="Ngày hết hạn"><i id="vcExpTxt"></i></label>
       <div class="vln"><span class="k">Mã</span><input id="vcCode" placeholder="Dán mã voucher" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Mã code"><button type="button" class="vtb" data-vc="paste" aria-label="Dán mã">Dán</button><button type="button" class="vtb" data-vc="copy" id="vcCopyIn" aria-label="Chép mã">Chép</button></div>
       <textarea id="vcNote" rows="2" placeholder="Ghi chú: điều kiện, nơi dùng…" aria-label="Ghi chú"></textarea>
-      <div class="vln"><span class="k">Nguồn</span><input id="vcSrc" placeholder="Lấy voucher ở đâu" autocomplete="off" aria-label="Nguồn voucher"><button type="button" class="vtb" data-vsrc="pick" aria-label="Chọn nguồn đã nhập">▾</button></div>
-      <div class="vsugg" id="vcSrcList" hidden></div>
+      <div class="vln vsrcrow"><span class="k">Nguồn</span><input id="vcSrc" placeholder="Lấy voucher ở đâu" autocomplete="off" aria-label="Nguồn voucher"><button type="button" class="vtb" data-vsrc="pick" aria-label="Chọn nguồn đã nhập">▾</button><div class="vsugg" id="vcSrcList" hidden></div></div>
       <div class="vln vimg"><span class="k">Ảnh</span><div class="vthm" id="vcImgBox"></div><label for="vcFile" id="vcImgLbl" class="vtb">＋ Ảnh (0/3)</label><input type="file" id="vcFile" accept="image/*" multiple hidden></div>
       <div class="vcai" id="vcAiStat" hidden></div>
     </div>
@@ -3804,7 +3804,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797576206';
+const APP_BUILD='1797576480';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
