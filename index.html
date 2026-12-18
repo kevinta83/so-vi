@@ -1168,6 +1168,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .vsrcrow{position:relative}
 .vcpick .dlg{background:#A9B4B1!important;transition:background .2s}
 .vcpick .dlg .vbox,.vcpick .dlg .vgrp button,.vcpick .dlg .vbtn{background:#D3DBD9!important}
+.mhg .wrn{color:#D32F2F;font-weight:700}
 .srchb{width:36px;height:36px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;flex:none}
 .srchb.on{background:rgba(255,255,255,.32)}
 .srchrow{padding:0 14px 10px}
@@ -2246,9 +2247,9 @@ function renderVc(){if(!vcGroups().find(g=>g.id===vcF))vcF='all';
   if(!open.length)h+='<p class="empty" style="padding:8px 4px">'+(L.length?'Không có mã nào còn hạn.':'Chưa có mã nào. Bấm ＋ ở dưới để thêm voucher, thẻ cào, data.')+'</p>';
   const blk=(hd,A)=>hd+'<div class="grp4 vcl">'+A.map(vcRow).join('')+'</div>';
   if(vcSort==='grp')vcGroups().forEach(g=>{const A=open.filter(v=>vcGid(v)===g.id);if(!A.length)return;
-    const early=A.filter(v=>vcLevel(v)>=2).length,lim=Math.max(3,early),open1=!!vcGOpen[g.id],sh=open1?A:A.slice(0,lim);
-    const mb=A.length>lim?'<button class="gmore" data-act="vc-gmore" data-g="'+esc(g.id)+'">'+(open1?'Thu gọn ▴':'Xem thêm '+(A.length-lim)+' ▾')+'</button>':'';
-    h+=blk('<div class="mhg"><i>'+esc(g.ic)+'</i>'+esc(g.n)+'<small>'+A.length+' mã</small>'+mb+'</div>',sh);});
+    const warn=A.filter(v=>vcLevel(v)>=2).length,lim=2,open1=!!vcGOpen[g.id],sh=open1?A:A.slice(0,lim);
+    const mb=A.length>lim?'<button class="gmore" data-act="vc-gmore" data-g="'+esc(g.id)+'">'+(open1?'Thu gọn ▴':'More '+(A.length-lim)+' ▾')+'</button>':'';
+    h+=blk('<div class="mhg"><i>'+esc(g.ic)+'</i>'+esc(g.n)+'<small>'+A.length+' mã'+(warn?' <b class="wrn">('+warn+' đến hạn)</b>':'')+'</small>'+mb+'</div>',sh);});
   else{const G=[];const get=(k,lb,c)=>{let x=G.find(y=>y.k===k);if(!x){x={k,lb,c,A:[]};G.push(x);}return x;};
     open.forEach(v=>{const n=vcDays(v);if(n===null)get('zz','Không có hạn','').A.push(v);else if(n<=7)get('a1','7 ngày tới','r').A.push(v);else{const d=dOf(v.exp);get('m'+v.exp.slice(0,7),'Tháng '+(d.getMonth()+1)+'/'+d.getFullYear(),'').A.push(v);}});
     G.sort((a,b)=>a.k==='zz'?1:b.k==='zz'?-1:a.k<b.k?-1:1).forEach(g=>{h+=blk('<div class="mh4'+(g.c?' '+g.c:'')+'"><span>'+g.lb+'</span></div>',g.A);});}
@@ -3849,7 +3850,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797585412';
+const APP_BUILD='1797586443';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
