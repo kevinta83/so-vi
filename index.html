@@ -2303,7 +2303,7 @@ $('vcSrc').addEventListener('input',()=>vcSrcShow(false));
 $('vcSrc').addEventListener('blur',()=>setTimeout(()=>{$('vcSrcList').hidden=true;},200));
 $('vcSrcList').addEventListener('mousedown',e=>e.preventDefault());
 $('vcSrcList').addEventListener('click',e=>{const b=e.target.closest('[data-src]');if(!b)return;$('vcSrc').value=b.getAttribute('data-src');$('vcSrcList').hidden=true;});
-$('vcOv').addEventListener('click',e=>{const b=e.target.closest('[data-vsrc=pick]');if(!b)return;e.stopPropagation();$('vcSrc').focus();vcSrcShow(true);});
+$('vcOv').addEventListener('click',e=>{const b=e.target.closest('[data-vsrc=pick]');if(b){e.stopPropagation();vcSrcShow(true);return;}if(!e.target.closest('#vcSrcList,.vsrcrow'))$('vcSrcList').hidden=true;});
 function vcClose(){$('vcOv').hidden=true;vcCur=null;}
 function vcQuick(){const i=$('vcNew');const t=i?i.value.trim():'';if(i){i.value='';const g=$('vcGo');if(g)g.hidden=true;}vcSheet(null,t?{title:t}:null);}
 function vcToggleUsed(id){const v=vcFind(id);if(!v)return;v.used=!v.used;if(v.used)v.usedAt=todayISO();else delete v.usedAt;touch('vc');render();toast(v.used?'Đã chuyển xuống mục Đã dùng':'Đã đưa lại vào danh sách');}
@@ -3804,7 +3804,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797576480';
+const APP_BUILD='1797576674';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
