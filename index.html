@@ -2746,7 +2746,7 @@ app.addEventListener('click',async e=>{
   case'hm-vcadd':hMenu=null;render();await vcGroupAdd();break;
   case'hm-vcedit':hMenu=null;render();await vcGroupsEdit();break;
   case'vc-sort':vcSort=vcSort==='grp'?'near':'grp';try{localStorage.setItem('vc-sort',vcSort);}catch(err){}render();break;
-  case'vc-new':vcSheet(null);break;
+  case'vc-new':vcSheet(null);$('vcFile').click();break;
   case'vc-add':vcQuick();break;
   case'vc-open':vcSheet(b.getAttribute('data-id'));break;
   case'vc-used':vcToggleUsed(b.getAttribute('data-id'));break;
@@ -3817,7 +3817,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797581190';
+const APP_BUILD='1797581421';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
