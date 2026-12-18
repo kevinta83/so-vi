@@ -2274,8 +2274,8 @@ function drawVcImg(){const L=(vcImg&&vcImg.L)||[],n=L.length,lb=$('vcImgLbl');
 function vcLightbox(u){const d=document.createElement('div');d.id='vcLb';d.innerHTML='<img alt="Ảnh voucher" src="'+esc(u)+'"><button type="button" aria-label="Đóng">✕</button>';
   const kd=e=>{if(e.key==='Escape'){e.stopPropagation();x();}},x=()=>{d.remove();document.removeEventListener('keydown',kd,true);};d.addEventListener('click',x);document.addEventListener('keydown',kd,true);document.body.appendChild(d);}
 async function vcAiRead(files){const st=$('vcAiStat');st.hidden=false;st.className='vcai';st.textContent='✦ AI đang đọc ảnh…';
-  try{let got=null;for(const f of files.slice(0,2)){const r=await gs('aiVoucher',await stmtB64(f),'image/jpeg');if(r&&(r.title||r.exp||r.code||r.note)){got=r;break;}}
-    if(!got){st.className='vcai bad';st.textContent='AI chưa đọc được nội dung ảnh. Anh nhập tay giúp em.';return;}
+  try{let got=null;for(const f of files.slice(0,3)){const r=await gs('aiVoucher',await stmtB64(f),'image/jpeg');if(!r)continue;got=got||{title:'',exp:'',code:'',note:''};['title','exp','code'].forEach(k=>{if(!got[k]&&r[k])got[k]=r[k];});if(r.note)got.note=!got.note?r.note:(got.note.indexOf(r.note)>=0?got.note:(got.note+' | '+r.note).slice(0,600));}
+    if(!got||!(got.title||got.exp||got.code||got.note)){st.className='vcai bad';st.textContent='AI chưa đọc được nội dung ảnh. Anh nhập tay giúp em.';return;}
     const n=[];
     if(got.title&&!$('vcTitle').value.trim()){$('vcTitle').value=String(got.title).slice(0,80);n.push('tiêu đề');}
     if(/^\d{4}-\d{2}-\d{2}$/.test(got.exp||'')&&!$('vcExp').value){$('vcExp').value=got.exp;n.push('hạn');}
@@ -3790,7 +3790,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797574226';
+const APP_BUILD='1797575313';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
