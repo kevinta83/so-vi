@@ -1168,6 +1168,10 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .vsrcrow{position:relative}
 .vcpick .dlg{background:#A9B4B1!important;transition:background .2s}
 .vcpick .dlg .vbox,.vcpick .dlg .vgrp button,.vcpick .dlg .vbtn{background:#D3DBD9!important}
+.srchb{width:36px;height:36px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;flex:none}
+.srchb.on{background:rgba(255,255,255,.32)}
+.srchrow{padding:0 14px 10px}
+.srchrow input{width:100%;border:0;border-radius:12px;padding:10px 14px;font:inherit;font-size:15px;background:#fff;color:var(--ink);box-sizing:border-box}
 .vcdup{margin:0 10px 8px;padding:8px 10px;border-radius:10px;background:#FFF4DC;color:#8A5A00;font-size:13px;font-weight:600;line-height:1.35}
 .vsugg{position:absolute;left:72px;right:10px;bottom:calc(100% + 4px);z-index:5;border:1px solid var(--line2);border-radius:10px;background:#fff;max-height:190px;overflow:auto;box-shadow:0 6px 16px rgba(0,0,0,.12)}
 .vsugg button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;font:inherit;font-size:14px;color:var(--ink)}
@@ -2169,7 +2173,7 @@ function tdAlertBar(){const O=allTasks().filter(t=>!t.done&&t.due).sort(byDue);i
 function renderTodoHead(){const ls=tdLists();if(!ls.find(x=>x.id===tdF))tdF='all';if(!vcGroups().find(g=>g.id===vcF))vcF='all';
   setTimeout(tdHeadFit,0);const cur=ls.find(x=>x.id===tdF),nT=tdPoolOf(tdF).filter(x=>!x.t.done).length,nV=data.vc.filter(v=>!vcDead(v)&&(vcF==='all'||vcGid(v)===vcF)).length;
   const bt=(m,svg,nm,sub,b)=>'<button class="bt'+(tdMode===m?' on':'')+(b?' warn':'')+'" data-act="h-tab" data-m="'+m+'" aria-pressed="'+(tdMode===m)+'" aria-haspopup="menu" aria-expanded="'+(hMenu===m)+'"><span class="ic">'+svg+(b?'<span class="bdg" aria-label="'+b+' sắp đến hạn">'+b+'</span>':'')+'</span><span class="hnm"><b>'+nm+'</b><small>'+esc(sub)+'</small></span></button>';
-  return'<header class="hero hc tdh"><div class="wrap"><div class="htop"><span class="hct">Nhắc việc</span>'+renderNav()+'<span class="grow"></span><span class="sync" id="sync"></span></div>'+
+  return'<header class="hero hc tdh"><div class="wrap"><div class="htop"><span class="hct">Nhắc việc</span>'+renderNav()+'<span class="grow"></span><button class="srchb'+(srchOn?' on':'')+'" data-act="srch" aria-label="Tìm kiếm" aria-pressed="'+srchOn+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><span class="sync" id="sync"></span></div>'+(srchOn?'<div class="srchrow"><input id="srchQ" value="'+esc(srchQ)+'" placeholder="Gõ từ khóa để lọc" autocomplete="off" aria-label="Tìm kiếm"></div>':'')+
     '<div class="hA">'+bt('todo',HSV.b,'Nhắc việc',(cur?cur.n:'Tất cả')+' · '+nT,alerts().length)+bt('vc',HSV.v,'Voucher',(vcF==='all'?'Tất cả':vcGrp(vcF).n)+' · '+nV+' mã',vcBadgeN())+(hMenu?hMenuHtml():'')+'</div></div></header>';}
 function hMenuHtml(){const it=(act,f,on,lb,n)=>'<button role="menuitem" class="'+(on?'on':'')+'" data-act="'+act+'" data-f="'+esc(f)+'">'+lb+(n!=null?'<i>'+n+'</i>':'')+'</button>';
   if(hMenu==='todo')return'<div class="hmenu mL" role="menu">'+tdLists().map(x=>it('hm-td',x.id,tdF===x.id,esc(x.n),tdPoolOf(x.id).filter(y=>!y.t.done).length)).join('')+'<div class="sep"></div><button class="ad" data-act="hm-tdadd">＋ Thêm danh mục</button><button class="ad" data-act="hm-tdedit">Đổi tên danh mục</button></div>';
@@ -2209,6 +2213,8 @@ const HSV={b:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2
 const VC_GROUPS=[{id:'v',n:'Voucher',ic:'🎟️'},{id:'d',n:'Thẻ ĐT, Data',ic:'📶'},{id:'o',n:'Others',ic:'🎁'}];
 let tdMode='todo',hMenu=null,vcF='all',vcSort='grp',vcShowUsed=false,vcCur=null,vcS=null,vcGOpen={};
 try{if(sessionStorage.getItem('tdMode')==='vc')tdMode='vc';const q=localStorage.getItem('vc-sort');if(q==='near'||q==='grp')vcSort=q;}catch(e){}
+let srchQ='',srchOn=false;
+const matchQ=s=>{const q=vcNorm(srchQ.trim());return !q||vcNorm(s).indexOf(q)>=0;};
 function vcGroups(){const S=Array.isArray(data.settings.vcGroups)?data.settings.vcGroups.filter(x=>x&&x.id):[],out=[];
   S.forEach(x=>{const d=VC_GROUPS.find(y=>y.id===x.id);if((d||/^g_/.test(x.id))&&!out.find(y=>y.id===x.id))out.push({id:x.id,n:has(x.n)?String(x.n):(d?d.n:'Nhóm'),ic:has(x.ic)?String(x.ic):(d?d.ic:'🏷️')});});
   VC_GROUPS.forEach((d,i)=>{if(!out.find(x=>x.id===d.id))out.splice(Math.min(i,out.length),0,Object.assign({},d));});return out;}
@@ -2233,7 +2239,7 @@ function vcRow(v){const n=vcDays(v),dd=vcDead(v),r=!dd&&v.exp&&n<=7;
     (has(v.code)?'<button class="cp" data-act="vc-copy" data-id="'+esc(v.id)+'" aria-label="Chép mã">'+HSV.c+'</button>':'')+
     '</div></div>';}
 function renderVc(){if(!vcGroups().find(g=>g.id===vcF))vcF='all';
-  const L=data.vc.filter(v=>vcF==='all'||vcGid(v)===vcF),open=L.filter(v=>!v.used&&!(v.exp&&vcDays(v)<0)).sort(vcBy),
+  const L=data.vc.filter(v=>(vcF==='all'||vcGid(v)===vcF)&&matchQ([v.title,v.note,v.src,v.code].join(' '))),open=L.filter(v=>!v.used&&!(v.exp&&vcDays(v)<0)).sort(vcBy),
     used=L.filter(vcDead).sort((a,b)=>(a.usedAt||a.exp||'')<(b.usedAt||b.exp||'')?1:-1);
   let h='<main class="wrap page todo td4 vc4">';
   h+='<div class="sum6">'+vcAlertBar()+'<button class="srt6" data-act="vc-sort">'+TIC.sort+(vcSort==='grp'?'Theo nhóm':'Hạn gần nhất')+'</button></div>';
@@ -2288,6 +2294,7 @@ $('vcFile').addEventListener('cancel',()=>vcPickOff());
 window.addEventListener('focus',()=>setTimeout(vcPickOff,300));
 $('vcCode').addEventListener('input',()=>vcDupCheck());
 $('vcCode').addEventListener('change',()=>vcDupCheck());
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='srchQ'){srchQ=e.target.value;const pos=e.target.selectionStart;render();const q=$('srchQ');if(q){q.focus();try{q.setSelectionRange(pos,pos);}catch(x){}}}});
 function vcSync(){document.querySelectorAll('#vcGrp button').forEach(b=>{const on=b.getAttribute('data-g')===vcS.g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});vcSuggest();vcDupCheck();
   const d=$('vcExp').value,n=d?daysLeft(d):null;$('vcExpTxt').textContent=d?(n<0?'đã hết hạn':n===0?'hôm nay':'còn '+n+' ngày'):'';$('vcCopyIn').hidden=!$('vcCode').value.trim();}
 const VC_IMGK=id=>[id,id+'b',id+'c'];let vcImg=null;
@@ -2372,7 +2379,7 @@ async function vcGroupsEdit(){const G=vcGroups();
   data.settings.vcGroups=out;touch('settings');if(!out.find(x=>x.id===vcF))vcF='all';render();}
 function renderTodo(){
   if(!tdLists().find(x=>x.id===tdF))tdF='all';tdList=tdF==='promo'?'promo':'due';
-  const P=tdPool().map(x=>x.t),open=P.filter(t=>!t.done).sort(bySort),done=P.filter(t=>t.done).sort((a,b)=>(a.doneAt||'')<(b.doneAt||'')?1:-1),al=alerts();
+  const P=tdPool().map(x=>x.t).filter(t=>matchQ([t.title,t.note,t.amount].join(' '))),open=P.filter(t=>!t.done).sort(bySort),done=P.filter(t=>t.done).sort((a,b)=>(a.doneAt||'')<(b.doneAt||'')?1:-1),al=alerts();
   const wk=open.filter(t=>t.due&&daysLeft(t.due)<=14).reduce((s,t)=>s+(n0(t.amount)||0),0);
   let h='<main class="wrap page todo td4">';
   h+='<div class="sum6">'+tdAlertBar()+'<button class="srt6" data-act="td-sort">'+TIC.sort+(tdSort==='far'?'Hạn xa nhất':'Hạn gần nhất')+'</button></div>';
@@ -2770,6 +2777,7 @@ app.addEventListener('click',async e=>{
   case'hm-vcadd':hMenu=null;render();await vcGroupAdd();break;
   case'hm-vcedit':hMenu=null;render();await vcGroupsEdit();break;
   case'vc-sort':vcSort=vcSort==='grp'?'near':'grp';try{localStorage.setItem('vc-sort',vcSort);}catch(err){}render();break;
+  case'srch':srchOn=!srchOn;if(!srchOn)srchQ='';render();if(srchOn){const q=$('srchQ');if(q)q.focus();}break;
   case'vc-new':vcSheet(null);vcPickOn();$('vcFile').click();break;
   case'vc-add':vcQuick();break;
   case'vc-open':vcSheet(b.getAttribute('data-id'));break;
@@ -3841,7 +3849,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797583727';
+const APP_BUILD='1797585412';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
