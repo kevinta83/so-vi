@@ -1167,8 +1167,6 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .vbox{background:#fff;border-radius:14px;overflow:hidden}
 .vsrcrow{position:relative}
 .vcpick .dlg{background:#A9B4B1!important;transition:background .2s}
-#vcPickFrame{position:fixed;display:none;pointer-events:none;z-index:85;border:4px solid #E53935;border-radius:16px;box-sizing:border-box}
-
 .vcpick .dlg .vbox,.vcpick .dlg .vgrp button,.vcpick .dlg .vbtn{background:#D3DBD9!important}
 .vcdup{margin:0 10px 8px;padding:8px 10px;border-radius:10px;background:#FFF4DC;color:#8A5A00;font-size:13px;font-weight:600;line-height:1.35}
 .vsugg{position:absolute;left:72px;right:10px;bottom:calc(100% + 4px);z-index:5;border:1px solid var(--line2);border-radius:10px;background:#fff;max-height:190px;overflow:auto;box-shadow:0 6px 16px rgba(0,0,0,.12)}
@@ -2282,11 +2280,8 @@ function vcDupCheck(){const M=$('vcDupMsg');if(!M)return;const k=vcCodeKey($('vc
   const today=todayISO(),d=data.vc.find(x=>x.id!==vcCur&&vcCodeKey(x.code)===k&&!x.used&&!(x.exp&&x.exp<today));
   if(d){M.textContent='⚠ Mã này đã có ở voucher "'+(d.title||'')+'" và còn hiệu lực. Kiểm tra lại trước khi lưu.';M.hidden=false;}else M.hidden=true;}
 /* Khi hộp chọn ảnh của iPhone mở, nền cửa sổ xám nhạt cho hộp nổi bật; chọn xong hoặc hủy thì trả lại màu trắng. */
-function vcPickOn(){const o=$('vcOv');if(o)o.classList.add('vcpick');
-  let f=$('vcPickFrame');if(!f){f=document.createElement('div');f.id='vcPickFrame';document.body.appendChild(f);}
-  const r=$('vcImgLbl').getBoundingClientRect(),W=Math.min(262,innerWidth-16),H=140;
-  f.style.display='block';f.style.left='4px';f.style.width=W+'px';f.style.height=H+'px';f.style.top=Math.max(4,r.top-H-8)+'px';}
-function vcPickOff(){const o=$('vcOv');if(o)o.classList.remove('vcpick');const f=$('vcPickFrame');if(f)f.style.display='';}
+function vcPickOn(){const o=$('vcOv');if(o)o.classList.add('vcpick');}
+function vcPickOff(){const o=$('vcOv');if(o)o.classList.remove('vcpick');}
 $('vcImgLbl').addEventListener('click',()=>vcPickOn());
 $('vcFile').addEventListener('change',()=>vcPickOff());
 $('vcFile').addEventListener('cancel',()=>vcPickOff());
@@ -3846,7 +3841,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797583637';
+const APP_BUILD='1797583727';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
