@@ -1183,6 +1183,18 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .vged .vgmv{width:34px;height:34px;border:0;border-radius:9px;background:#E0F2EF;color:#00695C;font-size:13px;padding:0}
 .vged .vgr:first-child .vgmv[data-d="-1"],.vged .vgr:last-child .vgmv[data-d="1"],.vged .vgr.fx+.vgr .vgmv[data-d="-1"],.vged .vgr:has(+label) .vgmv[data-d="1"]{opacity:.3}
 .vged .vgr>span{color:var(--ink3);font-size:13px;text-align:center}
+
+.vimg{flex-wrap:wrap;padding:8px 10px 8px 14px}
+.vthm{display:flex;gap:6px;flex:1;min-width:0;flex-wrap:wrap}
+.vthm span{position:relative;display:block}
+.vthm img{width:46px;height:46px;border-radius:8px;object-fit:cover;display:block;border:1px solid var(--line2)}
+.vthm .vx{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border:0;border-radius:50%;background:#37474F;color:#fff;font-size:11px;line-height:1;padding:0;display:grid;place-items:center}
+#vcImgLbl.full{opacity:.5}
+.vcai{padding:6px 14px 8px;font-size:12.5px;font-weight:600;color:var(--ink3);border-top:1px solid var(--line2)}.vcai[hidden]{display:none}.vcai.ok{color:#00695C}.vcai.bad{color:#C62828}
+.vrow .s .vcc{display:inline-flex;vertical-align:-2px;margin-left:5px}.vrow .s .vcc svg{width:12px;height:12px}
+#vcLb{position:fixed;inset:0;z-index:90;background:#000;display:flex;align-items:center;justify-content:center}
+#vcLb img{max-width:100vw;max-height:100vh;width:100%;height:100%;object-fit:contain}
+#vcLb button{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:18px}
 </style>
 </head>
 <body>
@@ -1497,6 +1509,8 @@ const SVL=(()=>{
       <label class="vln"><span class="k">Hết hạn</span><input type="date" id="vcExp" aria-label="Ngày hết hạn"><i id="vcExpTxt"></i></label>
       <div class="vln"><span class="k">Mã</span><input id="vcCode" placeholder="Dán mã voucher" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Mã code"><button type="button" class="vtb" data-vc="paste" aria-label="Dán mã">Dán</button><button type="button" class="vtb" data-vc="copy" id="vcCopyIn" aria-label="Chép mã">Chép</button></div>
       <textarea id="vcNote" rows="2" placeholder="Ghi chú: điều kiện, nơi dùng…" aria-label="Ghi chú"></textarea>
+      <div class="vln vimg"><span class="k">Ảnh</span><div class="vthm" id="vcImgBox"></div><label for="vcFile" id="vcImgLbl" class="vtb">＋ Ảnh (0/3)</label><input type="file" id="vcFile" accept="image/*" multiple hidden></div>
+      <div class="vcai" id="vcAiStat" hidden></div>
     </div>
   </div>
   <div class="df"><span style="display:flex;gap:6px"><button class="b sm2" data-vc="del" id="vcDel" style="color:var(--card)">Xóa</button><button class="b sm2" data-vc="used" id="vcUsedBtn">Đã dùng</button></span><span style="display:flex;gap:8px"><button class="b sm2" data-vc="close">Hủy</button><button class="b pri sm2" data-vc="save">Lưu</button></span></div>
@@ -2203,7 +2217,7 @@ function vcRow(v){const n=vcDays(v),dd=vcDead(v),r=!dd&&v.exp&&n<=15;
   const sub=v.used?'Đã dùng'+(v.usedAt?' '+vcDm(v.usedAt):''):dd?'Hết hạn '+vcDm(v.exp):v.exp?'HSD '+vcDm(v.exp)+(n<0?' · đã hết hạn':n===0?' · hôm nay':' · còn '+n+' ngày'):'Không có hạn';
   const id=esc(v.id),sw='<div class="spswa"><button type="button" class="dup" data-act="vc-dup" data-id="'+id+'">'+IC.copy+'<span>Nhân bản</span></button><button type="button" class="rm" data-act="vc-rm" data-id="'+id+'">'+IC.trash+'<span>Xóa</span></button></div>';
   return'<div class="spsw vcsw">'+sw+'<div class="vrow swx'+(dd?' used':'')+'"><button class="ck" data-act="vc-used" data-id="'+esc(v.id)+'" aria-label="'+(v.used?'Bỏ đánh dấu đã dùng':'Đánh dấu đã dùng')+'"></button>'+
-    '<button class="mn" data-act="vc-open" data-id="'+esc(v.id)+'"><span class="t">'+esc(v.title||'(chưa đặt tên)')+'</span><span class="s'+(r?' r':'')+'">'+esc(sub)+'</span></button>'+
+    '<button class="mn" data-act="vc-open" data-id="'+esc(v.id)+'"><span class="t">'+esc(v.title||'(chưa đặt tên)')+'</span><span class="s'+(r?' r':'')+'">'+esc(sub)+(v.img?'<i class="vcc">'+TIC.clip+'</i>':'')+'</span></button>'+
     (has(v.code)?'<button class="cp" data-act="vc-copy" data-id="'+esc(v.id)+'" aria-label="Chép mã">'+HSV.c+'</button>':'')+
     '</div></div>';}
 function renderVc(){if(!vcGroups().find(g=>g.id===vcF))vcF='all';
@@ -2228,14 +2242,35 @@ function vcSheet(id,pre){const v=id?vcFind(id):null;vcCur=v?v.id:null;const x=v|
   vcS={g:vcGid(x)};$('vcH').textContent=v?'Sửa mã':'Thêm voucher, mã';
   $('vcGrp').innerHTML=vcGroups().map(g=>'<button type="button" data-vc="grp" data-g="'+esc(g.id)+'"><em>'+esc(g.ic)+'</em><span>'+esc(g.n)+'</span></button>').join('');
   $('vcTitle').value=x.title||'';$('vcExp').value=x.exp||'';$('vcCode').value=x.code||'';$('vcNote').value=x.note||'';
-  $('vcDel').hidden=!v;$('vcUsedBtn').hidden=!v;setTimeout(vcFit,0);if(v)$('vcUsedBtn').textContent=v.used?'Chưa dùng':'Đã dùng';vcSync();$('vcOv').hidden=false;if(!v&&!x.title)$('vcTitle').focus();}
+  $('vcDel').hidden=!v;$('vcUsedBtn').hidden=!v;setTimeout(vcFit,0);vcImg={L:v?vcImgsOf(v.id):[],changed:false};drawVcImg();$('vcAiStat').hidden=true;if(v)$('vcUsedBtn').textContent=v.used?'Chưa dùng':'Đã dùng';vcSync();$('vcOv').hidden=false;if(!v&&!x.title)$('vcTitle').focus();}
 function vcFit(){const t=$('vcNote');if(!t)return;t.style.height='auto';t.style.height=Math.max(150,t.scrollHeight)+'px';}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='vcNote')vcFit();});
 function vcSync(){document.querySelectorAll('#vcGrp button').forEach(b=>{const on=b.getAttribute('data-g')===vcS.g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
   const d=$('vcExp').value,n=d?daysLeft(d):null;$('vcExpTxt').textContent=d?(n<0?'đã hết hạn':n===0?'hôm nay':'còn '+n+' ngày'):'';$('vcCopyIn').hidden=!$('vcCode').value.trim();}
+const VC_IMGK=id=>[id,id+'b',id+'c'];let vcImg=null;
+function vcImgsOf(id){return VC_IMGK(id).map(k=>data.imgs[k]).filter(okImg);}
+function vcDropImgs(id){VC_IMGK(id).forEach(k=>{if(data.imgs[k]){delete data.imgs[k];touch('img-'+k);}});}
+function drawVcImg(){const L=(vcImg&&vcImg.L)||[],n=L.length,lb=$('vcImgLbl');
+  $('vcImgBox').innerHTML=L.map((u,i)=>'<span><img src="'+esc(u)+'" alt="Ảnh '+(i+1)+'" data-vc="zoom" data-i="'+i+'"><button type="button" class="vx" data-vc="rmimg" data-i="'+i+'" aria-label="Bỏ ảnh '+(i+1)+'">✕</button></span>').join('');
+  lb.textContent=n>=3?'Đủ 3 ảnh':'＋ Ảnh ('+n+'/3)';lb.classList.toggle('full',n>=3);if(n>=3)lb.removeAttribute('for');else lb.setAttribute('for','vcFile');}
+function vcLightbox(u){const d=document.createElement('div');d.id='vcLb';d.innerHTML='<img alt="Ảnh voucher" src="'+esc(u)+'"><button type="button" aria-label="Đóng">✕</button>';
+  const kd=e=>{if(e.key==='Escape'){e.stopPropagation();x();}},x=()=>{d.remove();document.removeEventListener('keydown',kd,true);};d.addEventListener('click',x);document.addEventListener('keydown',kd,true);document.body.appendChild(d);}
+async function vcAiRead(files){const st=$('vcAiStat');st.hidden=false;st.className='vcai';st.textContent='✦ AI đang đọc ảnh…';
+  try{let got=null;for(const f of files.slice(0,2)){const r=await gs('aiVoucher',await stmtB64(f),'image/jpeg');if(r&&(r.title||r.exp||r.code||r.note)){got=r;break;}}
+    if(!got){st.className='vcai bad';st.textContent='AI chưa đọc được nội dung ảnh. Anh nhập tay giúp em.';return;}
+    const n=[];
+    if(got.title&&!$('vcTitle').value.trim()){$('vcTitle').value=String(got.title).slice(0,80);n.push('tiêu đề');}
+    if(/^\d{4}-\d{2}-\d{2}$/.test(got.exp||'')&&!$('vcExp').value){$('vcExp').value=got.exp;n.push('hạn');}
+    if(got.code&&!$('vcCode').value.trim()){$('vcCode').value=String(got.code).slice(0,80);n.push('mã');}
+    if(got.note&&!$('vcNote').value.trim()){$('vcNote').value=String(got.note).slice(0,600);n.push('ghi chú');}
+    vcSync();vcFit();
+    if(!n.length){st.className='vcai';st.textContent='Các ô đã có nội dung nên AI không điền thêm.';return;}
+    st.className='vcai ok';st.textContent='✦ Đã điền: '+n.join(', ')+'. Kiểm tra lại rồi bấm Lưu';
+  }catch(e){st.className='vcai bad';st.textContent=(typeof aiErrMsg==='function'?aiErrMsg(e):'Không đọc được ảnh');}}
 function vcSave(){const title=$('vcTitle').value.replace(/\s+/g,' ').trim();if(!title){$('vcTitle').focus();toast('Nhập tiêu đề trước');return false;}
   let v=vcCur?vcFind(vcCur):null;if(!v){v={id:uid(),created:todayISO(),used:false};data.vc.push(v);vcCur=v.id;}
   Object.assign(v,{g:vcS.g,title,exp:$('vcExp').value||'',code:$('vcCode').value.trim(),note:$('vcNote').value.trim()});
+  if(vcImg&&vcImg.changed){const L=vcImg.L.filter(okImg);VC_IMGK(v.id).forEach((k,i)=>{if(L[i]){data.imgs[k]=L[i];touch('img-'+k);}else if(data.imgs[k]){delete data.imgs[k];touch('img-'+k);}});if(L.length)v.img=L.length;else delete v.img;vcImg.changed=false;}
   touch('vc');return true;}
 function vcClose(){$('vcOv').hidden=true;vcCur=null;}
 function vcQuick(){const i=$('vcNew');const t=i?i.value.trim():'';if(i){i.value='';const g=$('vcGo');if(g)g.hidden=true;}vcSheet(null,t?{title:t}:null);}
@@ -2670,10 +2705,10 @@ app.addEventListener('click',async e=>{
   case'vc-add':vcQuick();break;
   case'vc-open':vcSheet(b.getAttribute('data-id'));break;
   case'vc-used':vcToggleUsed(b.getAttribute('data-id'));break;
-  case'vc-dup':{const v=vcFind(b.getAttribute('data-id'));swClose(true);if(!v)break;const c=clone(v);c.id=uid();c.used=false;delete c.usedAt;c.created=todayISO();
+  case'vc-dup':{const v=vcFind(b.getAttribute('data-id'));swClose(true);if(!v)break;const c=clone(v);c.id=uid();c.used=false;delete c.usedAt;delete c.img;c.created=todayISO();
     data.vc.splice(data.vc.indexOf(v)+1,0,c);touch('vc');render();toast('Đã nhân bản: '+(c.title||'mã'));break;}
   case'vc-rm':{const v=vcFind(b.getAttribute('data-id'));swClose(true);if(!v)break;
-    if(await ask('Xóa mã','<p>Xóa <b>'+esc(v.title||'mã này')+'</b>?</p>','Xóa',true)){data.vc=data.vc.filter(x=>x.id!==v.id);touch('vc');render();toast('Đã xóa');}break;}
+    if(await ask('Xóa mã','<p>Xóa <b>'+esc(v.title||'mã này')+'</b>?</p>','Xóa',true)){vcDropImgs(v.id);data.vc=data.vc.filter(x=>x.id!==v.id);touch('vc');render();toast('Đã xóa');}break;}
   case'vc-copy':vcCopy(b.getAttribute('data-id'));break;
   case'vc-showused':vcShowUsed=!vcShowUsed;render();break;
   case'vc-gmore':{const k=b.getAttribute('data-g');vcGOpen[k]=!vcGOpen[k];render();break;}
@@ -2817,12 +2852,18 @@ async function startAlloc(m){
   al.forEach(x=>{const el=document.querySelector('input.amt[data-path="cards.'+x.ci+'.after"]');if(el)el.classList.add('flash');});
   toast('Đã cập nhật nợ thẻ'+(pl.length?' (sao kê '+pl.length+' thẻ)':'')+(al.length?' (sau sao kê '+al.length+' thẻ)':''));
 }
+$('vcFile').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length||!vcImg)return;
+  const room=3-vcImg.L.length;if(room<=0){toast('Mỗi mã tối đa 3 ảnh');return;}if(fs.length>room)toast('Chỉ thêm '+room+' ảnh, mỗi mã tối đa 3 ảnh');
+  const used=[];for(const f of fs.slice(0,room)){const u=await makeThumb(f);if(!u){toast('Không đọc được ảnh này');continue;}vcImg.L.push(u);vcImg.changed=true;used.push(f);}drawVcImg();
+  if(used.length)vcAiRead(used);});
 $('vcOv').addEventListener('click',async e=>{if(e.target===$('vcOv'))return vcClose();const b=e.target.closest('[data-vc]');if(!b)return;const a=b.getAttribute('data-vc');
   if(a==='close')vcClose();
   else if(a==='grp'){vcS.g=b.getAttribute('data-g');vcSync();}
   else if(a==='save'){if(vcSave()){vcClose();render();}}
   else if(a==='used'){if(!vcSave())return;const id=vcCur;vcClose();vcToggleUsed(id);}
-  else if(a==='del'){const v=vcFind(vcCur);if(!v)return;if(!await ask('Xóa mã','<p>Xóa <b>'+esc(v.title)+'</b>?</p>','Xóa',true))return;data.vc=data.vc.filter(x=>x.id!==v.id);touch('vc');vcClose();render();toast('Đã xóa');}
+  else if(a==='del'){const v=vcFind(vcCur);if(!v)return;if(!await ask('Xóa mã','<p>Xóa <b>'+esc(v.title)+'</b>?</p>','Xóa',true))return;vcDropImgs(v.id);data.vc=data.vc.filter(x=>x.id!==v.id);touch('vc');vcClose();render();toast('Đã xóa');}
+  else if(a==='zoom'){const u=vcImg&&vcImg.L[+b.getAttribute('data-i')||0];if(okImg(u))vcLightbox(u);}
+  else if(a==='rmimg'){if(!vcImg)return;vcImg.L.splice(+b.getAttribute('data-i')||0,1);vcImg.changed=true;drawVcImg();}
   else if(a==='paste'){try{const t=await navigator.clipboard.readText();if(t&&t.trim()){$('vcCode').value=t.trim();vcSync();}else toast('Bộ nhớ tạm trống');}catch(err){$('vcCode').focus();toast('Bấm giữ ô Mã code rồi chọn Dán');}}
   else if(a==='copy'){const c=$('vcCode').value.trim();if(c)copyRaw(c).then(ok=>toast(ok?'Đã chép mã':'Chưa chép được'));}});
 $('vcOv').addEventListener('input',e=>{if(e.target&&(e.target.id==='vcExp'||e.target.id==='vcCode'))vcSync();});
@@ -3731,7 +3772,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797561511';
+const APP_BUILD='1797573362';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
