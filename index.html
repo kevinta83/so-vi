@@ -1166,6 +1166,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .vgrp button.on{background:var(--brand);color:#fff}
 .vbox{background:#fff;border-radius:14px;overflow:hidden}
 .vsrcrow{position:relative}
+.vcpick .dlg{background:#D9DEDC!important;transition:background .2s}
 .vcdup{margin:0 10px 8px;padding:8px 10px;border-radius:10px;background:#FFF4DC;color:#8A5A00;font-size:13px;font-weight:600;line-height:1.35}
 .vsugg{position:absolute;left:72px;right:10px;bottom:calc(100% + 4px);z-index:5;border:1px solid var(--line2);border-radius:10px;background:#fff;max-height:190px;overflow:auto;box-shadow:0 6px 16px rgba(0,0,0,.12)}
 .vsugg button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;font:inherit;font-size:14px;color:var(--ink)}
@@ -2277,6 +2278,13 @@ const vcCodeKey=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 function vcDupCheck(){const M=$('vcDupMsg');if(!M)return;const k=vcCodeKey($('vcCode').value);if(!k){M.hidden=true;return;}
   const today=todayISO(),d=data.vc.find(x=>x.id!==vcCur&&vcCodeKey(x.code)===k&&!x.used&&!(x.exp&&x.exp<today));
   if(d){M.textContent='⚠ Mã này đã có ở voucher "'+(d.title||'')+'" và còn hiệu lực. Kiểm tra lại trước khi lưu.';M.hidden=false;}else M.hidden=true;}
+/* Khi hộp chọn ảnh của iPhone mở, nền cửa sổ xám nhạt cho hộp nổi bật; chọn xong hoặc hủy thì trả lại màu trắng. */
+function vcPickOn(){const o=$('vcOv');if(o)o.classList.add('vcpick');}
+function vcPickOff(){const o=$('vcOv');if(o)o.classList.remove('vcpick');}
+$('vcImgLbl').addEventListener('click',()=>vcPickOn());
+$('vcFile').addEventListener('change',()=>vcPickOff());
+$('vcFile').addEventListener('cancel',()=>vcPickOff());
+window.addEventListener('focus',()=>setTimeout(vcPickOff,300));
 $('vcCode').addEventListener('input',()=>vcDupCheck());
 $('vcCode').addEventListener('change',()=>vcDupCheck());
 function vcSync(){document.querySelectorAll('#vcGrp button').forEach(b=>{const on=b.getAttribute('data-g')===vcS.g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});vcSuggest();vcDupCheck();
@@ -2332,7 +2340,7 @@ $('vcSrc').addEventListener('blur',()=>setTimeout(()=>{$('vcSrcList').hidden=tru
 $('vcSrcList').addEventListener('mousedown',e=>e.preventDefault());
 $('vcSrcList').addEventListener('click',e=>{const b=e.target.closest('[data-src]');if(!b)return;$('vcSrc').value=b.getAttribute('data-src');$('vcSrcList').hidden=true;});
 $('vcOv').addEventListener('click',e=>{const b=e.target.closest('[data-vsrc=pick]');if(b){e.stopPropagation();vcSrcShow(true);return;}if(!e.target.closest('#vcSrcList,.vsrcrow'))$('vcSrcList').hidden=true;});
-function vcClose(){$('vcOv').hidden=true;vcCur=null;}
+function vcClose(){$('vcOv').hidden=true;vcCur=null;vcPickOff();}
 function vcQuick(){const i=$('vcNew');const t=i?i.value.trim():'';if(i){i.value='';const g=$('vcGo');if(g)g.hidden=true;}vcSheet(null,t?{title:t}:null);}
 function vcToggleUsed(id){const v=vcFind(id);if(!v)return;v.used=!v.used;if(v.used)v.usedAt=todayISO();else delete v.usedAt;touch('vc');render();toast(v.used?'Đã chuyển xuống mục Đã dùng':'Đã đưa lại vào danh sách');}
 /* nhóm Thẻ ĐT, Data: bấm copy = mở sẵn cửa sổ tin nhắn với nội dung là mã code (số nhận Kevin tự nhập). Chỉ trên iPhone/Android bản trang riêng; nơi khác vẫn chép mã + popup. */
@@ -2761,7 +2769,7 @@ app.addEventListener('click',async e=>{
   case'hm-vcadd':hMenu=null;render();await vcGroupAdd();break;
   case'hm-vcedit':hMenu=null;render();await vcGroupsEdit();break;
   case'vc-sort':vcSort=vcSort==='grp'?'near':'grp';try{localStorage.setItem('vc-sort',vcSort);}catch(err){}render();break;
-  case'vc-new':vcSheet(null);$('vcFile').click();break;
+  case'vc-new':vcSheet(null);vcPickOn();$('vcFile').click();break;
   case'vc-add':vcQuick();break;
   case'vc-open':vcSheet(b.getAttribute('data-id'));break;
   case'vc-used':vcToggleUsed(b.getAttribute('data-id'));break;
@@ -3832,7 +3840,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797582094';
+const APP_BUILD='1797582844';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
