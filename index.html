@@ -3002,6 +3002,8 @@ function stmtDayOf(id){const d=+(data.settings.cardDays||{})[id];if(d)return d;c
 function txKey(d){return'tx-'+d.slice(0,7)+'-'+(+d.slice(8)<=15?1:2);}
 function allTx(){const o=[];Object.keys(data.sp.tx).forEach(k=>(data.sp.tx[k]||[]).forEach(t=>o.push(t)));return o;}
 function txIn(from,to){return allTx().filter(t=>t.d>=from&&t.d<=to);}
+/* Thẻ và Báo cáo lọc theo ngày bút toán (bookOf), không theo ngày giao dịch */
+function txInBook(from,to){return allTx().filter(t=>{const b=bookOf(t);return b>=from&&b<=to;});}
 function findTx(id){for(const k in data.sp.tx){const i=(data.sp.tx[k]||[]).findIndex(t=>t.i===id);if(i>-1)return{k,i,t:data.sp.tx[k][i]};}return null;}
 function touchTx(k){if(data.sp.tx[k]&&!data.sp.tx[k].length)delete data.sp.tx[k];touch(k);
   const p=payloadOf(k);if(p&&JSON.stringify(p).length>43000)toast('Nửa tháng này đã gần đầy chỗ lưu. Hãy báo để tách nhỏ thêm.');}
@@ -3125,7 +3127,7 @@ function cardPlans(c){const p=c&&c.preset&&SP_PRESETS[c.preset];return p&&p.plan
 function cardPlanOn(c){const P=cardPlans(c);if(!P)return'';if(c.plan&&P.plans.some(x=>x.id===c.plan))return c.plan;const m=P.plans.filter(x=>x.cap===+c.cap&&(c.rules||[]).some(r=>P.planRules.includes(r.id)&&rateAt(Object.assign({},r,{off:false}),0)===x.r));return m.length?m[0].id:'';}
 function applyPlan(c,id){const P=cardPlans(c),x=P&&P.plans.find(q=>q.id===id);if(!x)return;c.plan=id;c.cap=x.cap;(c.rules||[]).forEach(r=>{if(P.planRules.includes(r.id))r.r=[x.r];});}
 function renderCardDetail(id){const w=spWallet(id);if(!w){spCard=null;return renderCards();}
-  const c=spCardCfg(id),p=periodOf(id,refISO()),o=cbCalc(id,p),ts=txIn(p.from,p.to).filter(t=>t.w===id);
+  const c=spCardCfg(id),p=periodOf(id,refISO()),o=cbCalc(id,p),ts=txInBook(p.from,p.to).filter(t=>t.w===id);
   let h='<div class="spdh"><button class="b icon" data-act="sp-back" aria-label="Quay lại">‹</button>'+cardThumb(w)+'<div><b>'+esc(wFull(w))+'</b><span>'+(c&&c.preset&&SP_PRESETS[c.preset]?esc(SP_PRESETS[c.preset].label):w.kind==='debit'?'Thẻ ghi nợ':'Thẻ tín dụng')+'</span></div><button class="b icon spgear" data-act="sp-cfg" data-id="'+esc(id)+'" aria-label="Thiết lập hoàn tiền" title="Thiết lập hoàn tiền">'+IC.gear+'</button></div>'+
     '<div class="spmbar"><button class="b icon" data-act="sp-ref" data-d="-1" aria-label="Kỳ trước">‹</button><b>'+prd(p)+'</b><button class="b icon" data-act="sp-ref" data-d="1" aria-label="Kỳ sau">›</button></div>'+
     '<div class="spsum"><div><span>Đã chi</span><b class="neg">'+fmt(o.spend)+'đ</b></div><div><span>Hoàn tiền</span><b class="pos">'+fmt(o.total)+'đ</b></div><div><span>Hoàn tối đa</span><b>'+((c&&tierMax(c,Math.min(Math.max(o.tier,has(c.goal)?+c.goal:o.tier),Math.max(0,(c.tiers||[]).length-1))))?fmt(tierMax(c,Math.min(Math.max(o.tier,has(c.goal)?+c.goal:o.tier),Math.max(0,(c.tiers||[]).length-1))))+'đ':'—')+'</b></div></div>';
@@ -3729,7 +3731,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797523890';
+const APP_BUILD='1797561511';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
@@ -3988,7 +3990,7 @@ function rpPeriod(){const t=todayISO();
   if(RP.mode==='year'){const y=+t.slice(0,4)+RP.off;return{from:y+'-01-01',to:y+'-12-31'};}
   const d=new Date(t.slice(0,7)+'-01');d.setMonth(d.getMonth()+RP.off);const k=d.toISOString().slice(0,7);return{from:k+'-01',to:k+'-'+String(lastDayOf(+k.slice(0,4),+k.slice(5)-1)).padStart(2,'0')};}
 function rpLabel(){if(RP.mode==='all')return'Tất cả';if(RP.mode==='custom'){const p=rpPeriod();return ddmm(p.from)+' – '+ddmm(p.to);}const o=RP.off,u={month:'Tháng',week:'Tuần',year:'Năm',stmt:'Kỳ'}[RP.mode];if(RP.mode==='stmt')return o===0?'Kỳ này':o===-1?'Kỳ trước':o===1?'Kỳ sau':(o<0?-o+' kỳ trước':o+' kỳ sau');return o===0?u+' này':o===-1?u+' trước':o===1?u+' sau':(o<0?-o+' '+u.toLowerCase()+' trước':o+' '+u.toLowerCase()+' sau');}
-function rpTx(){const p=rpPeriod();return txIn(p.from,p.to).filter(t=>t.t!=='i'&&(!RP.sel.length||RP.sel.includes(t.w)));}
+function rpTx(){const p=rpPeriod();return txInBook(p.from,p.to).filter(t=>t.t!=='i'&&(!RP.sel.length||RP.sel.includes(t.w)));}
 function rpK(v){return v>=1e6?(Math.round(v/1e5)/10).toLocaleString('vi-VN')+'tr':v>=1e3?Math.round(v/1e3)+'K':String(v);}
 function rpBars(ts,p){const span=(new Date(p.to)-new Date(p.from))/864e5,year=RP.mode==='year'||span>62;let keys=[];
   if(RP.mode==='year'){for(let m=1;m<=12;m++)keys.push(p.from.slice(0,5)+String(m).padStart(2,'0'));}
