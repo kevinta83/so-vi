@@ -2250,7 +2250,7 @@ function vcSheet(id,pre){const v=id?vcFind(id):null;vcCur=v?v.id:null;const x=v|
   vcS={g:vcGid(x),manual:!!v};$('vcH').textContent=v?'Sửa mã':'Thêm voucher, mã';
   $('vcGrp').innerHTML=vcGroups().map(g=>'<button type="button" data-vc="grp" data-g="'+esc(g.id)+'"><em>'+esc(g.ic)+'</em><span>'+esc(g.n)+'</span></button>').join('');
   $('vcTitle').value=x.title||'';$('vcExp').value=x.exp||'';$('vcCode').value=x.code||'';$('vcNote').value=x.note||'';$('vcSrc').value=x.src||'';$('vcSrcList').hidden=true;
-  $('vcDel').hidden=!v;$('vcUsedBtn').hidden=!v;setTimeout(vcFit,0);vcImg=Object.assign({changed:false},v?vcImgsOf(v.id):{B:[],L:[]});drawVcImg();$('vcAiStat').hidden=true;if(v)$('vcUsedBtn').textContent=v.used?'Chưa dùng':'Đã dùng';vcSync();$('vcOv').hidden=false;if(!v&&!x.title)$('vcTitle').focus();}
+  $('vcDel').hidden=!v;$('vcUsedBtn').hidden=!v;setTimeout(vcFit,0);if(!v&&!(pre&&pre.title)){setTimeout(()=>{const l=$('vcImgLbl');if(l){l.tabIndex=0;l.focus({preventScroll:true});}},60);}vcImg=Object.assign({changed:false},v?vcImgsOf(v.id):{B:[],L:[]});drawVcImg();$('vcAiStat').hidden=true;if(v)$('vcUsedBtn').textContent=v.used?'Chưa dùng':'Đã dùng';vcSync();$('vcOv').hidden=false;if(!v&&!x.title)$('vcTitle').focus();}
 function vcFit(){const t=$('vcNote');if(!t)return;t.style.height='auto';t.style.height=Math.max(150,t.scrollHeight)+'px';}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='vcNote')vcFit();});
 /* Gợi ý nhóm theo tiêu đề: chỉ khi anh chưa tự chọn nhóm. Nhóm được gợi ý nhấp nháy, anh bấm để chọn. */
@@ -3817,7 +3817,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797577325';
+const APP_BUILD='1797580629';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
