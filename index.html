@@ -2257,10 +2257,16 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='vcNote')vcFit(
 const VC_HINT={food:{name:['an uong','am thuc','food','cafe','coffee','quan'],title:['highland','coffee','cafe','pizza','kfc','lotte','starbucks','tra sua','com ','pho ','bun ','banh ','lau ','nuong','an uong','do an','food','ca phe']},
  shop:{name:['shop','mua sam','online','tmdt'],title:['shopee','lazada','tiki','sendo','mua sam','sale','shop']},
  phone:{name:['the dt','data','sim','dien thoai','nap'],title:['nap ','viettel','mobifone','vinaphone','vietnamobile','data','the cao','gb ','sim ']}};
+const VC_STOP=['giam','voucher','ma','the','cho','tu','tren','khi','don','va','co','mua','cua','den','tang','nhan','dung','su','dung','hoa','hon','gia','tri','toi','thieu'];
+function vcToks(t){return vcNorm(t).replace(/[^a-z ]+/g,' ').split(' ').filter(w=>w.length>=2&&VC_STOP.indexOf(w)<0);}
+/* Tự học: đếm từ trong tiêu đề các voucher đã lưu theo nhóm. */
+function vcLearn(){const L={};data.vc.forEach(v=>{if(!v.g||!v.title)return;vcToks(v.title).forEach(w=>{L[w]=L[w]||{};L[w][v.g]=(L[w][v.g]||0)+1;});});return L;}
 function vcSuggest(){
   if(!vcS||vcS.manual){document.querySelectorAll('#vcGrp button.sugg').forEach(b=>b.classList.remove('sugg'));return;}
-  const t=vcNorm(' '+$('vcTitle').value+' ');let best=null,bs=0;
-  vcGroups().forEach(g=>{const gn=vcNorm(g.n);let sc=0;Object.keys(VC_HINT).forEach(k=>{const H=VC_HINT[k];if(H.name.some(w=>gn.indexOf(w)>=0)&&H.title.some(w=>t.indexOf(w)>=0))sc+=2;});if(sc>bs){bs=sc;best=g.id;}});
+  const raw=$('vcTitle').value,t=vcNorm(' '+raw+' ');let best=null,bs=0;
+  const L=vcLearn(),sc={},compact=vcNorm(raw).replace(/[^a-z]/g,''),hit=new Set(vcToks(raw));Object.keys(L).forEach(w=>{if(w.length>=4&&compact.indexOf(w)>=0)hit.add(w);});hit.forEach(w=>{if(L[w])Object.keys(L[w]).forEach(g=>{sc[g]=(sc[g]||0)+L[w][g];});});
+  Object.keys(sc).forEach(g=>{if(sc[g]>bs&&vcGroups().some(x=>x.id===g)){bs=sc[g];best=g;}});
+  if(!best){vcGroups().forEach(g=>{const gn=vcNorm(g.n);let h=0;Object.keys(VC_HINT).forEach(k=>{const H=VC_HINT[k];if(H.name.some(w=>gn.indexOf(w)>=0)&&H.title.some(w=>t.indexOf(w)>=0))h+=2;});if(h>bs){bs=h;best=g.id;}});}
   document.querySelectorAll('#vcGrp button').forEach(b=>b.classList.toggle('sugg',b.getAttribute('data-g')===best&&best!==vcS.g));
 }
 $('vcTitle').addEventListener('input',()=>vcSuggest());
@@ -3817,7 +3823,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797581421';
+const APP_BUILD='1797581550';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});

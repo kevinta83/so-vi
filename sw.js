@@ -1,5 +1,5 @@
-/* Sổ ví: service worker, build 1797581421. Tạo bởi build-repo.py, đừng sửa tay. */
-const B='1797581421',SHELL='sovi-shell-'+B,ASSET='sovi-asset-v1',FONT='sovi-font-v1';
+/* Sổ ví: service worker, build 1797581550. Tạo bởi build-repo.py, đừng sửa tay. */
+const B='1797581550',SHELL='sovi-shell-'+B,ASSET='sovi-asset-v1',FONT='sovi-font-v1';
 const SCOPE=new URL(self.registration.scope),HOME=SCOPE.href;
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(SHELL).then(c=>c.addAll([new Request(HOME,{cache:'reload'}),new Request(HOME+'apple-touch-icon.png',{cache:'reload'})])).catch(()=>{}));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.indexOf('sovi-shell-')===0&&k!==SHELL).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
