@@ -2272,7 +2272,7 @@ function drawVcImg(){const L=(vcImg&&vcImg.L)||[],n=L.length,lb=$('vcImgLbl');
   $('vcImgBox').innerHTML=L.map((u,i)=>'<span><img src="'+esc(u)+'" alt="Ảnh '+(i+1)+'" data-vc="zoom" data-i="'+i+'"><button type="button" class="vx" data-vc="rmimg" data-i="'+i+'" aria-label="Bỏ ảnh '+(i+1)+'">✕</button></span>').join('');
   lb.textContent=n>=3?'Đủ 3 ảnh':'＋ Ảnh ('+n+'/3)';lb.classList.toggle('full',n>=3);if(n>=3)lb.removeAttribute('for');else lb.setAttribute('for','vcFile');}
 function vcLightbox(u){const d=document.createElement('div');d.id='vcLb';d.innerHTML='<img alt="Ảnh voucher" src="'+esc(u)+'"><button type="button" aria-label="Đóng">✕</button>';
-  const kd=e=>{if(e.key==='Escape'){e.stopPropagation();x();}},x=()=>{d.remove();document.removeEventListener('keydown',kd,true);};d.addEventListener('click',x);document.addEventListener('keydown',kd,true);document.body.appendChild(d);}
+  const kd=e=>{if(e.key==='Escape'){e.stopPropagation();x();}},x=()=>{d.remove();document.removeEventListener('keydown',kd,true);};d.querySelector('button').addEventListener('click',e=>{e.stopPropagation();x();});document.addEventListener('keydown',kd,true);document.body.appendChild(d);}
 async function vcAiRead(files){const st=$('vcAiStat');st.hidden=false;st.className='vcai';st.textContent='✦ AI đang đọc ảnh…';
   try{let got=null;for(const f of files.slice(0,3)){const r=await gs('aiVoucher',await stmtB64(f),'image/jpeg');if(!r)continue;got=got||{title:'',exp:'',code:'',note:''};['title','exp','code'].forEach(k=>{if(!got[k]&&r[k])got[k]=r[k];});if(r.note)got.note=!got.note?r.note:(got.note.indexOf(r.note)>=0?got.note:(got.note+' | '+r.note).slice(0,600));}
     if(!got||!(got.title||got.exp||got.code||got.note)){st.className='vcai bad';st.textContent='AI chưa đọc được nội dung ảnh. Anh nhập tay giúp em.';return;}
@@ -3790,7 +3790,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797575313';
+const APP_BUILD='1797575441';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
