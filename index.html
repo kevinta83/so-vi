@@ -2221,7 +2221,7 @@ function vcAlertBar(){const O=data.vc.filter(v=>!v.used&&v.exp&&vcDays(v)>=0).so
   if(top>=2)return'<div class="al6 '+(top===3?'hot':'warn')+'" role="status"><span>'+L.length+' mã sắp hết hạn · '+L.map(v=>esc(v.title)+' ('+vcDm(v.exp)+')').join(', ')+'</span></div>';
   const v=O[0];return'<div class="al6" role="status"><span>Gần nhất: '+esc(v.title)+' · còn '+vcDays(v)+' ngày</span></div>';}
 function vcDead(v){return !!(v&&(v.used||(v.exp&&vcDays(v)<0)));}
-function vcRow(v){const n=vcDays(v),dd=vcDead(v),r=!dd&&v.exp&&n<=15;
+function vcRow(v){const n=vcDays(v),dd=vcDead(v),r=!dd&&v.exp&&n<=7;
   const sub=v.used?'Đã dùng'+(v.usedAt?' '+vcDm(v.usedAt):''):dd?'Hết hạn '+vcDm(v.exp):v.exp?'HSD '+vcDm(v.exp)+(n<0?' · đã hết hạn':n===0?' · hôm nay':' · còn '+n+' ngày'):'Không có hạn';
   const id=esc(v.id),sw='<div class="spswa"><button type="button" class="dup" data-act="vc-dup" data-id="'+id+'">'+IC.copy+'<span>Nhân bản</span></button><button type="button" class="rm" data-act="vc-rm" data-id="'+id+'">'+IC.trash+'<span>Xóa</span></button></div>';
   return'<div class="spsw vcsw">'+sw+'<div class="vrow swx'+(dd?' used':'')+'"><button class="ck" data-act="vc-used" data-id="'+esc(v.id)+'" aria-label="'+(v.used?'Bỏ đánh dấu đã dùng':'Đánh dấu đã dùng')+'"></button>'+
@@ -2240,7 +2240,7 @@ function renderVc(){if(!vcGroups().find(g=>g.id===vcF))vcF='all';
     const mb=A.length>lim?'<button class="gmore" data-act="vc-gmore" data-g="'+esc(g.id)+'">'+(open1?'Thu gọn ▴':'Xem thêm '+(A.length-lim)+' ▾')+'</button>':'';
     h+=blk('<div class="mhg"><i>'+esc(g.ic)+'</i>'+esc(g.n)+'<small>'+A.length+' mã</small>'+mb+'</div>',sh);});
   else{const G=[];const get=(k,lb,c)=>{let x=G.find(y=>y.k===k);if(!x){x={k,lb,c,A:[]};G.push(x);}return x;};
-    open.forEach(v=>{const n=vcDays(v);if(n===null)get('zz','Không có hạn','').A.push(v);else if(n<=15)get('a1','15 ngày tới','r').A.push(v);else{const d=dOf(v.exp);get('m'+v.exp.slice(0,7),'Tháng '+(d.getMonth()+1)+'/'+d.getFullYear(),'').A.push(v);}});
+    open.forEach(v=>{const n=vcDays(v);if(n===null)get('zz','Không có hạn','').A.push(v);else if(n<=7)get('a1','7 ngày tới','r').A.push(v);else{const d=dOf(v.exp);get('m'+v.exp.slice(0,7),'Tháng '+(d.getMonth()+1)+'/'+d.getFullYear(),'').A.push(v);}});
     G.sort((a,b)=>a.k==='zz'?1:b.k==='zz'?-1:a.k<b.k?-1:1).forEach(g=>{h+=blk('<div class="mh4'+(g.c?' '+g.c:'')+'"><span>'+g.lb+'</span></div>',g.A);});}
   if(used.length){const sh=used.slice(0,vcShowUsed?80:5);h+=blk('<div class="mh4"><span>Đã dùng</span></div>',sh)+(used.length>5?'<button class="fch more" data-act="vc-showused">'+(vcShowUsed?'Thu gọn':'Xem thêm '+(used.length-5)+' mã')+'</button>':'');}
   h+='<div class="tdaddbar"><button class="plus2" data-act="vc-new" aria-label="Thêm voucher chi tiết">'+IC.plus+'</button><input id="vcNew" placeholder="Thêm voucher, mã giảm giá" aria-label="Thêm voucher" autocomplete="off" enterkeyhint="next"><button class="go" data-act="vc-add" id="vcGo" hidden>Thêm</button></div>';
@@ -3817,7 +3817,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797580629';
+const APP_BUILD='1797580739';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
