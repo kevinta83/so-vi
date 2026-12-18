@@ -2175,7 +2175,7 @@ function renderTodoHead(){const ls=tdLists();if(!ls.find(x=>x.id===tdF))tdF='all
   setTimeout(tdHeadFit,0);const cur=ls.find(x=>x.id===tdF),nT=tdPoolOf(tdF).filter(x=>!x.t.done).length,nV=data.vc.filter(v=>!vcDead(v)&&(vcF==='all'||vcGid(v)===vcF)).length;
   const bt=(m,svg,nm,sub,b)=>'<button class="bt'+(tdMode===m?' on':'')+(b?' warn':'')+'" data-act="h-tab" data-m="'+m+'" aria-pressed="'+(tdMode===m)+'" aria-haspopup="menu" aria-expanded="'+(hMenu===m)+'"><span class="ic">'+svg+(b?'<span class="bdg" aria-label="'+b+' sắp đến hạn">'+b+'</span>':'')+'</span><span class="hnm"><b>'+nm+'</b><small>'+esc(sub)+'</small></span></button>';
   return'<header class="hero hc tdh"><div class="wrap"><div class="htop"><span class="hct">Nhắc việc</span>'+renderNav()+'<span class="grow"></span><button class="srchb'+(srchOn?' on':'')+'" data-act="srch" aria-label="Tìm kiếm" aria-pressed="'+srchOn+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><span class="sync" id="sync"></span></div>'+(srchOn?'<div class="srchrow"><input id="srchQ" value="'+esc(srchQ)+'" placeholder="Gõ từ khóa để lọc" autocomplete="off" aria-label="Tìm kiếm"></div>':'')+
-    '<div class="hA">'+bt('todo',HSV.b,'Nhắc việc',(cur?cur.n:'Tất cả')+' · '+nT,alerts().length)+bt('vc',HSV.v,'Voucher',(vcF==='all'?'Tất cả':vcGrp(vcF).n)+' · '+nV+' mã',vcBadgeN())+(hMenu?hMenuHtml():'')+'</div></div></header>';}
+    '<div class="hA">'+bt('todo',HSV.b,'Công việc',(cur?cur.n:'Tất cả')+' · '+nT,alerts().length)+bt('vc',HSV.v,'Sổ Voucher',(vcF==='all'?'Tất cả':vcGrp(vcF).n)+' · '+nV+' mã',vcBadgeN())+(hMenu?hMenuHtml():'')+'</div></div></header>';}
 function hMenuHtml(){const it=(act,f,on,lb,n)=>'<button role="menuitem" class="'+(on?'on':'')+'" data-act="'+act+'" data-f="'+esc(f)+'">'+lb+(n!=null?'<i>'+n+'</i>':'')+'</button>';
   if(hMenu==='todo')return'<div class="hmenu mL" role="menu">'+tdLists().map(x=>it('hm-td',x.id,tdF===x.id,esc(x.n),tdPoolOf(x.id).filter(y=>!y.t.done).length)).join('')+'<div class="sep"></div><button class="ad" data-act="hm-tdadd">＋ Thêm danh mục</button><button class="ad" data-act="hm-tdedit">Đổi tên danh mục</button></div>';
   const cnt=id=>data.vc.filter(v=>!vcDead(v)&&(id==='all'||vcGid(v)===id)).length;
@@ -3850,7 +3850,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797586443';
+const APP_BUILD='1797588276';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
