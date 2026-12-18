@@ -2204,7 +2204,7 @@ function vcGroups(){const S=Array.isArray(data.settings.vcGroups)?data.settings.
 function vcGid(v){const g=v&&v.g;return g&&vcGroups().find(x=>x.id===g)?g:'o';}
 function vcGrp(id){const G=vcGroups();return G.find(x=>x.id===id)||G.find(x=>x.id==='o');}
 function vcDays(v){return v&&v.exp?daysLeft(v.exp):null;}
-function vcLevel(v){if(!v||v.used||!v.exp)return 0;const n=vcDays(v);return n<0?0:n<=3?3:n<=15?2:1;}
+function vcLevel(v){if(!v||v.used||!v.exp)return 0;const n=vcDays(v);return n<0?0:n<=3?3:n<=7?2:1;}
 function vcBadgeN(){return data.vc.filter(v=>vcLevel(v)>=2).length;}
 function vcBy(a,b){if(!a.exp!==!b.exp)return a.exp?-1:1;if(a.exp!==b.exp)return a.exp<b.exp?-1:1;return String(a.title||'').localeCompare(String(b.title||''),'vi');}
 function vcDm(s){const d=dOf(s);return d?d.getDate()+'/'+(d.getMonth()+1)+(s.slice(0,4)!==todayISO().slice(0,4)?'/'+s.slice(0,4):''):'';}
@@ -3790,7 +3790,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797574212';
+const APP_BUILD='1797574226';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
