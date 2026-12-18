@@ -1163,6 +1163,9 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .vgrp button span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .vgrp button.on{background:var(--brand);color:#fff}
 .vbox{background:#fff;border-radius:14px;overflow:hidden}
+.vsugg{margin:0 10px 10px 72px;border:1px solid var(--line2);border-radius:10px;background:#fff;max-height:190px;overflow:auto;box-shadow:0 6px 16px rgba(0,0,0,.08)}
+.vsugg button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;font:inherit;font-size:14px;color:var(--ink)}
+.vsugg button+button{border-top:1px solid var(--line2)}
 .vbox .vt{display:block;width:100%;border:0;background:none;font:inherit;font-size:16.5px;font-weight:600;padding:12px 14px;color:var(--ink)}
 .vbox .vt:focus,.vbox input:focus,.vbox textarea:focus{outline:none}
 .vln{display:flex;align-items:center;gap:8px;padding:0 10px 0 14px;min-height:42px;border-top:1px solid var(--line2)}
@@ -1509,6 +1512,8 @@ const SVL=(()=>{
       <label class="vln"><span class="k">Hết hạn</span><input type="date" id="vcExp" aria-label="Ngày hết hạn"><i id="vcExpTxt"></i></label>
       <div class="vln"><span class="k">Mã</span><input id="vcCode" placeholder="Dán mã voucher" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Mã code"><button type="button" class="vtb" data-vc="paste" aria-label="Dán mã">Dán</button><button type="button" class="vtb" data-vc="copy" id="vcCopyIn" aria-label="Chép mã">Chép</button></div>
       <textarea id="vcNote" rows="2" placeholder="Ghi chú: điều kiện, nơi dùng…" aria-label="Ghi chú"></textarea>
+      <div class="vln"><span class="k">Nguồn</span><input id="vcSrc" placeholder="Lấy voucher ở đâu" autocomplete="off" aria-label="Nguồn voucher"><button type="button" class="vtb" data-vsrc="pick" aria-label="Chọn nguồn đã nhập">▾</button></div>
+      <div class="vsugg" id="vcSrcList" hidden></div>
       <div class="vln vimg"><span class="k">Ảnh</span><div class="vthm" id="vcImgBox"></div><label for="vcFile" id="vcImgLbl" class="vtb">＋ Ảnh (0/3)</label><input type="file" id="vcFile" accept="image/*" multiple hidden></div>
       <div class="vcai" id="vcAiStat" hidden></div>
     </div>
@@ -2242,7 +2247,7 @@ function vcFind(id){return data.vc.find(v=>v.id===id)||null;}
 function vcSheet(id,pre){const v=id?vcFind(id):null;vcCur=v?v.id:null;const x=v||Object.assign({title:'',amt:'',exp:'',code:'',note:'',g:vcF!=='all'?vcF:'v'},pre||{});
   vcS={g:vcGid(x)};$('vcH').textContent=v?'Sửa mã':'Thêm voucher, mã';
   $('vcGrp').innerHTML=vcGroups().map(g=>'<button type="button" data-vc="grp" data-g="'+esc(g.id)+'"><em>'+esc(g.ic)+'</em><span>'+esc(g.n)+'</span></button>').join('');
-  $('vcTitle').value=x.title||'';$('vcExp').value=x.exp||'';$('vcCode').value=x.code||'';$('vcNote').value=x.note||'';
+  $('vcTitle').value=x.title||'';$('vcExp').value=x.exp||'';$('vcCode').value=x.code||'';$('vcNote').value=x.note||'';$('vcSrc').value=x.src||'';$('vcSrcList').hidden=true;
   $('vcDel').hidden=!v;$('vcUsedBtn').hidden=!v;setTimeout(vcFit,0);vcImg=Object.assign({changed:false},v?vcImgsOf(v.id):{B:[],L:[]});drawVcImg();$('vcAiStat').hidden=true;if(v)$('vcUsedBtn').textContent=v.used?'Chưa dùng':'Đã dùng';vcSync();$('vcOv').hidden=false;if(!v&&!x.title)$('vcTitle').focus();}
 function vcFit(){const t=$('vcNote');if(!t)return;t.style.height='auto';t.style.height=Math.max(150,t.scrollHeight)+'px';}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='vcNote')vcFit();});
@@ -2287,9 +2292,18 @@ async function vcAiRead(files){const st=$('vcAiStat');st.hidden=false;st.classNa
   }catch(e){st.className='vcai bad';st.textContent=(typeof aiErrMsg==='function'?aiErrMsg(e):'Không đọc được ảnh');}}
 function vcSave(){const title=$('vcTitle').value.replace(/\s+/g,' ').trim();if(!title){$('vcTitle').focus();toast('Nhập tiêu đề trước');return false;}
   let v=vcCur?vcFind(vcCur):null;if(!v){v={id:uid(),created:todayISO(),used:false};data.vc.push(v);vcCur=v.id;}
-  Object.assign(v,{g:vcS.g,title,exp:$('vcExp').value||'',code:$('vcCode').value.trim(),note:$('vcNote').value.trim()});
+  Object.assign(v,{g:vcS.g,title,exp:$('vcExp').value||'',code:$('vcCode').value.trim(),note:$('vcNote').value.trim(),src:$('vcSrc').value.trim()});
   if(vcImg&&vcImg.changed){const B=vcImg.B.slice(0,3);VC_IMGK(v.id).forEach((k,i)=>{if(B[i])vcPutImg(k,B[i]);else vcDelImg(k);});if(B.length)v.img=B.length;else delete v.img;vcImg.changed=false;}
   touch('vc');return true;}
+const vcNorm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase();
+function vcSrcAll(){const c={};data.vc.forEach(v=>{const x=(v.src||'').trim();if(x)c[x]=(c[x]||0)+1;});return Object.keys(c).sort((a,b)=>c[b]-c[a]||a.localeCompare(b,'vi'));}
+function vcSrcShow(all){const q=vcNorm($('vcSrc').value.trim()),L=$('vcSrcList');const items=vcSrcAll().filter(x=>all||(q&&vcNorm(x).indexOf(q)>=0));
+  if(!items.length){L.hidden=true;return;}L.innerHTML=items.slice(0,8).map(x=>'<button type="button" data-src="'+esc(x)+'">'+esc(x)+'</button>').join('');L.hidden=false;}
+$('vcSrc').addEventListener('input',()=>vcSrcShow(false));
+$('vcSrc').addEventListener('blur',()=>setTimeout(()=>{$('vcSrcList').hidden=true;},200));
+$('vcSrcList').addEventListener('mousedown',e=>e.preventDefault());
+$('vcSrcList').addEventListener('click',e=>{const b=e.target.closest('[data-src]');if(!b)return;$('vcSrc').value=b.getAttribute('data-src');$('vcSrcList').hidden=true;});
+$('vcOv').addEventListener('click',e=>{const b=e.target.closest('[data-vsrc=pick]');if(!b)return;e.stopPropagation();$('vcSrc').focus();vcSrcShow(true);});
 function vcClose(){$('vcOv').hidden=true;vcCur=null;}
 function vcQuick(){const i=$('vcNew');const t=i?i.value.trim():'';if(i){i.value='';const g=$('vcGo');if(g)g.hidden=true;}vcSheet(null,t?{title:t}:null);}
 function vcToggleUsed(id){const v=vcFind(id);if(!v)return;v.used=!v.used;if(v.used)v.usedAt=todayISO();else delete v.usedAt;touch('vc');render();toast(v.used?'Đã chuyển xuống mục Đã dùng':'Đã đưa lại vào danh sách');}
@@ -3790,7 +3804,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797575441';
+const APP_BUILD='1797575793';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
