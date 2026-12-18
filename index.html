@@ -1166,6 +1166,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .vgrp button.on{background:var(--brand);color:#fff}
 .vbox{background:#fff;border-radius:14px;overflow:hidden}
 .vsrcrow{position:relative}
+.vcdup{margin:0 10px 8px;padding:8px 10px;border-radius:10px;background:#FFF4DC;color:#8A5A00;font-size:13px;font-weight:600;line-height:1.35}
 .vsugg{position:absolute;left:72px;right:10px;bottom:calc(100% + 4px);z-index:5;border:1px solid var(--line2);border-radius:10px;background:#fff;max-height:190px;overflow:auto;box-shadow:0 6px 16px rgba(0,0,0,.12)}
 .vsugg button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;font:inherit;font-size:14px;color:var(--ink)}
 .vsugg button+button{border-top:1px solid var(--line2)}
@@ -1514,6 +1515,7 @@ const SVL=(()=>{
       <input class="vt" id="vcTitle" placeholder="Tiêu đề, ví dụ: Voucher Shopee 50K" aria-label="Tiêu đề" autocomplete="off" maxlength="80">
       <label class="vln"><span class="k">Hết hạn</span><input type="date" id="vcExp" aria-label="Ngày hết hạn"><i id="vcExpTxt"></i></label>
       <div class="vln"><span class="k">Mã</span><input id="vcCode" placeholder="Dán mã voucher" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Mã code"><button type="button" class="vtb" data-vc="paste" aria-label="Dán mã">Dán</button><button type="button" class="vtb" data-vc="copy" id="vcCopyIn" aria-label="Chép mã">Chép</button></div>
+      <div class="vcdup" id="vcDupMsg" role="alert" hidden></div>
       <textarea id="vcNote" rows="2" placeholder="Ghi chú: điều kiện, nơi dùng…" aria-label="Ghi chú"></textarea>
       <div class="vln vsrcrow"><span class="k">Nguồn</span><input id="vcSrc" placeholder="Lấy voucher ở đâu" autocomplete="off" aria-label="Nguồn voucher"><button type="button" class="vtb" data-vsrc="pick" aria-label="Chọn nguồn đã nhập">▾</button><div class="vsugg" id="vcSrcList" hidden></div></div>
       <div class="vln vimg"><span class="k">Ảnh</span><div class="vthm" id="vcImgBox"></div><label for="vcFile" id="vcImgLbl" class="vtb">＋ Ảnh (0/3)</label><input type="file" id="vcFile" accept="image/*" multiple hidden></div>
@@ -2270,7 +2272,14 @@ function vcSuggest(){
   document.querySelectorAll('#vcGrp button').forEach(b=>b.classList.toggle('sugg',b.getAttribute('data-g')===best&&best!==vcS.g));
 }
 $('vcTitle').addEventListener('input',()=>vcSuggest());
-function vcSync(){document.querySelectorAll('#vcGrp button').forEach(b=>{const on=b.getAttribute('data-g')===vcS.g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});vcSuggest();
+/* Cảnh báo mã trùng: mã giống (bỏ khoảng trắng, không phân biệt hoa thường) với voucher khác còn hiệu lực. Chỉ cảnh báo, vẫn cho lưu. */
+const vcCodeKey=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function vcDupCheck(){const M=$('vcDupMsg');if(!M)return;const k=vcCodeKey($('vcCode').value);if(!k){M.hidden=true;return;}
+  const today=todayISO(),d=data.vc.find(x=>x.id!==vcCur&&vcCodeKey(x.code)===k&&!x.used&&!(x.exp&&x.exp<today));
+  if(d){M.textContent='⚠ Mã này đã có ở voucher "'+(d.title||'')+'" và còn hiệu lực. Kiểm tra lại trước khi lưu.';M.hidden=false;}else M.hidden=true;}
+$('vcCode').addEventListener('input',()=>vcDupCheck());
+$('vcCode').addEventListener('change',()=>vcDupCheck());
+function vcSync(){document.querySelectorAll('#vcGrp button').forEach(b=>{const on=b.getAttribute('data-g')===vcS.g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});vcSuggest();vcDupCheck();
   const d=$('vcExp').value,n=d?daysLeft(d):null;$('vcExpTxt').textContent=d?(n<0?'đã hết hạn':n===0?'hôm nay':'còn '+n+' ngày'):'';$('vcCopyIn').hidden=!$('vcCode').value.trim();}
 const VC_IMGK=id=>[id,id+'b',id+'c'];let vcImg=null;
 /* Ảnh voucher: lưu riêng trên máy (IndexedDB), không đưa lên Sheet, bản gốc chất lượng. Tự xóa khi hết hạn. */
@@ -3823,7 +3832,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797581550';
+const APP_BUILD='1797582094';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
