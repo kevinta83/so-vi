@@ -1,4 +1,4 @@
-/*LOGIC {"v": "2026-12-18 13:28", "n": "Voucher: AI đọc mọi ảnh, tiêu đề thương hiệu + ưu đãi"} */
+/*LOGIC {"v": "2026-12-18 13:43", "n": "Voucher: tiêu đề AI viết ngắn kiểu giảm 40K/159K"} */
 /**
  * Phân bổ tiền đầu tháng — bản chạy trên Google Apps Script
  * Số liệu lưu trong chính file Google Sheets này:
@@ -219,7 +219,7 @@ function aiStmt_(b64, mime) {
 function aiVoucher_(b64, mime) {
   if (typeof b64 !== 'string' || !b64) throw new Error('Không nhận được ảnh');
   if (!/^image\/[a-z0-9.+-]+$/.test(String(mime || ''))) mime = 'image/jpeg';
-  const prompt = 'Đây là ảnh chụp voucher, mã giảm giá, thẻ cào hoặc thẻ nạp điện thoại/data tiếng Việt. Trả về duy nhất một JSON: {"title": "tên thương hiệu + ưu đãi của voucher, KHÔNG ghi chữ Voucher, vd Highland Coffee giảm 30K/120K", "exp": "YYYY-MM-DD", "code": "mã voucher hoặc mã nạp nếu thấy rõ", "note": "ghi chú ngắn gọn: điều kiện áp dụng, nơi dùng, cú pháp nạp nếu có, tối đa 300 ký tự"}.\n'
+  const prompt = 'Đây là ảnh chụp voucher, mã giảm giá, thẻ cào hoặc thẻ nạp điện thoại/data tiếng Việt. Trả về duy nhất một JSON: {"title": "tên thương hiệu + ưu đãi viết NGẮN, KHÔNG ghi chữ Voucher, KHÔNG ghi câu dài. Đổi số tiền: 40.000 VNĐ thành 40K, 159.000 VNĐ thành 159K. Ví dụ: Giảm 40.000 VNĐ cho hóa đơn từ 159.000 VNĐ viết thành Highland Coffee giảm 40K/159K; Giảm 30K cho đơn từ 120K viết thành Highland Coffee giảm 30K/120K; không có điều kiện tối thiểu thì chỉ ghi giảm 40K", "exp": "YYYY-MM-DD", "code": "mã voucher hoặc mã nạp nếu thấy rõ", "note": "ghi chú ngắn gọn: điều kiện áp dụng, nơi dùng, cú pháp nạp nếu có, tối đa 300 ký tự"}.\n'
     + 'exp = hạn sử dụng. Ngày dạng dd/mm/yyyy thì đổi sang YYYY-MM-DD. Không thấy thông tin nào thì để chuỗi rỗng. Không bịa. Không đưa số thẻ ngân hàng hay số tài khoản vào kết quả.';
   const models = PropertiesService.getScriptProperties().getProperty('GEMINI_SHOT_MODEL') || 'gemini-3.5-flash-lite,gemini-2.5-flash-lite,gemini-flash-latest,gemini-3.6-flash';
   const t = String(geminiVoice_(b64, mime, prompt, models) || '').replace(/^\s*```(?:json)?/i, '').replace(/```\s*$/, '').trim();
