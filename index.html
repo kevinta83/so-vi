@@ -1187,7 +1187,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .vln #vcCode{font-family:ui-monospace,Menlo,monospace;letter-spacing:.3px}
 .vtb{flex:none;border:0;border-radius:999px;background:#E0F2EF;color:#00695C;font:inherit;font-size:12.5px;font-weight:600;padding:6px 11px}
 .vtb[hidden]{display:none}
-@media (max-width:1020px){#vcOv .dlg{height:76vh;max-height:76vh;display:flex;flex-direction:column}#vcOv .db.vcf{flex:1;min-height:0;overflow-y:auto;align-content:start}#vcOv .vbox textarea{min-height:150px}#vcOv .df,#vcOv .dh{flex:none}}
+@media (max-width:1020px){#vcOv .dlg{height:76vh;max-height:76vh;display:flex;flex-direction:column}#vcOv .db.vcf{flex:1;min-height:0;overflow-y:auto;align-content:start}#vcOv .vbox textarea{min-height:150px}#vcOv .vbox textarea{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#vcOv .dlg,#vcOv .db.vcf{overscroll-behavior:contain}#vcOv .df,#vcOv .dh{flex:none}}
 .vbox textarea{display:block;width:100%;border:0;border-top:1px solid var(--line2);background:none;font:inherit;font-size:15px;padding:10px 14px;resize:none;min-height:56px;color:var(--ink)}
 #vcOv .df{padding:8px 14px 12px}
 .b.sm2{padding:8px 14px;font-size:14px;min-height:0}
@@ -3850,7 +3850,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797677725';
+const APP_BUILD='1797681736';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
