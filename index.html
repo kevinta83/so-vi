@@ -653,7 +653,22 @@ main{padding-top:26px;padding-bottom:40px}
 .spw{flex:0 0 66px;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 2px 6px;border-radius:14px;position:relative;cursor:pointer;color:var(--ink2)}
 .spw .n{font-size:11px;line-height:1.25;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 .spw.on{background:var(--brand-t);color:var(--brand);font-weight:600}.spw.on .cth{box-shadow:0 0 0 2px var(--brand)}
-.cth.cash{background:#E6F4EA;font-size:17px}.rpcp{cursor:pointer}.cth.more{background:var(--soft);color:var(--ink2);font-size:18px}
+.cth.cash{background:#E6F4EA;font-size:17px}
+.hsrch{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;margin-left:8px;flex:none;padding:0}
+.hsrch svg{width:20px;height:20px}
+.hero.hc.bk:not(.ioff) .hsrch{visibility:visible;position:absolute;right:22px;top:12px;z-index:7;margin:0}
+.srov{position:fixed;inset:0;background:rgba(8,20,18,.42);z-index:70;display:flex;align-items:flex-end}
+.srov[hidden]{display:none}
+.srsh{background:#fff;width:100%;height:75vh;border-radius:22px 22px 0 0;padding:8px 14px 0;display:flex;flex-direction:column;box-sizing:border-box}
+.srgrab{width:40px;height:5px;border-radius:3px;background:#C9D2D1;margin:0 auto 10px;flex:none}
+.srq{display:flex;gap:8px;align-items:center;flex:none;padding-bottom:10px}
+.srq input{flex:1;min-width:0;border:1.5px solid #00897B;border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;background:#F3F6F6;outline:none}
+.srx{border:0;background:#E6F3F1;color:#00695C;border-radius:12px;padding:10px 12px;font:600 14px Inter,sans-serif;flex:none}
+.srres{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+.sr-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid #EEF2F1;cursor:pointer}
+.sr-r b{font-size:15px;color:#1d2b2a;font-weight:600;display:block}.sr-r small{display:block;color:#7B8A87;font-size:12.5px;margin-top:2px}
+.sr-r em{font-style:normal;font-weight:700;color:#D9480F;font-size:15px;white-space:nowrap}
+.sr-h{font-size:12.5px;color:#5C6B68;font-weight:600;padding:12px 4px 4px}.rpcp{cursor:pointer}.cth.more{background:var(--soft);color:var(--ink2);font-size:18px}
 .spw.more select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .spar{display:flex;align-items:center;gap:10px}.spar .spamt{flex:1;min-width:0}
 .spdn{display:flex;align-items:center;gap:0;background:var(--soft);border-radius:16px;padding:3px;flex:none}
@@ -1960,7 +1975,7 @@ function renderHero(m){
     '<button class="fa" data-act="to-panel"><span class="ic" style="background:#E6EDFF;color:var(--fund)">'+IC.pie+'</span>Phân bổ</button></div></div></div>';
 }
 function renderPageHead_old(title,noMon,compact){
-  if(compact){if(spTab==='book')spEnsureW();return'<header class="hero hc'+(spTab==='book'?' bk':'')+(spInfoOff?' ioff':'')+'"><div class="wrap"><div class="htop"><span class="hct">'+title+'</span>'+renderNav()+'<span class="grow"></span>'+(spTab==='book'?'<button class="hmcc" data-act="sp-mcc" aria-label="Tra MCC">'+IC.search+'MCC</button>':'')+'<span class="sync" id="sync"></span></div>'+(spTab==='book'?spHeadPill()+'<div class="hchips">'+walletChips(spF.w)+'</div>':'')+'</div></header>';}
+  if(compact){if(spTab==='book')spEnsureW();return'<header class="hero hc'+(spTab==='book'?' bk':'')+(spInfoOff?' ioff':'')+'"><div class="wrap"><div class="htop"><span class="hct">'+title+'</span>'+renderNav()+'<span class="grow"></span>'+(spTab==='book'?'<button class="hsrch" data-act="sp-search" aria-label="Tìm giao dịch hoặc tra MCC">'+IC.search+'</button>':'')+'<span class="sync" id="sync"></span></div>'+(spTab==='book'?spHeadPill()+'<div class="hchips">'+walletChips(spF.w)+'</div>':'')+'</div></header>';}
   return'<header class="hero" style="padding-bottom:20px;border-radius:0 0 30px 30px"><div class="wrap"><div class="htop">'+(keys().length&&!noMon?'<select class="mon" data-act="month" aria-label="Chọn tháng">'+monthOpts()+'</select>':'')+renderNav()+
     '<span class="grow"></span><span class="sync" id="sync"></span></div><div class="hv" style="font-size:26px;font-weight:600;margin-top:22px">'+title+'</div></div></header>';
 }
@@ -3852,7 +3867,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797755660';
+const APP_BUILD='1797785978';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
@@ -3975,6 +3990,33 @@ function drawMcc(){const box=$('mccRes');if(!box)return;const q=mccQ.trim();
     else body=r.out.map(x=>'<span class="mr'+(x.how?' cond':'')+'"><b>'+x.rate.toLocaleString('vi-VN')+'%</b> '+esc(x.r.n)+(x.how?' · '+esc(x.how):'')+'</span>').join('')+(r.no||[]).map(x=>'<span class="mr neg">✕ '+esc(x.r.n.split(' (')[0])+': không hoàn'+(x.why?' ('+esc(x.why)+' bị loại trừ)':'')+'</span>').join('');
     return'<div class="mccw'+(r.best>=1?' good':'')+'"><div class="prw"><b>'+esc(w.name)+'</b>'+(r.best>=1?'<span class="cb">'+r.best.toLocaleString('vi-VN')+'%</span>':'')+'</div>'+(rows.find(x=>x.w===w).full?'<span class="sphint ok">✓ Đã hoàn tối đa kỳ này</span>':'')+body+(r.approx?'<span class="sphint">ⓘ MCC ước tính, chưa đối chiếu trang ngân hàng</span>':'')+'</div>';}).join('')+
     '<p class="pnote">Mức % theo mốc hoàn mục tiêu (StepUp tính ở mốc 10tr). Ngân hàng xét theo MCC cửa hàng đăng ký, có thể khác tên cửa hàng.</p>';}
+/* ---- kính lúp: 4 số = tra MCC + giao dịch đúng số tiền (đ hoặc K); chữ/số khác = tìm giao dịch ---- */
+let srQ='';
+function openSearch(){let o=$('srOv');
+  if(!o){o=document.createElement('div');o.id='srOv';o.className='srov';o.hidden=true;
+    o.innerHTML='<div class="srsh" role="dialog" aria-label="Tìm"><div class="srgrab"></div><div class="srq"><input id="srIn" inputmode="search" autocomplete="off" placeholder="Gõ 4 số (MCC, số tiền) hoặc chữ để tìm"><button class="srx" data-srx>Đóng</button></div><div id="srRes" class="srres"></div></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-srx]')){o.hidden=true;return;}
+      const b=e.target.closest('[data-sr-id]');if(!b)return;const id=b.getAttribute('data-sr-id');o.hidden=true;
+      if(findTx(id)){view='spend';setTimeout(()=>spEdit(id),0);}});
+    o.querySelector('#srIn').addEventListener('input',e=>{srQ=e.target.value;drawSearch();});}
+  o.hidden=false;const i=$('srIn');i.value=srQ;drawSearch();setTimeout(()=>{i.focus();},50);}
+function drawSearch(){const box=$('srRes');if(!box)return;const q=srQ.trim();
+  if(!q){box.innerHTML='<p class="sphint">Gõ 4 số để tra MCC và tìm giao dịch đúng số tiền (ví dụ 5812 là 5.812đ hoặc 5.812K). Gõ chữ để tìm theo nội dung, danh mục, ví hoặc thẻ.</p>';return;}
+  let h='';
+  if(/^\d{4}$/.test(q)){
+    h+='<div id="mccRes"></div>';
+    const v1=+q,v2=+q*1000;
+    const hits=allTx().filter(t=>t.t!=='i'&&(+t.a===v1||+t.a===v2)).sort((a,b)=>a.d<b.d?1:-1);
+    box.innerHTML=h;mccQ=q;drawMcc();
+    box.insertAdjacentHTML('beforeend',srRows(hits,'Giao dịch số tiền '+fmt(v1)+'đ hoặc '+fmt(v2)+'đ'));
+    return;}
+  const nq=noAcc(q);
+  const hits=allTx().filter(t=>t.t!=='i'&&(noAcc(t.n||'').includes(nq)||noAcc((spCat(t.c)||{}).n||'').includes(nq)||noAcc((spWallet(t.w)||{}).name||'').includes(nq)||String(t.a).includes(q))).sort((a,b)=>a.d<b.d?1:-1);
+  box.innerHTML=srRows(hits,'Giao dịch khớp "'+q+'"');}
+function srRows(hits,title){const n=hits.length;
+  return'<div class="sr-h">'+esc(title)+' · '+n+' khoản</div>'+(n?hits.slice(0,300).map(t=>{const w=spWallet(t.w),c=spCat(t.c);
+    return'<div class="sr-r" data-sr-id="'+esc(t.i)+'"><div><b>'+esc(t.n||c.n)+'</b><small>'+ddmm(t.d)+' · '+esc(c.n)+' · '+esc(w?w.name:'')+'</small></div><em>'+fmt(+t.a)+'đ</em></div>';}).join(''):'<p class="sphint">Không có giao dịch nào.</p>');}
 function mccSources(){const seen={};return'<div class="mccsrc"><b>Thể lệ đã lưu</b>'+spWallets().map(w=>{const c=spCardCfg(w.id);if(!c||!c.preset||seen[c.preset])return'';seen[c.preset]=1;const D=SP_MCC[c.preset]||{},P=SP_PRESETS[c.preset];
   return'<details><summary>'+esc(P?P.label:w.name)+'</summary><p>'+esc(c.note||'')+'</p>'+(D.src?'<p class="sphint">Nguồn: '+(D.url&&/^https:\/\//.test(D.url)?'<a href="'+esc(D.url)+'" target="_blank" rel="noopener">'+esc(D.src)+'</a>':esc(D.src))+'</p>':'')+'</details>';}).join('')+'</div>';}
 document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('#spBody [data-rf=on]')&&spEd&&spEd.c){readSpCfg();drawSpCfg();}});
@@ -3995,6 +4037,7 @@ async function spClick2(a,b){switch(a){
   case'sp-qdel':spQ.items.splice(+b.getAttribute('data-i'),1);drawQuick();return true;
   case'sp-qedit':spQEdit(+b.getAttribute('data-i'));return true;
   case'sp-mcc':openMcc();return true;
+  case'sp-search':openSearch();return true;
   case'sp-card':if(b.hasAttribute('data-go'))spTab='cards';return false;
   case'sp-report':view='spend';spTab='report';spCard=null;render();window.scrollTo(0,0);return true;
   }return false;}
@@ -4152,7 +4195,7 @@ function renderPageHead(title,noMon,compact){if(!(compact&&spTab==='report'))ret
   const chip=id=>{const on=id==='all'?!RP.sel.length:RP.sel.includes(id);const w=id==='all'?null:spWallet(id);
     return'<button class="spw'+(on?' on':'')+'" data-act="rp-w" data-id="'+id+'">'+(id==='all'?'<span class="cth cash rpall" aria-hidden="true">Σ</span>':id==='cash'?'<span class="cth cash" aria-hidden="true">💵</span>':cardThumb(w))+(on&&id!=='all'?'<span class="rpck">✓</span>':'')+'<span class="n">'+esc(id==='all'?'Tất cả ví':id==='cash'?'Tiền mặt':shortW(w.name))+'</span></button>';};
   const modes=[['week','Tuần'],['month','Tháng']].concat(rpHasCard()?[['stmt','Kỳ sao kê']]:[]).concat([['year','Năm'],['all','Tất cả'],['custom','Tùy chỉnh']]);
-  return'<header class="hero hc bk ioff rph2"><div class="wrap"><div class="htop"><span class="hct">Báo cáo chi tiêu</span>'+renderNav()+'<span class="grow"></span><span class="sync" id="sync"></span></div><div class="hchips"><div class="spwwrap"><div class="spwc">'+ids.map(chip).join('')+'</div></div></div>'+
+  return'<header class="hero hc bk ioff rph2"><div class="wrap"><div class="htop"><span class="hct">Báo cáo chi tiêu</span>'+renderNav()+'<span class="grow"></span><button class="hsrch" data-act="sp-search" aria-label="Tìm giao dịch hoặc tra MCC">'+IC.search+'</button><span class="sync" id="sync"></span></div><div class="hchips"><div class="spwwrap"><div class="spwc">'+ids.map(chip).join('')+'</div></div></div>'+
    '<div class="rpper">'+(RP.mode==='custom'?(()=>{const p=rpPeriod();return'<div class="rpnav rpcus"><label class="rpd"><b>'+ddmm(p.from)+'/'+p.from.slice(2,4)+'</b><input type="date" data-rp="from" value="'+p.from+'" aria-label="Từ ngày"></label><span>–</span><label class="rpd"><b>'+ddmm(p.to)+'/'+p.to.slice(2,4)+'</b><input type="date" data-rp="to" value="'+p.to+'" aria-label="Đến ngày"></label></div>';})():RP.mode==='all'?'<div class="rpnav"><b>Tất cả</b></div>':'<div class="rpnav"><button data-act="rp-off" data-d="-1" aria-label="Trước">‹</button><b>'+rpLabel()+'</b><button data-act="rp-off" data-d="1" aria-label="Sau">›</button></div>')+'<div class="rpmode"><button data-act="rp-menu">'+modes.find(m=>m[0]===RP.mode)[1]+' <span>▾</span></button>'+(RP.menu?'<div class="rpmenu">'+modes.map(m=>'<button class="'+(m[0]===RP.mode?'on':'')+'" data-act="rp-mode" data-m="'+m[0]+'">'+m[1]+'</button>').join('')+'</div>':'')+'</div></div></div></header>';}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="rp-"]');if(!b)return;e.stopPropagation();e.preventDefault();const a=b.getAttribute('data-act');
   if(a==='rp-w'){const id=b.getAttribute('data-id');if(id==='all')RP.sel=[];else RP.sel=RP.sel.includes(id)?RP.sel.filter(x=>x!==id):RP.sel.concat(id);if(!rpHasCard()&&RP.mode==='stmt')RP.mode='month';}
