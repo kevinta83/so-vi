@@ -668,7 +668,7 @@ main{padding-top:26px;padding-bottom:40px}
 .sr-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid #EEF2F1;cursor:pointer}
 .sr-r b{font-size:15px;color:#1d2b2a;font-weight:600;display:block}.sr-r small{display:block;color:#7B8A87;font-size:12.5px;margin-top:2px}
 .sr-r em{font-style:normal;font-weight:700;color:#D9480F;font-size:15px;white-space:nowrap}
-.sr-h{font-size:12.5px;color:#5C6B68;font-weight:600;padding:12px 4px 4px}.rpcp{cursor:pointer}.cth.more{background:var(--soft);color:var(--ink2);font-size:18px}
+.sr-h{font-size:12.5px;color:#5C6B68;font-weight:600;padding:12px 4px 4px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px}.sr-avg{font-style:normal;color:#00695C;font-weight:700;white-space:nowrap;font-size:13px}.rpcp{cursor:pointer}.cth.more{background:var(--soft);color:var(--ink2);font-size:18px}
 .spw.more select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .spar{display:flex;align-items:center;gap:10px}.spar .spamt{flex:1;min-width:0}
 .spdn{display:flex;align-items:center;gap:0;background:var(--soft);border-radius:16px;padding:3px;flex:none}
@@ -3867,7 +3867,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797785978';
+const APP_BUILD='1797787253';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
@@ -4009,13 +4009,14 @@ function drawSearch(){const box=$('srRes');if(!box)return;const q=srQ.trim();
     const v1=+q,v2=+q*1000;
     const hits=allTx().filter(t=>t.t!=='i'&&(+t.a===v1||+t.a===v2)).sort((a,b)=>a.d<b.d?1:-1);
     box.innerHTML=h;mccQ=q;drawMcc();
-    box.insertAdjacentHTML('beforeend',srRows(hits,'Giao dịch số tiền '+fmt(v1)+'đ hoặc '+fmt(v2)+'đ'));
+    box.insertAdjacentHTML('beforeend',srRows(hits,'Giao dịch số tiền '+fmt(v1)+'đ hoặc '+fmt(v2)+'đ',true));
     return;}
   const nq=noAcc(q);
   const hits=allTx().filter(t=>t.t!=='i'&&(noAcc(t.n||'').includes(nq)||noAcc((spCat(t.c)||{}).n||'').includes(nq)||noAcc((spWallet(t.w)||{}).name||'').includes(nq)||String(t.a).includes(q))).sort((a,b)=>a.d<b.d?1:-1);
-  box.innerHTML=srRows(hits,'Giao dịch khớp "'+q+'"');}
-function srRows(hits,title){const n=hits.length;
-  return'<div class="sr-h">'+esc(title)+' · '+n+' khoản</div>'+(n?hits.slice(0,300).map(t=>{const w=spWallet(t.w),c=spCat(t.c);
+  box.innerHTML=srRows(hits,'Giao dịch khớp "'+q+'"',true);}
+function srAvg(hits){if(!hits.length)return'';const tot=hits.reduce((s,t)=>s+(+t.a||0),0);const ms=hits.map(t=>String(t.d).slice(0,7)).sort();const[y1,m1]=ms[0].split('-').map(Number),[y2,m2]=ms[ms.length-1].split('-').map(Number);const k=(y2-y1)*12+(m2-m1)+1;return'<em class="sr-avg">TB '+fmt(Math.round(tot/k))+'đ/tháng · '+k+' tháng</em>';}
+function srRows(hits,title,avg){const n=hits.length;
+  return'<div class="sr-h"><span>'+esc(title)+' · '+n+' khoản</span>'+(avg?srAvg(hits):'')+'</div>'+(n?hits.slice(0,300).map(t=>{const w=spWallet(t.w),c=spCat(t.c);
     return'<div class="sr-r" data-sr-id="'+esc(t.i)+'"><div><b>'+esc(t.n||c.n)+'</b><small>'+ddmm(t.d)+' · '+esc(c.n)+' · '+esc(w?w.name:'')+'</small></div><em>'+fmt(+t.a)+'đ</em></div>';}).join(''):'<p class="sphint">Không có giao dịch nào.</p>');}
 function mccSources(){const seen={};return'<div class="mccsrc"><b>Thể lệ đã lưu</b>'+spWallets().map(w=>{const c=spCardCfg(w.id);if(!c||!c.preset||seen[c.preset])return'';seen[c.preset]=1;const D=SP_MCC[c.preset]||{},P=SP_PRESETS[c.preset];
   return'<details><summary>'+esc(P?P.label:w.name)+'</summary><p>'+esc(c.note||'')+'</p>'+(D.src?'<p class="sphint">Nguồn: '+(D.url&&/^https:\/\//.test(D.url)?'<a href="'+esc(D.url)+'" target="_blank" rel="noopener">'+esc(D.src)+'</a>':esc(D.src))+'</p>':'')+'</details>';}).join('')+'</div>';}
