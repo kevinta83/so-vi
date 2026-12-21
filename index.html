@@ -3497,7 +3497,7 @@ async function spClick(a,b){
   case'sp-bt-step':{const cur=spF.b||addDaysISO(spF.d,1);spF.b=addDaysISO(cur,+b.getAttribute('data-d'));render();return true;}
   case'sp-ex':{spF.ex=!spF.ex;render();return true;}
   case'sp-bt':{const n=+b.getAttribute('data-n');spF.b=addDaysISO(spF.d,n);render();return true;}
-  case'sp-ref':{const n=addMonths(refISO(),+b.getAttribute('data-d'));spRefD=n===todayISO()?'':n;}render();return true;
+  case'sp-ref':{const n=addMonths(refISO(),+b.getAttribute('data-d'),+todayISO().slice(8));spRefD=n===todayISO()?'':n;}render();return true;
   case'sp-note':{await spNoteDlg(b.getAttribute('data-id'));return true;}
   case'sp-card':spCard=b.getAttribute('data-id');render();window.scrollTo(0,0);return true;
   case'sp-back':spCard=null;render();return true;
@@ -3868,7 +3868,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797849521';
+const APP_BUILD='1797851512';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
