@@ -1280,7 +1280,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .hchips .spw .cth:not(.more){width:51px;height:32px}
 /* màn thẻ: khối chi tiêu riêng, nền kem */
 .spzh{display:flex;justify-content:space-between;align-items:center;margin:16px 0 0;background:#00897B;color:#fff;border-radius:14px 14px 0 0;padding:10px 16px;font-size:14px;font-weight:700}
-.spzh span{font-weight:500;font-size:12px;opacity:.92}.spzr{display:flex;align-items:center;gap:8px}.spord{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:8px;padding:4px 8px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
+.spzh span{font-weight:500;font-size:12px;opacity:.92}.spzr{display:flex;align-items:center;gap:8px}.spck{width:30px;padding:4px 0;text-align:center;font-size:14px}.spck.on{background:#fff;color:#00695C}.spsw .rcb{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:24px;height:24px;box-sizing:border-box;border-radius:50%;border:2px solid #9AA8A5;background:#fff;color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700;z-index:2;cursor:pointer}.spsw .rcb.on{background:#00897B;border-color:#00897B}.spsw .sptx.rcon{padding-right:56px!important}.spord{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:8px;padding:4px 8px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
 .spzb{background:#FAF1DE;border-radius:0 0 16px 16px;padding:2px 0 6px;overflow:hidden}
 .spzb .spday.rpday{margin:0;padding:10px 14px 4px}
 .spzb .spday.rpday b{color:#556;font-size:13px}.spzb .spday.rpday span{color:#6b6657}
@@ -3212,8 +3212,8 @@ function fmtPct(r){const a=(Array.isArray(r.r)?r.r:[r.r]).map(x=>String(+x||0).r
 function spTxRow(t,showCard){const c=spCat(t.c),w=spWallet(t.w),cb=txCb(t),inc=t.t==='i';
   const sub=showCard===false?'<span>'+esc(c.n)+'</span>':(w?(w.kind==='cash'?'<i class="cth cash">💵</i>':cardThumb(w))+esc(w.id==='cash'?'Tiền mặt':shortW(w.name)):'');
   return'<div class="spsw" data-id="'+t.i+'"><div class="spswa"><button type="button" class="dup" data-act="sp-dup" data-id="'+t.i+'">'+IC.copy+'<span>Nhân bản</span></button><button type="button" class="rm" data-act="sp-rm" data-id="'+t.i+'">'+IC.trash+'<span>Xóa</span></button></div>'+
-    '<button type="button" class="sptx rptx'+(spF.id===t.i?' ed':'')+(spNew[t.i]?' new':'')+'" data-act="sp-edit" data-id="'+t.i+'"><span class="ic">'+catE(c.e)+'</span><span class="mid"><b>'+esc(t.n||c.n)+'</b><span>'+sub+'</span></span>'+
-    '<span class="v"><b'+(inc?' class="pos"':'')+'>'+(inc?'+':'')+fmt(+t.a)+'đ</b>'+(cb?'<em>Hoàn '+fmt(cb)+'đ</em>':'')+'</span></button></div>';}
+    '<button type="button" class="sptx rptx'+(spF.id===t.i?' ed':'')+(spNew[t.i]?' new':'')+(spChk&&showCard===false?' rcon':'')+'" data-act="sp-edit" data-id="'+t.i+'"><span class="ic">'+catE(c.e)+'</span><span class="mid"><b>'+esc(t.n||c.n)+'</b><span>'+sub+'</span></span>'+
+    '<span class="v"><b'+(inc?' class="pos"':'')+'>'+(inc?'+':'')+fmt(+t.a)+'đ</b>'+(cb?'<em>Hoàn '+fmt(cb)+'đ</em>':'')+'</span></button>'+(spChk&&showCard===false?'<span class="rcb'+(t.rc?' on':'')+'" data-act="sp-rec" data-id="'+t.i+'" role="checkbox" aria-checked="'+(t.rc?'true':'false')+'" aria-label="Đã đối chiếu sao kê">'+(t.rc?'✓':'')+'</span>':'')+'</div>';}
 function spList(ts,showCard,ord){const by={},O=ord||'new';ts.forEach(t=>(by[t.d]=by[t.d]||[]).push(t));
   const dk=Object.keys(by).sort();if(O==='new')dk.reverse();
   return dk.map(d=>{const L=by[d],out=L.filter(t=>t.t!=='i'),tot=out.reduce((s,t)=>s+(+t.a||0),0);
@@ -3276,7 +3276,7 @@ function renderCardDetail(id){const w=spWallet(id);if(!w){spCard=null;return ren
         return'<div class="spr2'+(x.spent?'':' z')+'"><span class="ri" aria-hidden="true">'+ruleIcon(x.r)+'</span><span class="rn"><b>'+esc(x.r.n.split(' (')[0])+'</b> <i>'+pct+'</i></span><span class="rs">'+(x.spent?'chi '+KS(x.spent):'')+'</span><b class="ra">'+(x.cb?'+'+fmt(x.cb)+'đ':'0đ')+(cp?'<small>/'+KS(cp)+'</small>':'')+'</b>'+(cp&&x.cb?'<span class="rb">'+bar(x.cb,cp)+'</span>':'')+'</div>';}).join('')+'</div></div>';
 }
   const zo=ts.filter(t=>t.t!=='i'),zt=zo.reduce((a,t)=>a+(+t.a||0),0);
-  return h+(ts.length?'<div class="spzh">Chi tiêu trong kỳ<div class="spzr"><span>'+zo.length+' khoản · '+fmt(zt)+'đ</span><button class="spord" data-act="sp-ord" aria-label="Đổi thứ tự chi tiêu" title="Đổi thứ tự">'+(spOrd==='new'?'↓ Mới nhất':'↑ Cũ nhất')+'</button></div></div><div class="spzb">'+spList(ts,false,spOrd)+'</div>':'<p class="empty" style="padding:10px 4px">Chưa có giao dịch nào trong kỳ này.</p>');}
+  return h+(ts.length?'<div class="spzh">Chi tiêu trong kỳ<div class="spzr"><span>'+zo.length+' khoản · '+fmt(zt)+'đ</span><button class="spord spck" data-act="sp-ord" aria-label="Đổi thứ tự chi tiêu" title="'+(spOrd==='new'?'Mới nhất lên trên':'Cũ nhất lên trên')+'">'+(spOrd==='new'?'↓':'↑')+'</button><button class="spord spck'+(spChk?' on':'')+'" data-act="sp-recmode" aria-pressed="'+spChk+'" aria-label="Đánh dấu đối chiếu sao kê" title="Đối chiếu sao kê">✓</button></div></div><div class="spzb">'+spList(ts,false,spOrd)+'</div>':'<p class="empty" style="padding:10px 4px">Chưa có giao dịch nào trong kỳ này.</p>');}
 function renderReport_old(){const ts=spMonthTx(),ex=ts.filter(t=>t.t!=='i'),tot=ex.reduce((s,t)=>s+(+t.a||0),0),by={};
   ex.forEach(t=>by[t.c]=(by[t.c]||0)+(+t.a||0));const cats=Object.keys(by).sort((a,b)=>by[b]-by[a]),max=cats.length?by[cats[0]]:0;
   const days=lastDayOf(+spMonth.slice(0,4),+spMonth.slice(5)-1),dv=[];for(let i=1;i<=days;i++)dv.push(0);ex.forEach(t=>dv[+t.d.slice(8)-1]+=+t.a||0);const dm=Math.max(...dv,1);
@@ -3868,7 +3868,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797840126';
+const APP_BUILD='1797849203';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
@@ -3992,7 +3992,7 @@ function drawMcc(){const box=$('mccRes');if(!box)return;const q=mccQ.trim();
     return'<div class="mccw'+(r.best>=1?' good':'')+'"><div class="prw"><b>'+esc(w.name)+'</b>'+(r.best>=1?'<span class="cb">'+r.best.toLocaleString('vi-VN')+'%</span>':'')+'</div>'+(rows.find(x=>x.w===w).full?'<span class="sphint ok">✓ Đã hoàn tối đa kỳ này</span>':'')+body+(r.approx?'<span class="sphint">ⓘ MCC ước tính, chưa đối chiếu trang ngân hàng</span>':'')+'</div>';}).join('')+
     '<p class="pnote">Mức % theo mốc hoàn mục tiêu (StepUp tính ở mốc 10tr). Ngân hàng xét theo MCC cửa hàng đăng ký, có thể khác tên cửa hàng.</p>';}
 /* ---- kính lúp: 4 số = tra MCC + giao dịch đúng số tiền (đ hoặc K); chữ/số khác = tìm giao dịch ---- */
-let srQ='',spOrd='new';
+let srQ='',spOrd='new',spChk=false;
 function openSearch(){let o=$('srOv');
   if(!o){o=document.createElement('div');o.id='srOv';o.className='srov';o.hidden=true;
     o.innerHTML='<div class="srsh" role="dialog" aria-label="Tìm"><div class="srgrab"></div><div class="srq"><input id="srIn" inputmode="search" autocomplete="off" placeholder="Gõ 4 số (MCC, số tiền) hoặc chữ để tìm"><button class="srx" data-srx>Đóng</button></div><div id="srRes" class="srres"></div></div>';
@@ -4040,6 +4040,8 @@ async function spClick2(a,b){switch(a){
   case'sp-qedit':spQEdit(+b.getAttribute('data-i'));return true;
   case'sp-mcc':openMcc();return true;
   case'sp-search':openSearch();return true;
+  case'sp-recmode':{const y=window.scrollY;spChk=!spChk;render();window.scrollTo(0,y);return true;}
+  case'sp-rec':{const f=findTx(b.getAttribute('data-id'));if(f){f.t.rc=!f.t.rc;touchTx(f.k);}{const y=window.scrollY;render();window.scrollTo(0,y);}return true;}
   case'sp-ord':{const y=window.scrollY;spOrd=spOrd==='new'?'old':'new';render();window.scrollTo(0,y);return true;}
   case'sp-card':if(b.hasAttribute('data-go'))spTab='cards';return false;
   case'sp-report':view='spend';spTab='report';spCard=null;render();window.scrollTo(0,0);return true;
