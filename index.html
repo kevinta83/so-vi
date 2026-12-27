@@ -3653,7 +3653,13 @@ function spTagRule(it){const c=spCardCfg(it.w);if(!c||it.t==='i'||!it.n)return n
 function spPickRule(it,e){const c=spCardCfg(it.w);it.k='';if(!c||it.t==='i')return;{const tr=spTagRule(it);if(tr){it.k=tr.id;return;}}
   if(e&&e.k&&e.k[it.w]&&c.rules.some(r=>r.id===e.k[it.w])){it.k=e.k[it.w];return;}
   const r=autoRule(c,it.c,tagsOf(it.n));if(r)it.k=r.id;}
-function spSplit(text){return String(text||'').normalize('NFC').split(/\s*(?:[;\n]|,(?=\s*[^\d\s])|\s(?:và|va|với lại|rồi)\s)\s*/i).map(x=>x.trim()).filter(Boolean).flatMap(splitByAmt);}
+/* Dấu phẩy chỉ ngắt giao dịch khi đứng ngay sau số tiền (50K,) hoặc sau tên thẻ (mdigi,); còn lại là dấu phẩy thường trong ghi chú */
+function spCommaCuts(text){const parts=[];let st=0;
+  for(let i=0;i<text.length;i++){if(text[i]!==',')continue;const pre=text.slice(st,i);const afterAmt=/\d\s*(?:[kK]|tr|triệu|nghìn|ngàn|đ|đồng|d)?\s*$/i.test(pre);
+    const w=walletOfText(noAcc(pre));const afterCard=!!(w&&w.hit&&noAcc(pre).trimEnd().endsWith(noAcc(String(w.hit)).trim()));
+    if(afterAmt||afterCard){parts.push(pre);st=i+1;}}
+  parts.push(text.slice(st));return parts;}
+function spSplit(text){return spCommaCuts(String(text||'').normalize('NFC')).flatMap(c=>c.split(/\s*(?:[;\n]|\s(?:và|va|với lại|rồi)\s)\s*/i)).map(x=>x.trim()).filter(Boolean).flatMap(splitByAmt);}
 /* "Bánh mì Hậu 10K Phở bò 40K Bánh bao 16K" -> 3 khoản: cắt sau mỗi số tiền rõ ràng (có đơn vị hoặc có dấu chấm nghìn), tên thẻ/ngày ngay sau số tiền thuộc khoản trước */
 const SP_AFTER=/^\s*(?:(?:the|bang|qua)\s+)?(?:step ?up|xtep ?up|m ?digi|amex|sacom(?:bank)?|spark|tcb|techcom(?:bank)?|vib|max ?card|max|uob|prvi|prime|visa online|msb online|msb visa|tien mat)\b/;
 function splitByAmt(s){const q=noAcc(s);if(q.length!==s.length)return[s];
@@ -3869,7 +3875,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1797855716';
+const APP_BUILD='1798345715';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
