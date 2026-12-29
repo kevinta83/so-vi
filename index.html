@@ -593,6 +593,11 @@ main{padding-top:26px;padding-bottom:40px}
 .spcard .sv{grid-area:s;font-size:13.5px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
 .spcard .pd{grid-area:p;font-size:12px;color:var(--ink3)}
 .spcard>.cb{grid-area:c;font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.spcard.hasE{grid-template-areas:"t n s" "t p u" "t h c"!important}.spcard.hasE .hint1{grid-column:2/3!important;min-width:0;overflow:hidden}.spcard>.cb.nok{color:#7C8785!important}
+.spcard .tube{grid-area:u;justify-self:end;align-self:center;position:relative;width:88px;height:11.7px;border-radius:6px;overflow:hidden;background:linear-gradient(#C9D1CF 0,#F4F7F6 30%,#FFF 45%,#DDE3E1 75%,#B9C3C0 100%);box-shadow:inset 0 0 0 1px rgba(60,80,75,.22),0 2px 3px rgba(0,0,0,.18)}
+.spcard .tube i{position:absolute;left:0;top:0;bottom:0;min-width:7px;border-radius:6px;background:linear-gradient(#0F8F4A 0,#4FE08A 28%,#B8F7CF 40%,#27BE66 66%,#0B6E39 100%)}
+.spcard .tube.nok i{background:linear-gradient(#6E7A78 0,#B4BEBC 28%,#E4EAE9 40%,#97A3A1 66%,#5C6765 100%)}
+.spcard .tube::after{content:"";position:absolute;left:5px;right:5px;top:2px;height:2.5px;border-radius:2px;background:rgba(255,255,255,.55)}
 .spcard .hint1{grid-area:h;grid-column:2/-1!important;display:block;overflow:hidden;white-space:nowrap;font-size:12px!important;line-height:1.35!important;margin-top:1px}
 .spcard .hint1>span{display:inline-block}
 .spcard .hint1.mq>span{animation:spmq linear infinite;padding-right:12px}
@@ -3167,17 +3172,17 @@ function ruleOf(c,t){if(t.k==='-')return null;return(t.k&&c.rules.find(r=>r.id==
 const cbMemo={};
 function cbCalc(wid,p){const key=wid+'|'+p.from+'|'+p.to;if(cbMemo[key])return cbMemo[key];
   const c=spCardCfg(wid),txs=allTx().filter(t=>t.w===wid&&t.t!=='i'&&bookOf(t)>=p.from&&bookOf(t)<=p.to).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
-  const spend=txs.reduce((s,t)=>s+(+t.a||0),0),o={p,spend,n:txs.length,tier:0,total:0,cap:0,rules:[],tx:{},ok:true,why:'',has:!!(c&&c.rules.length)};
+  const spend=txs.reduce((s,t)=>s+(+t.a||0),0),o={p,spend,n:txs.length,tier:0,total:0,est:0,cap:0,rules:[],tx:{},ok:true,why:'',has:!!(c&&c.rules.length)};
   if(!o.has)return cbMemo[key]=o;
   (c.tiers||[]).forEach((th,i)=>{if(spend>=+th)o.tier=i;});o.cap=+c.cap||0;
   if(+c.minSpend&&spend<+c.minSpend){o.ok=false;o.why='Cần chi tối thiểu '+fmt(+c.minSpend)+'đ, còn thiếu '+fmt(+c.minSpend-spend)+'đ';}
   if(+c.minTx&&txs.length<+c.minTx){o.ok=false;o.why='Cần ít nhất '+(+c.minTx)+' giao dịch, mới có '+txs.length;}
-  const R={};c.rules.forEach(r=>R[r.id]={r,spent:0,cb:0,raw:0,rate:rateAt(r,o.tier),cap:capAt(r,o.tier)});
+  const R={};c.rules.forEach(r=>R[r.id]={r,spent:0,cb:0,e:0,raw:0,rate:rateAt(r,o.tier),cap:capAt(r,o.tier)});
   let used=0;
   txs.forEach(t=>{if(t.ex){o.tx[t.i]=0;return;}const r=ruleOf(c,t);if(!r){o.tx[t.i]=0;return;}const x=R[r.id];x.spent+=+t.a||0;
     let v=has(t.cb)?Math.max(0,+t.cb||0):(+t.a||0)*x.rate/100;x.raw+=v;
-    if(x.cap)v=Math.min(v,Math.max(0,x.cap-x.cb));if(o.cap&&!r.free)v=Math.min(v,Math.max(0,o.cap-used));
-    v=o.ok?Math.round(v):0;x.cb+=v;if(!r.free)used+=v;o.total+=v;o.tx[t.i]=v;});
+    if(x.cap)v=Math.min(v,Math.max(0,x.cap-x.e));if(o.cap&&!r.free)v=Math.min(v,Math.max(0,o.cap-used));
+    v=Math.round(v);x.e+=v;if(!r.free)used+=v;o.est+=v;if(!o.ok)v=0;x.cb+=v;o.total+=v;o.tx[t.i]=v;});
   o.rules=c.rules.map(r=>R[r.id]);return cbMemo[key]=o;}
 /* ngày bút toán (t.b) quyết định kỳ sao kê của thẻ; không có thì dùng ngày giao dịch */
 function bookOf(t){return t.b||(t.w&&t.w!=='cash'?addDaysISO(t.d,1):t.d);}
@@ -3247,7 +3252,8 @@ function renderCards(){
   const ref=refISO(),ws=spWallets().filter(w=>w.kind!=='cash');
   const it=ws.map(w=>{const p=periodOf(w.id,ref),o=cbCalc(w.id,p),h=cbHints(w.id,o);return{w,p,o,h,g:spGrp(w.id)};});
   const row=({w,p,o,h})=>{const rm=cardRem(w.id,w.name),br=rm||(o.has?briefOf(h):'Chưa thiết lập hoàn tiền');
-    return'<button class="spcard'+(h.done?' full':'')+'" data-act="sp-card" data-id="'+esc(w.id)+'">'+cardThumb(w)+'<b class="cn">'+esc(wFull(w))+'</b><b class="sv neg">'+fmt(o.spend)+'đ</b><span class="pd">'+prd(p)+'</span>'+(o.has?'<span class="cb">+'+fmt(o.total)+'đ</span>':'<span></span>')+
+    const ev=o.ok?o.total:o.est,mx=ev>0?cardMaxCb(w.id,o):0,g=o.ok?'':' nok';
+    return'<button class="spcard'+(h.done?' full':'')+(mx?' hasE':'')+'" data-act="sp-card" data-id="'+esc(w.id)+'">'+cardThumb(w)+'<b class="cn">'+esc(wFull(w))+'</b><b class="sv neg">'+fmt(o.spend)+'đ</b><span class="pd">'+prd(p)+'</span>'+(mx?'<span class="tube'+g+'" role="img" aria-label="'+(o.ok?'Tiền hoàn ':'Hoàn dự kiến ')+fmt(ev)+' trên '+fmt(mx)+'đ"><i style="width:'+Math.min(100,ev/mx*100).toFixed(1)+'%"></i></span>':'')+(o.has?'<span class="cb'+(ev>0?g:'')+'">+'+fmt(ev)+'đ</span>':'<span></span>')+
       (br?'<span class="hint1'+(rm?' rem':h.done?' ok':o.has?'':' mut')+'"><span>'+(h.done&&!rm?'✓ ':'')+esc(br)+'</span></span>':'')+'</button>';};
   const sm=spSortMode(),base=(a,b)=>(a.g-b.g)||(a.h.done-b.h.done)||(a.p.to<b.p.to?-1:a.p.to>b.p.to?1:0);
   it.forEach(x=>{x.mx=cardMaxCb(x.w.id,x.o);x.rt=cardTopRate(x.w.id,x.o);});
@@ -3875,7 +3881,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798345715';
+const APP_BUILD='1798530684';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
