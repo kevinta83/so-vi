@@ -1299,7 +1299,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .ub .addb span{background:#fff;border:1px solid #D5E0DD;border-radius:9px;padding:11px 12px;font-size:14.5px;color:#6B7774}.ub .addb .jb{border:0;color:#fff;background:#00897B;text-align:center;padding:12px;font-size:15px}
 .ub button,.ubd button,.ubhd .ubk,.ubhd .ubgr{font:inherit;border:0;background:none;color:inherit;padding:0;text-align:left;cursor:pointer}
 .ub,.ubd{max-width:720px;margin:0 auto;min-height:calc(100vh - 130px);box-sizing:border-box}.ub .empty,.ubd .empty{padding:26px 16px}
-.ubhd .srchb.ubsb{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.18);margin-right:8px}.ubhd .srchb.ubsb.on{background:#fff;color:#00796B}.ubhd .srchrow{padding:8px 0 10px}.ubhd .srchrow input{font-size:16px}
+.ubhd .srchb.ubsb{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.18);margin-right:-6px}.ubhd .srchb.ubsb.on{background:#fff;color:#00796B}.ubhd .srchrow{padding:8px 0 10px}.ubhd .srchrow input{font-size:16px}
 .ubhd .ubk{width:36px;height:40px;margin-left:-8px;display:grid;place-items:center;color:#fff}.ubhd .ubgr{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;color:#fff}
 .ub .st span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ub .st button{margin-left:auto;color:#00796B;font-weight:600;flex:none;min-height:32px}.ub .st button:disabled{opacity:.45}.ub .st.run i{background:#F2994A}.ub .st.er i{background:#C2383D}.ub .st.er span{white-space:normal}
 .ubc{overflow-x:auto;scrollbar-width:none}.ubc::-webkit-scrollbar{display:none}.ub .ubc button{flex:none;font-size:13.5px;padding:7px 13px;border-radius:10px;background:#EEF3F2;color:#3C4C48;font-weight:500}.ub .ubc button.on{background:#00897B;color:#fff;font-weight:600}
@@ -4172,7 +4172,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798647611';
+const APP_BUILD='1798650012';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
@@ -4521,7 +4521,8 @@ document.addEventListener('touchstart',e=>{const t=e.touches[0];ok=e.touches.len
 document.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);if(dx<70||dy>60)return;
   if(!$('spOv').hidden&&$('spOv').classList.contains('secfg')){closeSp();return;}
   if(view==='spend'&&spTab==='cards'&&spCard){spCard=null;render();scrollTo(0,0);return;}
-  if(view==='spend'&&spTab==='report'&&RP.cat){RP.cat=null;render();}},{passive:true});})();
+  if(view==='spend'&&spTab==='report'&&RP.cat){RP.cat=null;render();}
+  if(view==='ub'){const bk=ubS&&ubS.k==='d'?null:null;if(ubS){ubS=null;ubOpen=null;render();scrollTo(0,ubY);}else if(ubFo){ubFo=false;ubFq='';render();}else if(ubT==='t'){ubT='p';render();}else if(ubOpen){ubOpen=null;render();}}},{passive:true});})();
 
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='seRemD'){const o=document.querySelector('.serem');if(o)o.classList.toggle('off',+e.target.value<0);}});
 
