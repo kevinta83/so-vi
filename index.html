@@ -1335,7 +1335,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .ub .ubdel{text-align:center;justify-content:center;position:absolute;right:0;top:0;bottom:0;width:96px;border:0;margin:0;background:#E5484D;color:#fff;font-size:15px;font-weight:700;font-family:inherit;z-index:0;cursor:pointer}
 .ubd .hd.hdj{grid-template-columns:42px minmax(0,1fr)}.ubd .hd.hdj h2{overflow-wrap:anywhere}.ubd .ubjn{display:block;width:100%;text-align:center;margin:0 0 14px;min-height:46px}
 .ubd .ubjn{align-self:end;border:0;border-radius:11px;background:#00897B;color:#fff;font:inherit;font-weight:700;font-size:14.5px;min-height:38px;padding:0 14px;white-space:nowrap;box-shadow:0 3px 0 #005F56}
-.ubd .ubjn.o{background:#EEF6F4;color:#00796B;box-shadow:none}
+.ubd .ubjn.o{background:#EEF6F4;color:#00796B;box-shadow:none}.ubd .ubrow{display:flex;gap:10px;align-items:stretch}.ubd .ubrow .ubjn{flex:1;min-width:0;width:auto;margin:0 0 14px}.ubd .ubrow .ubjn.o{flex:0 0 34%;border:1.5px solid #B9D8D2;box-shadow:none}
 .ubd .lk3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:18px}
 .ubd .lk3 a{display:flex;align-items:center;justify-content:center;min-height:50px;padding:6px 8px;border-radius:14px;text-decoration:none;font-weight:700;font-size:15px;color:#fff;text-align:center;background:linear-gradient(180deg,#26B5A5,#00897B);box-shadow:0 5px 0 #005F56,0 9px 14px rgba(0,77,69,.35),inset 0 1px 0 rgba(255,255,255,.45);text-shadow:0 1px 1px rgba(0,0,0,.25)}
 .ubd .lk3 a.pdf{background:linear-gradient(180deg,#FF9F45,#EF6C00);box-shadow:0 5px 0 #B34F00,0 9px 14px rgba(179,79,0,.35),inset 0 1px 0 rgba(255,255,255,.45)}
@@ -3123,7 +3123,7 @@ function renderUbDetail(id){const it=ubFind(id);if(!it)return ubSub('Chi tiết'
   const cs=it.kind==='the'?ubCards(it):[],li=a=>(a||[]).map(x=>'<li>'+esc(x)+'</li>').join(''),b=ubBtn(it),notes=(it.notes||[]).slice();
   if(it.net)notes.unshift('Chỉ áp dụng thẻ '+it.net[0].toUpperCase()+it.net.slice(1)+'. Kiểm tra logo trên thẻ trước khi dùng.');if(it.invite)notes.unshift('Chỉ dành cho khách được ngân hàng mời. Không thấy lời mời thì bỏ qua.');
   const q=ubQ&&ubQ.id===id?ubQ:null,old=!!it.body&&!it.man&&(+it.v||1)<2;/* old: AI đọc cách cũ, chỉ hiện nội dung gốc */
-  return ubSub('Chi tiết')+'<main class="ubd"><div class="hd hdj">'+ubLogo(it.b)+'<div><h2>'+esc(it.t)+'</h2><small>'+(cs.length?'Dùng thẻ '+esc(cs.map(w=>shortW(w.name)).join(', '))+' · ':'')+(it.from?ddmm(it.from)+' đến ':'Đến ')+(it.to?ddmm(it.to):'chưa rõ hạn')+'</small></div></div><button class="ubjn'+(b[0]==='ub-gotrack'?' o':'')+'" data-act="'+b[0]+'" data-id="'+esc(id)+'">'+((ubData().joins.find(x=>x.id===id)||{}).to<todayISO()&&b[0]==='ub-gotrack'?'Đã kết thúc':b[0]==='ub-join'?'Tham gia':b[0]==='ub-plan'?'Dự kiến':b[1])+'</button>'+
+  return ubSub('Chi tiết')+'<main class="ubd"><div class="hd hdj">'+ubLogo(it.b)+'<div><h2>'+esc(it.t)+'</h2><small>'+(cs.length?'Dùng thẻ '+esc(cs.map(w=>shortW(w.name)).join(', '))+' · ':'')+(it.from?ddmm(it.from)+' đến ':'Đến ')+(it.to?ddmm(it.to):'chưa rõ hạn')+'</small></div></div><div class="ubrow"><button class="ubjn'+(b[0]==='ub-gotrack'?' o':'')+'" data-act="'+b[0]+'" data-id="'+esc(id)+'">'+((ubData().joins.find(x=>x.id===id)||{}).to<todayISO()&&b[0]==='ub-gotrack'?'Đã kết thúc':b[0]==='ub-join'?'Tham gia':b[0]==='ub-plan'?'Dự kiến':b[1])+'</button>'+(b[0]==='ub-plan'?'<button class="ubjn o" data-act="ub-hide" data-id="'+esc(id)+'">Bỏ qua</button>':'')+'</div>'+
     (old?'':ubTierBox(it))+((it.miss||[]).length?'<p class="ubw">Trang gốc còn ghi: '+it.miss.map(p=>'nhận '+ubMo(p.get)+' khi từ '+ubMo(p.need)).join('; ')+'. AI chưa ghép được, xem link gốc.</p>':'')+(it.url&&it.t&&(+it.v||1)<2&&!it.w&&!it.body?'<p class="ubw">Bản này AI đọc theo cách cũ, có thể lẫn các mức. App sẽ tự đọc lại, hoặc bấm Đọc lại ở dưới.</p>':'')+(it.chk&&!old?'<p class="ubw">Số tiền AI ghi không thấy trên trang. Kiểm tra lại ở link gốc trước khi tham gia.</p>':'')+(it.pdf===0?'<p class="ubw">Chưa đọc PDF thể lệ, có thể thiếu điều kiện.</p>':'')+
     (it.body?'<h3>Nội dung chương trình</h3>'+ubBodyHtml(it.body):'')+(old?'':(it.steps&&it.steps.length?'<h3>Kevin cần làm</h3><ol>'+li(it.steps)+'</ol>':it.sum?'<h3>Kevin cần làm</h3><p>'+esc(it.sum)+'</p>':'')+(it.excl&&it.excl.length?'<h3>Không được tính</h3><ul>'+li(it.excl)+'</ul>':'')+(notes.length?'<h3>Lưu ý</h3><ul>'+li(notes)+'</ul>':''))+
     '<div class="lk3">'+(it.url?'<a href="'+esc(it.url)+'" target="_blank" rel="noopener">Trang chương trình ↗</a>':'')+(it.pdfs||[]).map((p,i)=>'<a class="pdf" href="'+esc(p)+'" target="_blank" rel="noopener">Thể lệ PDF'+(it.pdfs.length>1?' '+(i+1):'')+' ↗</a>').join('')+'</div>'+
@@ -3227,7 +3227,7 @@ async function ubClick(a,b){const id=b.getAttribute('data-id'),bk=b.getAttribute
   case'ub-scan':ubPump(true);break;
   case'ub-item':if(document.querySelector('.ubfg.open')){document.querySelectorAll('.ubfg.open').forEach(e=>e.classList.remove('open'));break;}if(!ubS)ubY=window.scrollY;ubS={k:'d',id};if(ubD&&ubD.items.some(x=>x.id===id)&&!u.seen.includes(id)){u.seen=u.seen.concat(id).slice(-500);touch('ub');}top();break;
   case'ub-star':{const y=window.scrollY,i=u.star.indexOf(id);if(i<0)u.star.push(id);else u.star.splice(i,1);u.star=u.star.slice(-200);touch('ub');render();window.scrollTo(0,y);break;}
-  case'ub-hide':{const y=ubS?ubY:window.scrollY;if(!u.hide.includes(id))u.hide.push(id);u.hide=u.hide.slice(-500);touch('ub');ubS=null;render();window.scrollTo(0,y);
+  case'ub-hide':{ubOpen=null;const y=ubS?ubY:window.scrollY;if(!u.hide.includes(id))u.hide.push(id);u.hide=u.hide.slice(-500);touch('ub');ubS=null;render();window.scrollTo(0,y);
     toast('Đã bỏ qua. Chạm vào đây để hoàn tác.');ubUndo=id;const te=$('toast');te.classList.add('undo');clearTimeout(toast.t);toast.t=setTimeout(()=>{te.classList.remove('show','undo');ubUndo=null;},5000);break;}
   case'ub-unhide':u.hide=[];touch('ub');render();toast('Đã đưa các chương trình bỏ qua về danh sách');break;
   case'ub-join':{const it=ubFind(id);if(!it)break;ubTierOf=id;const r=await ubJoinDlg(it);if(!r)break;u.joins=u.joins.filter(x=>x.id!==id);
@@ -4276,7 +4276,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798656383';
+const APP_BUILD='1798656508';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
