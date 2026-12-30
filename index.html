@@ -3064,7 +3064,8 @@ function ubTierBox(it){return'<div class="ubts">'+ubTiers(it).filter(t=>t.get||t
   st=w.k==='end'?'<em class="ubhe">Hết đợt</em>':w.k==='soon'?'<em class="ubln">Lần tới '+ddmm(w.d)+'</em>':lim?'<em>Dùng được hôm nay</em>':'';
   return'<div class="ubt'+(w.k==='end'?' end':'')+'"><b>'+esc(t.get||'Ưu đãi')+'</b>'+st+(nd?'<span class="n">'+nd+'</span>':'')+[t.cond,t.card?'Chỉ thẻ: '+t.card:'',[dy||rg,t.hours].filter(Boolean).join(' · '),[t.limit,t.freq].filter(Boolean).join(' · ')].filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>';}).join('')+'</div>';}
 function ubRank(){const TS=ubTaste(),H=ubHabit(),u=ubData(),td=todayISO(),on=new Set(ubBanks().filter(b=>+b.on).map(b=>b.id)),keep=new Set(u.joins.map(j=>j.id).concat(ubTasks().map(t=>t.ubId))),gone=((ubD&&ubD.items)||[]).filter(i=>u.hide.includes(i.id)),G=[];let other=0;const L=[];
-  ((ubD&&ubD.items)||[]).forEach(it=>{if(!on.has(it.b)||u.hide.includes(it.id)||(it.to&&it.to<td))return;const cs=it.kind==='the'?ubCards(it):[];if(it.kind==='the'&&!cs.length&&!it.me){other++;return;}
+  ((ubD&&ubD.items)||[]).forEach(it=>{if(!on.has(it.b)||u.hide.includes(it.id)||(it.to&&it.to<td))return;if(it.dorm&&!it.me&&!keep.has(it.id)&&ubMine(it.b).length){other++;return;}/* chỉ cho khách đang không dùng, Kevin đang có thẻ */
+    const cs=it.kind==='the'?ubCards(it):[];if(it.kind==='the'&&!cs.length&&!it.me){other++;return;}
     const re=ubKwRe(it.kw),hit=re?H.notes.filter(n=>re.test(n)).length:0,sh=H.tot?(H.c[it.cat]||0)/H.tot:0,dl=it.to?daysLeft(it.to):null;
     let sc=(hit?50+Math.min(20,hit*4):0)+Math.min(40,sh*150)+(it.kind==='tk'?30:0)+(it.need&&!it.per&&it.kind==='the'?18:0)-(it.invite?5:0);if(it.kw&&it.kw.length&&!hit)sc*=.7;const lk=ubLike(it,TS);sc+=lk.s;
     const nm=(UB_CAT.find(c=>c[0]===it.cat)||[])[1];L.push({it,cs,sc,dl,why:lk.s>=12&&!keep.has(it.id)?'Hợp khẩu vị: giống “'+(lk.why.t.length>32?lk.why.t.slice(0,30).trim()+'…':lk.why.t)+'”':hit?'Đã chi ở đây '+hit+' lần trong 3 tháng':sh>=.08&&nm?'Hay chi '+nm.toLowerCase():''});});
@@ -3121,7 +3122,7 @@ function ubBodyHtml(t){const mo=x=>esc(x).replace(/\d[\d.,]*\s?(?:VN[ĐD]|vn[đd
     if(b||m){if(!ul){shut();h+='<ul>';ul=1;}h+='<li>'+z+'</li>';}else{shut();h+='<p>'+z+'</p>';}});shut();return'<div class="ubbd">'+h+'</div>';}
 function renderUbDetail(id){const it=ubFind(id);if(!it)return ubSub('Chi tiết')+'<main class="ubd"><p class="empty">Chương trình này không còn trong danh sách.</p></main>';
   const cs=it.kind==='the'?ubCards(it):[],li=a=>(a||[]).map(x=>'<li>'+esc(x)+'</li>').join(''),b=ubBtn(it),notes=(it.notes||[]).slice();
-  if(it.net)notes.unshift('Chỉ áp dụng thẻ '+it.net[0].toUpperCase()+it.net.slice(1)+'. Kiểm tra logo trên thẻ trước khi dùng.');if(it.invite)notes.unshift('Chỉ dành cho khách được ngân hàng mời. Không thấy lời mời thì bỏ qua.');
+  if(it.net)notes.unshift('Chỉ áp dụng thẻ '+it.net[0].toUpperCase()+it.net.slice(1)+'. Kiểm tra logo trên thẻ trước khi dùng.');if(it.dorm)notes.unshift('Chỉ dành cho khách đang không giao dịch hoặc chưa có thẻ. Kevin đang dùng thẻ thì không tham gia được.');if(it.invite)notes.unshift('Chỉ dành cho khách được ngân hàng mời. Không thấy lời mời thì bỏ qua.');
   const q=ubQ&&ubQ.id===id?ubQ:null,old=!!it.body&&!it.man&&(+it.v||1)<2;/* old: AI đọc cách cũ, chỉ hiện nội dung gốc */
   return ubSub('Chi tiết')+'<main class="ubd"><div class="hd hdj">'+ubLogo(it.b)+'<div><h2>'+esc(it.t)+'</h2><small>'+(cs.length?'Dùng thẻ '+esc(cs.map(w=>shortW(w.name)).join(', '))+' · ':'')+(it.from?ddmm(it.from)+' đến ':'Đến ')+(it.to?ddmm(it.to):'chưa rõ hạn')+'</small></div></div><div class="ubrow"><button class="ubjn'+(b[0]==='ub-gotrack'?' o':'')+'" data-act="'+b[0]+'" data-id="'+esc(id)+'">'+((ubData().joins.find(x=>x.id===id)||{}).to<todayISO()&&b[0]==='ub-gotrack'?'Đã kết thúc':b[0]==='ub-join'?'Tham gia':b[0]==='ub-plan'?'Dự kiến':b[1])+'</button>'+(b[0]==='ub-plan'?'<button class="ubjn o" data-act="ub-hide" data-id="'+esc(id)+'">Bỏ qua</button>':'')+'</div>'+
     (old?'':ubTierBox(it))+((it.miss||[]).length?'<p class="ubw">Trang gốc còn ghi: '+it.miss.map(p=>'nhận '+ubMo(p.get)+' khi từ '+ubMo(p.need)).join('; ')+'. AI chưa ghép được, xem link gốc.</p>':'')+(it.url&&it.t&&(+it.v||1)<2&&!it.w&&!it.body?'<p class="ubw">Bản này AI đọc theo cách cũ, có thể lẫn các mức. App sẽ tự đọc lại, hoặc bấm Đọc lại ở dưới.</p>':'')+(it.chk&&!old?'<p class="ubw">Số tiền AI ghi không thấy trên trang. Kiểm tra lại ở link gốc trước khi tham gia.</p>':'')+(it.pdf===0?'<p class="ubw">Chưa đọc PDF thể lệ, có thể thiếu điều kiện.</p>':'')+
@@ -4276,7 +4277,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798656508';
+const APP_BUILD='1798657120';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});

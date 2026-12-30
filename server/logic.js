@@ -1,4 +1,4 @@
-/*LOGIC {"v": "2026-12-31 01:46", "n": "Ưu đãi bank: lấy đủ nội dung trang VPBank, đọc xong thì 3 ngày quét một lần"} */
+/*LOGIC {"v": "2026-12-31 01:58", "n": "Ưu đãi bank: ẩn chương trình chỉ dành cho khách đang không giao dịch"} */
 /**
  * Phân bổ tiền đầu tháng — bản chạy trên Google Apps Script
  * Số liệu lưu trong chính file Google Sheets này:
@@ -789,7 +789,7 @@ function ubPrompt_(bank, x, pairs) {
     + '"from":"YYYY-MM-DD","to":"YYYY-MM-DD hạn của cả chương trình",'
     + '"sum":"một câu tối đa 90 ký tự: cần làm gì để được gì, không ghi hạn","steps":["việc cần làm theo thứ tự, tối đa 5, cụ thể: mở app nào, chọn mục nào, nhập mã gì, đăng ký ở đâu, chọn đúng phương thức nào; không viết chung chung như Chọn thẻ hợp lệ"],"excl":["giao dịch không được tính, tối đa 5"],"notes":["điều dễ bỏ sót và chưa ghi trong tiers: cách và ngày nhận thưởng, có dùng chung ưu đãi khác không, trường hợp bị thu hồi, tối đa 5"],'
     + '"xt":["nhãn loại trừ trong: fuel, utility, telecom, ewallet, gold, stock, ads, insurance"],"kw":["tên thương hiệu nếu chỉ áp dụng tại thương hiệu đó, tối đa 5"],'
-    + '"first":true nếu chỉ dành cho khách mới, mở thẻ hoặc giao dịch lần đầu,"biz":true nếu chỉ dành cho doanh nghiệp hoặc hộ kinh doanh,"invite":true nếu chỉ khách được ngân hàng mời hoặc chọn,"reg":true nếu phải đăng ký trước,"hanoi":false nếu chắc chắn KHÔNG áp dụng tại Hà Nội, còn lại true,"over":true nếu chỉ áp dụng ở nước ngoài}\n'
+    + '"first":true nếu chỉ dành cho khách mới, mở thẻ hoặc giao dịch lần đầu,"dorm":true nếu TOÀN BỘ chương trình chỉ dành cho khách đang không dùng (đọc kỹ mục đối tượng và điều kiện trong PDF: yêu cầu KHÔNG phát sinh giao dịch, số dư bằng 0, thẻ chưa hoạt động hoặc chưa có thẻ trong một thời gian trước khi đăng ký), khách đang chi tiêu bằng thẻ thì không được tham gia; không thì false,"biz":true nếu chỉ dành cho doanh nghiệp hoặc hộ kinh doanh,"invite":true nếu chỉ khách được ngân hàng mời hoặc chọn,"reg":true nếu phải đăng ký trước,"hanoi":false nếu chắc chắn KHÔNG áp dụng tại Hà Nội, còn lại true,"over":true nếu chỉ áp dụng ở nước ngoài}\n'
     + 'QUY TẮC VỀ tiers: không gộp các mức; tuyệt đối không lấy mức chi của mục này ghép với số tiền giảm của mục khác; ngày, số lượt, loại thẻ của mục nào ghi ở mục đó; mức đã qua hạn vẫn ghi. Ví dụ tài liệu ghi "1. Giảm 30.000đ cho đơn từ 300.000đ, mỗi ngày 50 lượt. 2. Giảm 200.000đ cho đơn từ 2.000.000đ vào ngày 5, 18 hàng tháng" thì tiers là '
     + '[{"get":"Giảm 30K","max":30000,"need":300000,"per":true,"limit":"50 lượt/ngày"},{"get":"Giảm 200K","max":200000,"need":2000000,"per":true,"days":[5,18]}].\n'
     + (pairs.length ? 'Máy đọc được trên trang các cặp sau, mỗi cặp phải có trong tiers (trừ khi tài liệu nói khác): ' + pairs.map(p => 'nhận ' + p.get + ' khi từ ' + p.need).join('; ') + '.\n' : '')
@@ -801,7 +801,7 @@ function ubClean_(raw, x, src) {
   const S = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').replace(/[0-9]{10,}/g, '').trim().slice(0, n), A = (v, k, n) => (Array.isArray(v) ? v : []).map(z => S(z, n)).filter(Boolean).slice(0, k), N = v => Math.max(0, Math.round(+v || 0));
   const o = { t: S(j.title, 60) || S(x.t, 60), kind: /^(the|tk|khac)$/.test(j.kind) ? j.kind : 'khac', cat: /^(an|st|onl|ms|dl|xe|gt|khac)$/.test(j.cat) ? j.cat : 'khac', cards: A(j.cards, 12, 50), xcards: A(j.xcards, 8, 50), net: /^(mastercard|visa|jcb|amex)$/.test(j.net) ? j.net : '',
     from: ubIso_(j.from) || x.from || '', to: ubIso_(j.to) || x.end || '',
-    sum: S(j.sum, 120), steps: A(j.steps, 5, 220), excl: A(j.excl, 5, 160), notes: A(j.notes, 5, 200), xt: A(j.xt, 8, 12), kw: A(j.kw, 5, 40), invite: j.invite === true ? 1 : 0, reg: j.reg === true ? 1 : 0, url: x.url || '', v: UB_V_ };
+    sum: S(j.sum, 120), steps: A(j.steps, 5, 220), excl: A(j.excl, 5, 160), notes: A(j.notes, 5, 200), xt: A(j.xt, 8, 12), kw: A(j.kw, 5, 40), invite: j.invite === true ? 1 : 0, dorm: j.dorm === true ? 1 : 0, reg: j.reg === true ? 1 : 0, url: x.url || '', v: UB_V_ };
   const I = (v, a, b) => (Array.isArray(v) ? v : []).map(Number).filter((z, i, L) => z >= a && z <= b && z % 1 === 0 && L.indexOf(z) === i).slice(0, 31);
   o.tiers = (Array.isArray(j.tiers) ? j.tiers : []).filter(z => z && typeof z === 'object').slice(0, 12).map(z => {
     const t = { get: S(z.get, 60), max: N(z.max), need: N(z.need), per: z.per === true ? 1 : 0, cnt: Math.min(99, N(z.cnt)), cond: S(z.cond, 90), card: S(z.card, 70), from: ubIso_(z.from), to: ubIso_(z.to), days: I(z.days, 1, 31), wd: I(z.wd, 2, 8), dates: (Array.isArray(z.dates) ? z.dates : []).map(ubIso_).filter(Boolean).slice(0, 31), hours: S(z.hours, 40), limit: S(z.limit, 50), freq: S(z.freq, 50) };
@@ -839,17 +839,19 @@ function ubOne_(bank, x, groqOk, best) {
 }
 /** Bước 2: AI đọc các mục đang chờ trong khoảng thời gian cho phép (giây). */
 const ubOld_ = x => x.st === 'xong' && (x.j.v || 1) < UB_V_ && !!x.j.url; // đọc bằng cách cũ, cần đọc lại
+/** Mục đọc từ trước khi có điều kiện "khách không dùng" và thuộc diện khách được chọn: đọc lại để kiểm tra đối tượng. */
+const ubElig_ = x => x.st === 'xong' && x.j.dorm === undefined && !x.j.me && !!x.j.url && !!(x.j.invite || /nhận được thông báo|danh sách[^.\n]{0,60}lựa chọn|được (VPBank|ngân hàng) lựa chọn|được mời/i.test(x.j.body || ''));
 function ubWork_(sec) {
   const t0 = Date.now(), bk = ubBanks_(), s = ubTab_(), today = ubToday_(); let done = 0, wait = 0, err = '';
-  const live = x => bk[x.bank] && +bk[x.bank].on && !(x.end && x.end < today), key = x => (x.st === 'cho' ? '0' : ubOld_(x) ? '1' : '2') + (x.end || '9999-00-00');
-  const rows = ubRows_(s).filter(x => (x.st === 'cho' || x.st === 'lai' || ubOld_(x)) && live(x)).sort((a, b) => key(a) < key(b) ? -1 : 1); // sắp hết hạn đọc trước
+  const live = x => bk[x.bank] && +bk[x.bank].on && !(x.end && x.end < today), key = x => (ubElig_(x) ? '0' : x.st === 'cho' ? '1' : ubOld_(x) ? '2' : '3') + (x.end || '9999-00-00');
+  const rows = ubRows_(s).filter(x => (x.st === 'cho' || x.st === 'lai' || ubOld_(x) || ubElig_(x)) && live(x)).sort((a, b) => key(a) < key(b) ? -1 : 1); // sắp hết hạn đọc trước
   for (let i = 0; i < rows.length && Date.now() - t0 < sec * 1000; i++) {
     const x = rows[i], was = x.st;
     try {
       const r = ubOne_(bk[x.bank].n, { t: x.j.t0 || x.j.t, url: x.j.url, from: x.j.from, end: x.end, addr: x.j.addr }, was === 'cho' || (was === 'xong' && x.j.pdf !== 1));
       if (r.quota) { wait = r.wait; err = r.err || ''; break; }
       const o = r.o; o.addr = x.j.addr || ''; o.le = x.j.le || (was === 'cho' ? x.end : '') || ''; if (x.j.me) { o.me = 1; o.why = ''; } x.end = o.to || x.end; x.st = o.why ? 'bo' : (o.ai === 'Groq' && o.pdf === 0 ? 'lai' : 'xong'); x.j = o; done++;
-    } catch (e) { x.j.tries = (x.j.tries || 0) + 1; x.j.err = String((e && e.message) || e).slice(0, 120); if (x.j.tries >= 3 && was === 'cho') { x.st = 'bo'; x.j.why = 'Không đọc được: ' + x.j.err; } else if (was !== 'cho' && x.j.tries >= 3) { x.st = 'xong'; x.j.v = UB_V_; x.j.chk = 1; } }
+    } catch (e) { x.j.tries = (x.j.tries || 0) + 1; x.j.err = String((e && e.message) || e).slice(0, 120); if (x.j.tries >= 3 && was === 'cho') { x.st = 'bo'; x.j.why = 'Không đọc được: ' + x.j.err; } else if (was !== 'cho' && x.j.tries >= 3) { x.st = 'xong'; x.j.v = UB_V_; x.j.chk = 1; x.j.dorm = 0; } }
     ubPut_(s, x); Utilities.sleep(1500);
   }
   return { done: done, left: Math.max(0, rows.length - done), wait: wait, err: err };
