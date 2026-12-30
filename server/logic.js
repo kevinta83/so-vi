@@ -1,4 +1,4 @@
-/*LOGIC {"v": "2026-12-31 00:19", "n": "Ưu đãi bank: tách từng mức ưu đãi, tự soát số liệu, đọc lại"} */
+/*LOGIC {"v": "2026-12-31 01:37", "n": "Cập nhật máy chủ"} */
 /**
  * Phân bổ tiền đầu tháng — bản chạy trên Google Apps Script
  * Số liệu lưu trong chính file Google Sheets này:
