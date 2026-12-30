@@ -1,4 +1,4 @@
-/*LOGIC {"v": "2026-12-31 02:10", "n": "Ưu đãi bank: hạn chương trình theo lịch ngày cụ thể, không tin hạn chung trên danh sách"} */
+/*LOGIC {"v": "2026-12-31 06:55", "n": "Ưu đãi bank: bỏ quy tắc đọc xong xuống cuối, thêm icon sắp xếp"} */
 /**
  * Phân bổ tiền đầu tháng — bản chạy trên Google Apps Script
  * Số liệu lưu trong chính file Google Sheets này:
@@ -553,7 +553,7 @@ function ubRows_(s) {
   const n = s.getLastRow(); if (n < 2) return [];
   return s.getRange(2, 1, n - 1, UB_COLS_).getValues().map((v, i) => { let j = {}; try { j = JSON.parse(String(v[4] || '{}')) || {}; } catch (e) { j = {}; } return { r: i + 2, id: String(v[0]), bank: String(v[1]), st: String(v[2]), end: String(v[3] || ''), j: j, upd: +v[5] || 0 }; });
 }
-function ubPut_(s, x) { s.getRange(x.r, 1, 1, UB_COLS_).setValues([[x.id, x.bank, x.st, x.end || '', JSON.stringify(x.j), String(Date.now())]]); }
+function ubPut_(s, x) { if (!x.j.added) x.j.added = x.upd || Date.now(); s.getRange(x.r, 1, 1, UB_COLS_).setValues([[x.id, x.bank, x.st, x.end || '', JSON.stringify(x.j), String(Date.now())]]); }
 function ubId_(bank, url) {
   return bank + '-' + Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, url, Utilities.Charset.UTF_8).slice(0, 6).map(b => ('0' + ((b + 256) % 256).toString(16)).slice(-2)).join('');
 }
@@ -901,7 +901,7 @@ function ubTick_() { let r = null; try { r = dongBoNhacViec(); } catch (e) { con
 
 function ubGet_() {
   const st = ubSt_(), today = ubToday_(), bk = ubBanks_(), rows = ubRows_(ubTab_()), items = [], n = {}; let wait = 0, re = 0;
-  rows.forEach(x => { if (!bk[x.bank] || !+bk[x.bank].on || (x.end && x.end < today)) return; if (x.st === 'cho') wait++; else if (x.st !== 'bo') { if (ubOld_(x) || ubElig_(x, st.mine)) re++; items.push(Object.assign({ id: x.id, b: x.bank }, x.j)); n[x.bank] = (n[x.bank] || 0) + 1; } });
+  rows.forEach(x => { if (!bk[x.bank] || !+bk[x.bank].on || (x.end && x.end < today)) return; if (x.st === 'cho') wait++; else if (x.st !== 'bo') { if (ubOld_(x) || ubElig_(x, st.mine)) re++; items.push(Object.assign({ id: x.id, b: x.bank, added: x.j.added || x.upd || 0 }, x.j)); n[x.bank] = (n[x.bank] || 0) + 1; } });
   return { items: items, wait: wait, re: re, scan: st.scan || 0, last: st.last || 0, banks: st.banks, n: n, until: st.wait || 0, left: st.left, err: st.err || '', timer: PropertiesService.getScriptProperties().getProperty('UB_TIMER') === '1' };
 }
 /** Đọc thử 1 trang danh sách khi thêm hoặc đổi link ngân hàng. */
