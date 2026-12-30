@@ -1303,7 +1303,9 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .ubhd .ubk{width:36px;height:40px;margin-left:-8px;display:grid;place-items:center;color:#fff}.ubhd .ubgr{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;color:#fff}
 .ub .st span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ub .st button{margin-left:auto;color:#00796B;font-weight:600;flex:none;min-height:32px}.ub .st button:disabled{opacity:.45}.ub .st.run i{background:#F2994A}.ub .st.er i{background:#C2383D}.ub .st.er span{white-space:normal}
 .ubc{overflow-x:auto;scrollbar-width:none}.ubc::-webkit-scrollbar{display:none}.ub .ubc button{flex:none;font-size:13.5px;padding:7px 13px;border-radius:10px;background:#EEF3F2;color:#3C4C48;font-weight:500}.ub .ubc button.on{background:#00897B;color:#fff;font-weight:600}
-.ub .ubh.mo{display:block;width:100%;padding:16px 16px 8px;font-weight:700;color:#1565C0}
+.ubr{position:relative}.ubr .dot{position:absolute;left:4px;top:50%;margin-top:-4px;width:8px;height:8px;border-radius:50%;background:#0A84FF}.ub .ubr .sk{font-size:13.5px;font-weight:500;color:#5F6F6B;min-height:30px;padding:0 12px;text-align:center;justify-self:center}
+.ub .ubg .gh{display:grid;grid-template-columns:42px minmax(0,1fr) auto 18px;gap:12px;align-items:center;width:100%;padding:12px 16px;border-bottom:1px solid #E6ECEA;min-height:66px;box-sizing:border-box}.ubg .gh .m span{display:block}.ubg .gh .t{font-size:16px;font-weight:700;color:#16211F}.ubg .gh .s{font-size:13px;color:#5F6F6B;margin-top:2px}.ubg .gh em{font-style:normal;color:#D93A3F;font-weight:600}.ubg .nw{font-size:12.5px;font-weight:600;color:#0A6BD6;background:#E5F1FF;border-radius:999px;padding:4px 10px;white-space:nowrap}.ubg .nw.ok{color:#5F6F6B;background:#EEF3F2}.ubg .gh svg{color:#5F6F6B;transition:transform .15s}.ubg.gop .gh svg{transform:rotate(180deg)}.ub .ubg.gop .gh{background:#EEF6F4}
+.ubdp{display:grid;gap:8px}.ubdp a{color:#00796B;font-size:14.5px;line-height:1.4}
 .ubr{grid-template-columns:minmax(0,1fr) auto}.ub .ubr .hit{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;align-items:center}.ubr .t,.ubr .s,.ubr .w,.ub .tk .t,.ub .tk .s,.ub .rm .t,.ub .rm .s,.ub .bk .t,.ub .bk .s{display:block}.ubr .w{font-size:12.5px;color:#00796B;font-weight:500;margin-top:2px}.ubr .bn{font-size:15px;max-width:96px;overflow:hidden;text-overflow:ellipsis}
 .ub .jb{padding:7px 12px;color:#fff;background:#00897B;min-height:32px;text-align:center}.ub .jb.o{background:#E0F2EF;color:#00695C}.ub .jb:disabled{opacity:.6}
 .ubl.im{background:#fff;overflow:hidden;box-shadow:inset 0 0 0 1px #E1E8E6}.ubl.im img{width:100%;height:100%;object-fit:contain;display:block}
@@ -2981,9 +2983,9 @@ const UB_BK={vpb:['VPBank','VPB','#00A650',1,'https://www.vpbank.com.vn/uu-dai']
   msb:['MSB','MSB','#F26A21',0,'https://www.msb.com.vn/ve-chung-toi/tin-tuc-va-su-kien/uu-dai/'],stb:['Sacombank','STB','#0B5CAD',0,'https://www.sacombank.com.vn/trang-chu/khuyen-mai/khcn/chuong-trinh-uu-dai.html'],uob:['UOB','UOB','#0B3B8C',0,'https://www.uob.com.vn/personal/promotions/index.page']};
 const UB_PB={stepup:['vpb',/step ?up/],prime:['vpb',/prime/],spark:['tcb',/spark/],vibmax:['vib',/\bmax\b/],vibb:['vib',/boundless/],mdigi:['msb',/m ?digi/],msbonline:['msb',/visa online/],amex:['stb',/amex|american/],uob:['uob',/prvi/]};
 const UB_CAT=[['all','Tất cả'],['the','Thẻ'],['tk','Tiết kiệm'],['an','Ăn uống'],['st','Siêu thị'],['onl','Online'],['ms','Mua sắm'],['dl','Du lịch'],['xe','Đi lại']];
-let ubFo=false,ubFq='',ubT='p',ubS=null,ubC='all',ubOpen=null,ubD=null,ubMsg='',ubBusy=false,ubQ=null,ubMoreO=false;
+let ubFo=false,ubFq='',ubT='p',ubS=null,ubC='all',ubOpen=null,ubBk={},ubY=0,ubUndo=null,ubD=null,ubMsg='',ubBusy=false,ubQ=null;
 try{ubD=JSON.parse(localStorage.getItem(UB_LS)||'null');}catch(e){ubD=null;}
-function ubData(){const u=data.ub&&typeof data.ub==='object'?data.ub:(data.ub={});if(!u.banks||typeof u.banks!=='object')u.banks={};if(!Array.isArray(u.hide))u.hide=[];if(!Array.isArray(u.joins))u.joins=[];return u;}
+function ubData(){const u=data.ub&&typeof data.ub==='object'?data.ub:(data.ub={});if(!u.banks||typeof u.banks!=='object')u.banks={};if(!Array.isArray(u.hide))u.hide=[];if(!Array.isArray(u.joins))u.joins=[];if(!Array.isArray(u.seen))u.seen=[];return u;}
 function ubBanks(){const u=ubData(),L=Object.keys(UB_BK).map(id=>{const d=UB_BK[id],c=u.banks[id]||{};return{id,n:d[0],s:d[1],col:d[2],on:c.on!=null?+c.on:d[3],url:c.url||d[4]};});
   Object.keys(u.banks).forEach(id=>{const c=u.banks[id];if(!UB_BK[id]&&c&&c.url)L.push({id,n:c.n||'Ngân hàng',s:String(c.n||'NH').replace(/bank/i,'').trim().slice(0,4).toUpperCase()||'NH',col:'#00796B',on:+c.on,url:c.url,cus:1});});return L;}
 function ubBank(id){return ubBanks().find(b=>b.id===id)||{id,n:'Ngân hàng',s:'NH',col:'#00796B'};}
@@ -2997,12 +2999,20 @@ function ubCards(it){const L=(it.cards||[]).map(noAcc),X=(it.xcards||[]).map(noA
 function ubHabit(){const from=addDaysISO(todayISO(),-90),M={an:'an',st:'st',ms:'ms',tt:'ms',dl:'dl',xe:'xe',gt:'gt'},c={},notes=[];let tot=0;
   allTx().forEach(t=>{if(t.t==='i'||t.d<from||t.c==='tu')return;const a=+t.a||0;tot+=a;const k=M[t.c];if(k)c[k]=(c[k]||0)+a;const n=noAcc(t.n);if(n){notes.push(n);if(tagsOf(t.n).some(x=>x==='online'||x==='ecom'))c.onl=(c.onl||0)+a;}});return{c,tot,notes};}
 function ubKwRe(kw){const L=(kw||[]).map(k=>noAcc(k).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()).filter(k=>k.length>2);return L.length?new RegExp('(^|[^a-z0-9])('+L.map(k=>k.replace(/ /g,' ?')).join('|')+')([^a-z0-9]|$)'):null;}
-function ubRank(){const H=ubHabit(),u=ubData(),td=todayISO(),on=new Set(ubBanks().filter(b=>+b.on).map(b=>b.id));let other=0;const L=[];
+/* chương trình giống nhau: cùng ngân hàng, cùng loại, cùng mức nhận, cùng hạn và tên trùng phần lớn chữ có nghĩa (thường chỉ khác cửa hàng) */
+const UB_STOP=new Set('uu dai dac quyen biet danh rieng cho chu the tin dung ghi no ngan hang vpbank techcombank vib bidv msb uob sacombank mastercard visa jcb napas khach hang khi thanh toan chi tieu mua sam bang cung voi tai cua va hoac den toi len ngay nhan giam hoan tien tang them thuong hap dan so huu doi dang cap san nha quan an uong khach san hotel resort nghi duong dich vu gia tri lai suat phi mien trieu nghin dong vnd vnđ cac nhung moi mot tu nam thang chuong trinh san pham he thong cua hang shop store doi tac hoi vien vui trai nghiem tron ven trong tren la spark step stepup prime apple google samsung pay tap deal chat thinh vuong ve may bay airlines chuyen vi online don hoa quoc te viet nam ha noi quy nhon thai han nhat ban world member vip'.split(' '));
+function ubTok(it){return new Set(noAcc(it.t).replace(/[^a-z0-9%]+/g,' ').split(' ').filter(w=>w.length>1&&!UB_STOP.has(w)&&!/^\d+(k|m|tr|%)$/.test(w)&&!/^0+$/.test(w)));}
+function ubSame(a,b){if(a.b!==b.b||a.kind!==b.kind||(a.to||'')!==(b.to||''))return false;const k=x=>+x.cap?'c'+x.cap:noAcc(x.rw||'').replace(/\s+/g,'');if(!k(a)||k(a)!==k(b))return false;
+  const A=ubTok(a),B=ubTok(b),n=[...A].filter(w=>B.has(w)).length;return n>=2&&n/Math.min(A.size,B.size)>=.5;}
+function ubRank(){const H=ubHabit(),u=ubData(),td=todayISO(),on=new Set(ubBanks().filter(b=>+b.on).map(b=>b.id)),keep=new Set(u.joins.map(j=>j.id).concat(ubTasks().map(t=>t.ubId))),gone=((ubD&&ubD.items)||[]).filter(i=>u.hide.includes(i.id)),G=[];let other=0;const L=[];
   ((ubD&&ubD.items)||[]).forEach(it=>{if(!on.has(it.b)||u.hide.includes(it.id)||(it.to&&it.to<td))return;const cs=it.kind==='the'?ubCards(it):[];if(it.kind==='the'&&!cs.length&&!it.me){other++;return;}
     const re=ubKwRe(it.kw),hit=re?H.notes.filter(n=>re.test(n)).length:0,sh=H.tot?(H.c[it.cat]||0)/H.tot:0,dl=it.to?daysLeft(it.to):null;
     let sc=(hit?50+Math.min(20,hit*4):0)+Math.min(40,sh*150)+(it.kind==='tk'?30:0)+(it.need&&!it.per&&it.kind==='the'?18:0)-(it.invite?5:0);if(it.kw&&it.kw.length&&!hit)sc*=.7;
     const nm=(UB_CAT.find(c=>c[0]===it.cat)||[])[1];L.push({it,cs,sc,dl,why:hit?'Đã chi ở đây '+hit+' lần trong 3 tháng':sh>=.08&&nm?'Hay chi '+nm.toLowerCase():''});});
-  L.sort((a,b)=>b.sc-a.sc);return{L,other};}
+  L.sort((a,b)=>(keep.has(b.it.id)-keep.has(a.it.id))||b.sc-a.sc);
+  L.forEach(x=>{if(!keep.has(x.it.id)&&gone.some(g=>ubSame(g,x.it)))return;const o=keep.has(x.it.id)?null:G.find(g=>ubSame(g.it,x.it));if(o)o.dup.push(x.it);else{x.dup=[];G.push(x);}});
+  const sn=new Set(u.seen),hot=x=>x.dl!=null&&x.dl<=7&&x.sc>=12?1:0;G.forEach(x=>x.seen=sn.has(x.it.id)||keep.has(x.it.id));
+  G.sort((a,b)=>a.seen-b.seen||hot(b)-hot(a)||b.sc-a.sc);return{L:G,other};}
 /* ---- theo dõi ---- */
 function ubTx(j){const re=ubKwRe(j.kw),ex=j.ex||[],ad=j.add||[],xt=j.xt||[],I=[],O=[];
   allTx().forEach(t=>{if(t.t==='i')return;if(ad.includes(t.i)){I.push(t);return;}if(t.w!==j.w||t.d<j.from||(j.to&&t.d>j.to))return;
@@ -3029,16 +3039,16 @@ function ubState(){const D=ubD||{},w=+D.wait||0;let t;
   return'<div class="st'+(ubMsg?' er':ubBusy?' run':'')+'"><i></i><span>'+esc(t)+'</span><button data-act="ub-scan"'+(ubBusy?' disabled':'')+'>Quét lại</button></div>';}
 function ubBtn(it){const j=ubData().joins.some(x=>x.id===it.id),p=ubTasks().some(t=>t.ubId===it.id);return j||p?['ub-gotrack',j?'Đang theo dõi':'Đã đặt nhắc','o']:it.kind==='the'?['ub-join','Tham gia','']:['ub-plan','Dự kiến','o'];}
 function ubRow(x){const it=x.it,b=ubBtn(it),dl=x.dl,h=dl==null?'':dl<=7?'<em>'+(dl<=0?'Hết hạn hôm nay':'Còn '+dl+' ngày')+'</em>':'Hạn '+ddmm(it.to);
-  return'<div class="ubr"><button class="hit" data-act="ub-item" data-id="'+esc(it.id)+'">'+ubLogo(it.b)+'<span class="m"><span class="t">'+esc(it.t)+'</span><span class="s">'+(x.cs.length?esc(x.cs.map(w=>shortW(w.name)).slice(0,2).join(', '))+': ':'')+esc(it.sum||'')+(it.sum&&h?' · ':'')+h+'</span>'+(x.why?'<span class="w">'+esc(x.why)+'</span>':'')+'</span></button><div class="rt"><span class="bn">'+esc(it.rw||'')+'</span><button class="jb '+b[2]+'" data-act="'+b[0]+'" data-id="'+esc(it.id)+'">'+b[1]+'</button></div></div>';}
+  return'<div class="ubr'+(x.seen?'':' new')+'"><button class="hit" data-act="ub-item" data-id="'+esc(it.id)+'">'+(x.seen?'':'<i class="dot" role="img" aria-label="Chưa đọc"></i>')+ubLogo(it.b)+'<span class="m"><span class="t">'+esc(it.t)+'</span><span class="s">'+(x.cs.length?esc(x.cs.map(w=>shortW(w.name)).slice(0,2).join(', '))+': ':'')+esc(it.sum||'')+(it.sum&&h?' · ':'')+h+'</span>'+(x.why?'<span class="w">'+esc(x.why)+'</span>':'')+'</span></button><div class="rt"><span class="bn">'+esc(it.rw||'')+'</span><button class="jb '+b[2]+'" data-act="'+b[0]+'" data-id="'+esc(it.id)+'">'+b[1]+'</button>'+(b[0]==='ub-gotrack'?'':'<button class="sk" data-act="ub-hide" data-id="'+esc(it.id)+'" aria-label="Bỏ qua '+esc(it.t)+'">Bỏ qua</button>')+'</div></div>';}
 /* tìm kiếm: khớp mọi từ, không cần gõ dấu */
 function ubHit(a){const s=noAcc(a.flat().filter(Boolean).join(' '));return noAcc(ubFq).split(/\s+/).filter(Boolean).every(w=>s.includes(w));}
 function ubFinding(){return ubFo&&!!ubFq.trim();}
 function renderUbFound(R){const f=R.L.filter(x=>{const i=x.it;return ubHit([ubBank(i.b).n,i.t,i.sum,i.rw,i.addr,i.kw||[],i.steps||[],i.notes||[],i.cards||[],x.cs.map(w=>w.name),(UB_CAT.find(c=>c[0]===i.cat)||[])[1]]);}),w=(ubD&&+ubD.wait)||0;
   return'<main class="ub">'+(f.length?'<div class="ubh">Tìm thấy '+f.length+' chương trình</div>'+f.map(ubRow).join(''):'<p class="empty">Không thấy chương trình nào khớp.</p>')+(w?'<p class="ubn">Còn '+w+' chương trình AI chưa đọc nên chưa tìm được.</p>':'')+'</main>';}
-function renderUbList(R){if(ubFinding())return renderUbFound(R);const f=R.L.filter(x=>ubC==='all'||(ubC==='the'||ubC==='tk'?x.it.kind===ubC:x.it.cat===ubC)),now=f.filter(x=>x.dl!=null&&x.dl<=7&&x.sc>=12),fit=f.filter(x=>!now.includes(x)&&x.sc>=12),rest=f.filter(x=>!now.includes(x)&&!fit.includes(x));
-  const sec=(t,L)=>L.length?'<div class="ubh">'+t+'</div>'+L.map(ubRow).join(''):'',er=ubBanks().filter(b=>+b.on&&ubD&&ubD.banks&&ubD.banks[b.id]&&ubD.banks[b.id].err);
+function renderUbList(R){if(ubFinding())return renderUbFound(R);const f=R.L.filter(x=>ubC==='all'||(ubC==='the'||ubC==='tk'?x.it.kind===ubC:x.it.cat===ubC));
+  const grp=ubBanks().map(b=>({b,L:f.filter(x=>x.it.b===b.id)})).filter(g=>g.L.length),er=ubBanks().filter(b=>+b.on&&ubD&&ubD.banks&&ubD.banks[b.id]&&ubD.banks[b.id].err);
   return'<main class="ub">'+ubState()+'<div class="ubc" role="group" aria-label="Lọc">'+UB_CAT.map(c=>'<button class="'+(ubC===c[0]?'on':'')+'" data-act="ub-cat" data-c="'+c[0]+'">'+c[1]+'</button>').join('')+'</div>'+
-    (f.length?sec('Nên làm ngay',now)+sec('Hợp với chi tiêu của Kevin',fit)+(rest.length?'<button class="ubh mo" data-act="ub-more" aria-expanded="'+ubMoreO+'">Chương trình khác ('+rest.length+') '+(ubMoreO?'▴':'▾')+'</button>'+(ubMoreO?rest.map(ubRow).join(''):''):''):'<p class="empty">'+(ubD&&ubD.items&&ubD.items.length?'Không có chương trình nào ở mục này.':ubBusy||(ubD&&ubD.wait)?'AI đang đọc các chương trình. Kết quả hiện dần ở đây.':'Bấm Quét lại để lấy chương trình.')+'</p>')+
+    (f.length?grp.map(g=>{const n=g.L.filter(x=>!x.seen).length,h=g.L.filter(x=>x.dl!=null&&x.dl<=7).length,op=!!ubBk[g.b.id];return'<section class="ubg'+(op?' gop':'')+'"><button class="gh" data-act="ub-grp" data-b="'+g.b.id+'" aria-expanded="'+op+'">'+ubLogo(g.b.id)+'<span class="m"><span class="t">'+esc(g.b.n)+'</span><span class="s">'+g.L.length+' chương trình'+(h?' · <em>'+h+' sắp hết</em>':'')+'</span></span>'+(n?'<span class="nw">'+n+' chưa đọc</span>':'<span class="nw ok">Đã đọc hết</span>')+'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+(op?g.L.map(ubRow).join(''):'')+'</section>';}).join(''):'<p class="empty">'+(ubD&&ubD.items&&ubD.items.length?'Không có chương trình nào ở mục này.':ubBusy||(ubD&&ubD.wait)?'AI đang đọc các chương trình. Kết quả hiện dần ở đây.':'Bấm Quét lại để lấy chương trình.')+'</p>')+
     (R.other?'<p class="ubn">Đã bỏ '+R.other+' chương trình dành cho thẻ Kevin không có.</p>':'')+(er.length?'<p class="ubn">'+esc(er.map(b=>b.n).join(', '))+' chưa quét được. <button data-act="ub-gear">Xem trong cài đặt</button></p>':'')+'<p class="ubn"><button data-act="ub-addp">Thêm chương trình từ link, ảnh hoặc PDF</button></p></main>';}
 function ubFind(id){return((ubD&&ubD.items)||[]).find(x=>x.id===id)||ubData().joins.find(x=>x.id===id);}
 function renderUbDetail(id){const it=ubFind(id);if(!it)return ubSub('Chi tiết')+'<main class="ubd"><p class="empty">Chương trình này không còn trong danh sách.</p></main>';
@@ -3051,7 +3061,8 @@ function renderUbDetail(id){const it=ubFind(id);if(!it)return ubSub('Chi tiết'
     (it.steps&&it.steps.length?'<h3>Kevin cần làm</h3><ol>'+li(it.steps)+'</ol>':it.sum?'<h3>Kevin cần làm</h3><p>'+esc(it.sum)+'</p>':'')+(it.excl&&it.excl.length?'<h3>Không được tính</h3><ul>'+li(it.excl)+'</ul>':'')+(notes.length?'<h3>Lưu ý</h3><ul>'+li(notes)+'</ul>':'')+
     '<div class="lk">'+(it.url?'<a href="'+esc(it.url)+'" target="_blank" rel="noopener">Trang chương trình ↗</a>':'')+(it.pdfs||[]).map((p,i)=>'<a href="'+esc(p)+'" target="_blank" rel="noopener">Thể lệ PDF'+(it.pdfs.length>1?' '+(i+1):'')+' ↗</a>').join('')+'</div>'+
     '<div class="ai">'+esc(it.ai||'AI')+' tóm tắt'+(it.at?' ngày '+ddmm(it.at):'')+(it.pdf===1?(it.url?', đọc cả PDF thể lệ':', từ file Kevin gửi'):it.pdf===2?', trang không có PDF':'')+'.</div>'+
-    '<div class="go"><button class="pri" data-act="'+b[0]+'" data-id="'+esc(id)+'">'+(b[0]==='ub-join'?'Tham gia, theo dõi':b[0]==='ub-plan'?'Dự kiến tham gia':b[1])+'</button><button data-act="ub-hide" data-id="'+esc(id)+'">Ẩn</button></div>'+
+    '<div class="go"><button class="pri" data-act="'+b[0]+'" data-id="'+esc(id)+'">'+(b[0]==='ub-join'?'Tham gia, theo dõi':b[0]==='ub-plan'?'Dự kiến tham gia':b[1])+'</button><button data-act="ub-hide" data-id="'+esc(id)+'">Bỏ qua</button></div>'+
+    ((x=>x&&x.dup.length?'<h3>Chương trình giống nhau, đã gộp</h3><div class="ubdp">'+x.dup.map(d=>'<a'+(d.url?' href="'+esc(d.url)+'" target="_blank" rel="noopener"':'')+'>'+esc(d.t)+' ↗</a>').join('')+'</div>':'')(ubRank().L.find(x=>x.it.id===id)))+
     '<h3>Hỏi AI</h3><div class="ubq"><input id="ubQ" placeholder="Ví dụ: Mua online có được tính không?" aria-label="Câu hỏi" enterkeyhint="send" value="'+esc(q&&(q.busy||q.err)?q.q:'')+'"><button data-act="ub-ask" data-id="'+esc(id)+'"'+(q&&q.busy?' disabled':'')+'>'+(q&&q.busy?'Đang đọc…':'Hỏi')+'</button></div>'+(q&&q.a?'<div class="uba"><b>'+esc(q.q)+'</b><p>'+esc(q.a).replace(/\n/g,'<br>')+'</p><small>'+esc(q.src)+'</small></div>':'')+(q&&q.err?'<p class="ubw">'+esc(q.err)+'</p>':'')+'</main>';}
 function ubBar(j){const P=ubProg(j),td=todayISO(),w=spWallet(j.w),end=j.to&&j.to<td,dl=j.to?daysLeft(j.to):null,op=ubOpen===j.id;
   const tot=j.to?Math.max(1,daysLeft(j.to)-daysLeft(j.from)):1,gone=Math.max(0,-daysLeft(j.from)),tp=j.to?Math.min(100,gone/tot*100):0,a=P.byN?P.n+' lần':fmtK(P.sum)||'0đ',g=P.byN?P.gN+' lần':fmtK(j.need);
@@ -3070,6 +3081,7 @@ function renderUbGear(){const D=ubD||{},S=D.banks||{};
       (fix?'<div class="fixl'+(er?' er':'')+'"><input id="ubL-'+b.id+'" value="'+esc(b.url)+'" inputmode="url" autocapitalize="off" aria-label="Link ưu đãi '+esc(b.n)+'"><button data-act="ub-savelink" data-b="'+b.id+'">Lưu link</button></div>'+(b.cus?'<button class="dl" data-act="ub-delbank" data-b="'+b.id+'">Xóa ngân hàng này</button>':''):'')+'</div>';}).join('')+
     '<div class="addb"><b>Thêm ngân hàng</b><input id="ubNn" placeholder="Tên ngân hàng" maxlength="24" aria-label="Tên ngân hàng"><input id="ubNu" placeholder="Dán link trang ưu đãi" inputmode="url" autocapitalize="off" aria-label="Link trang ưu đãi"><button class="jb" data-act="ub-addbank">Đọc thử và lưu</button></div>'+
     '<div class="addb" id="ubAddP"><b>Thêm một chương trình</b><select id="ubPb" aria-label="Ngân hàng">'+ubBanks().map(b=>'<option value="'+b.id+'">'+esc(b.n)+'</option>').join('')+'</select><input id="ubPu" placeholder="Dán link chương trình hoặc PDF" inputmode="url" autocapitalize="off" aria-label="Link chương trình"><div class="two"><button class="jb o" data-act="ub-addfile">Chọn ảnh, PDF</button><button class="jb" data-act="ub-addlink">Đọc link</button></div></div>'+
+    (ubData().hide.length?'<p class="ubn">Đã bỏ qua '+ubData().hide.length+' chương trình. <button data-act="ub-unhide">Đưa về danh sách</button></p>':'')+
     '<p class="ubn">'+(D.timer?'Máy chủ tự quét mỗi ngày, cả khi không mở app.':'App tự quét khi Kevin mở app, mỗi ngày một lần.')+' Gemini đọc trước, hết lượt thì đến Groq. AI chỉ nhận nội dung khuyến mãi, không nhận thẻ hay chi tiêu của Kevin.</p></main>';}
 function renderUb(){if(!UB_ON)return ubSub('Ưu đãi bank')+'<main class="ub"><p class="empty">Tính năng này chạy ở bản web nối Google Sheets.</p></main>';
   if(ubS&&ubS.k==='d')return renderUbDetail(ubS.id);if(ubS&&ubS.k==='g')return renderUbGear();const R=ubRank();return ubHead(R)+ubMain(R);}
@@ -3079,6 +3091,7 @@ function ubReMain(){const m=app.querySelector('main.ub');if(m)m.outerHTML=ubMain
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='ubSq'){ubFq=e.target.value;ubReMain();}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='ubSq')e.target.blur();});
 /* ---- máy chủ ---- */
+$('toast').addEventListener('click',()=>{const el=$('toast');if(!ubUndo||!el.classList.contains('undo'))return;const u=ubData();u.hide=u.hide.filter(x=>x!==ubUndo);ubUndo=null;touch('ub');el.classList.remove('show','undo');if(view==='ub'){const y=window.scrollY;render();window.scrollTo(0,y);}});
 function ubDraw(){if(view!=='ub')return;const a=document.activeElement;if(a&&a.id==='ubSq')ubReMain();else rerender();}
 async function ubLoad(){const d=await gs('ubGet');if(d&&Array.isArray(d.items)){ubD=d;ubMsg='';try{localStorage.setItem(UB_LS,JSON.stringify(d));}catch(e){}}}
 ubPump.at=0;
@@ -3104,17 +3117,19 @@ async function ubAddItem(url,b64,mime){const b=ubV('ubPb');toast('AI đang đọ
     try{localStorage.setItem(UB_LS,JSON.stringify(ubD));}catch(e){}ubS={k:'d',id:r.item.id};view='ub';render();window.scrollTo(0,0);toast(r.warn?'Lưu ý: '+r.warn:'Đã thêm chương trình');}catch(e){toast(String((e&&e.message)||e));}}
 async function ubClick(a,b){const id=b.getAttribute('data-id'),bk=b.getAttribute('data-b'),u=ubData(),top=()=>{render();window.scrollTo(0,0);},J=u.joins.find(x=>x.id===id);
   switch(a){
-  case'ub-back':ubS=null;ubOpen=null;top();break;
+  case'ub-back':{const y=ubS&&ubS.k==='d'?ubY:0;ubS=null;ubOpen=null;render();window.scrollTo(0,y);break;}
   case'ub-tab':ubT=b.getAttribute('data-t');top();break;
   case'ub-find':{ubFo=!ubFo;ubFq='';render();const q=$('ubSq');if(q)q.focus();break;}
   case'ub-gotrack':ubT='t';ubS=null;ubOpen=null;top();break;
   case'ub-gear':ubS={k:'g'};ubOpen=null;top();break;
   case'ub-addp':ubS={k:'g'};top();$('ubAddP').scrollIntoView({block:'center'});break;
   case'ub-cat':{const x=b.parentNode.scrollLeft;ubC=b.getAttribute('data-c');render();const c=app.querySelector('.ubc');if(c)c.scrollLeft=x;break;}
-  case'ub-more':ubMoreO=!ubMoreO;render();break;
+  case'ub-grp':ubBk[bk]=!ubBk[bk];render();break;
   case'ub-scan':ubPump(true);break;
-  case'ub-item':ubS={k:'d',id};top();break;
-  case'ub-hide':if(!u.hide.includes(id))u.hide.push(id);u.hide=u.hide.slice(-300);touch('ub');ubS=null;top();toast('Đã ẩn chương trình');break;
+  case'ub-item':if(!ubS)ubY=window.scrollY;ubS={k:'d',id};if(ubD&&ubD.items.some(x=>x.id===id)&&!u.seen.includes(id)){u.seen=u.seen.concat(id).slice(-500);touch('ub');}top();break;
+  case'ub-hide':{const y=ubS?ubY:window.scrollY;if(!u.hide.includes(id))u.hide.push(id);u.hide=u.hide.slice(-500);touch('ub');ubS=null;render();window.scrollTo(0,y);
+    toast('Đã bỏ qua. Chạm vào đây để hoàn tác.');ubUndo=id;const te=$('toast');te.classList.add('undo');clearTimeout(toast.t);toast.t=setTimeout(()=>{te.classList.remove('show','undo');ubUndo=null;},5000);break;}
+  case'ub-unhide':u.hide=[];touch('ub');render();toast('Đã đưa các chương trình bỏ qua về danh sách');break;
   case'ub-join':{const it=ubFind(id);if(!it)break;const r=await ubJoinDlg(it);if(!r)break;u.joins=u.joins.filter(x=>x.id!==id);
     u.joins.push(Object.assign({id,b:it.b,kind:'the',t:it.t,rw:it.rw||'',url:it.url||'',pdfs:it.pdfs||[],sum:it.sum||'',steps:it.steps||[],excl:it.excl||[],cards:it.cards||[],per:it.per?1:0,xt:it.xt||[],ex:[],add:[]},r));touch('ub');if(r.to&&r.to>=todayISO()&&!ubTasks().some(t=>t.ubId===id))ubTask(it,r.to,3,'Đủ điều kiện: '+it.t);ubS=null;ubT='t';ubOpen=null;top();toast('Đang theo dõi. Đã đặt nhắc trước hạn 3 ngày');break;}
   case'ub-edit':{if(!J)break;const r=await ubJoinDlg(J,J);if(!r)break;const ch=r.to!==J.to;Object.assign(J,r);touch('ub');if(ch){const t=ubTasks().find(x=>x.ubId===id);if(t&&r.to){t.due=r.to;touchList(findTask(t.id).l);}}render();break;}
@@ -4157,7 +4172,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798647288';
+const APP_BUILD='1798647611';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
