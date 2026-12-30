@@ -1,4 +1,4 @@
-/*LOGIC {"v": "2026-12-30 21:36", "n": "Ưu đãi bank: quét, AI đọc PDF, hàng chờ"} */
+/*LOGIC {"v": "2026-12-30 23:14", "n": "Ưu đãi bank: không đọc lại chương trình cũ"} */
 /**
  * Phân bổ tiền đầu tháng — bản chạy trên Google Apps Script
  * Số liệu lưu trong chính file Google Sheets này:
@@ -637,7 +637,7 @@ function ubListAny_(url) {
 
 /** Bước 1, không dùng AI: cập nhật danh sách của các ngân hàng đang bật. */
 function ubList_(only) {
-  const bk = ubBanks_(), s = ubTab_(), rows = ubRows_(s), by = {}, today = ubToday_(), st = {};
+  const bk = ubBanks_(), s = ubTab_(), rows = ubRows_(s), by = {}, seen = {}, st = {};
   rows.forEach(x => by[x.id] = x);
   Object.keys(bk).forEach(k => {
     if (only ? k !== only : !+bk[k].on) return;
@@ -645,8 +645,13 @@ function ubList_(only) {
       const url = bk[k].url, L = k === 'vpb' && url === UB_DEF_.vpb.url ? ubListVpb_() : k === 'tcb' && url === UB_DEF_.tcb.url ? ubListTcb_() : ubListAny_(url), add = [];
       L.forEach(x => {
         const id = ubId_(k, x.url), o = by[id];
-        if (!o) { by[id] = 1; add.push([id, k, 'cho', x.end, JSON.stringify({ t: x.t, url: x.url, from: x.from, addr: x.addr }), String(Date.now())]); }
-        else if (o !== 1 && x.end && o.end !== x.end && o.st !== 'cho') { o.st = 'cho'; o.end = x.end; o.j.t0 = x.t; o.j.tries = 0; ubPut_(s, o); }
+        if (!o) { by[id] = 1; add.push([id, k, 'cho', x.end, JSON.stringify({ t: x.t, url: x.url, from: x.from, addr: x.addr, le: x.end || '' }), String(Date.now())]); }
+        else if (o !== 1) {
+          seen[id] = 1; // le = hạn ghi ở trang danh sách. So với le, không so với hạn AI đọc được, để không đọc lại mỗi ngày khi hai hạn lệch nhau
+          if (!x.end || o.j.le === x.end) return;
+          if (o.j.le) { o.end = x.end; o.j.t0 = x.t; o.j.tries = 0; o.st = 'cho'; } // ngân hàng đổi hạn: đọc lại
+          o.j.le = x.end; ubPut_(s, o);
+        }
       });
       if (add.length) s.getRange(s.getLastRow() + 1, 1, add.length, UB_COLS_).setValues(add);
       st[k] = { at: Date.now(), n: L.length, err: '' };
@@ -654,7 +659,7 @@ function ubList_(only) {
   });
   /* dọn chương trình đã hết hạn quá 14 ngày (xóa từ dưới lên để không lệch dòng) */
   const old = Utilities.formatDate(new Date(Date.now() - 14 * 864e5), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd');
-  rows.filter(x => x.end && x.end < old).sort((a, b) => b.r - a.r).forEach(x => s.deleteRow(x.r));
+  rows.filter(x => x.end && x.end < old && !seen[x.id]).sort((a, b) => b.r - a.r).forEach(x => s.deleteRow(x.r));
   ubSt_(z => { Object.keys(st).forEach(k => z.banks[k] = Object.assign({ okAt: st[k].err ? (z.banks[k] || {}).okAt || 0 : Date.now() }, st[k])); if (!only) z.scan = Date.now(); });
   return st;
 }
@@ -777,7 +782,7 @@ function ubWork_(sec) {
     try {
       const r = ubOne_(bk[x.bank].n, { t: x.j.t0 || x.j.t, url: x.j.url, from: x.j.from, end: x.end, addr: x.j.addr }, was === 'cho');
       if (r.quota) { wait = r.wait; err = r.err || ''; break; }
-      const o = r.o; o.addr = x.j.addr || ''; x.end = o.to || x.end; x.st = o.why ? 'bo' : (o.ai === 'Groq' && o.pdf === 0 ? 'lai' : 'xong'); x.j = o; done++;
+      const o = r.o; o.addr = x.j.addr || ''; o.le = x.j.le || (was === 'cho' ? x.end : '') || ''; x.end = o.to || x.end; x.st = o.why ? 'bo' : (o.ai === 'Groq' && o.pdf === 0 ? 'lai' : 'xong'); x.j = o; done++;
     } catch (e) { x.j.tries = (x.j.tries || 0) + 1; x.j.err = String((e && e.message) || e).slice(0, 120); if (x.j.tries >= 3 && was === 'cho') { x.st = 'bo'; x.j.why = 'Không đọc được: ' + x.j.err; } else if (was === 'lai' && x.j.tries >= 3) x.st = 'xong'; }
     ubPut_(s, x); Utilities.sleep(1500);
   }
