@@ -1,4 +1,4 @@
-/*LOGIC {"v": "2026-12-31 01:37", "n": "Cập nhật máy chủ"} */
+/*LOGIC {"v": "2026-12-31 01:46", "n": "Ưu đãi bank: lấy đủ nội dung trang VPBank, đọc xong thì 3 ngày quét một lần"} */
 /**
  * Phân bổ tiền đầu tháng — bản chạy trên Google Apps Script
  * Số liệu lưu trong chính file Google Sheets này:
@@ -565,12 +565,12 @@ function ubText_(h) {
   return String(h || '').replace(/<(script|style|noscript|svg|header|footer|nav)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ').replace(/<br\s*\/?>|<\/(p|li|div|tr|h\d)>/gi, '\n').replace(/<[^>]+>/g, ' ');
 }
 /** Đổi mã HTML thành chữ, kể cả chữ tiếng Việt viết dạng &oacute; hoặc bị mã hóa 2 lần (&amp;oacute;). */
-const UB_ENT_ = { nbsp: ' ', quot: '"', lt: '<', gt: '>', apos: "'", ndash: '–', mdash: '—', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', bull: '•', hellip: '…', times: '×', deg: '°', ge: '≥', le: '≤', euro: '€' };
+const UB_ENT_ = { nbsp: ' ', quot: '"', lt: '<', gt: '>', apos: "'", ndash: '–', mdash: '—', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', bull: '•', hellip: '…', times: '×', deg: '°', ge: '≥', le: '≤', euro: '€', prime: '′', Prime: '″' };
 const UB_MARK_ = { grave: '\u0300', acute: '\u0301', circ: '\u0302', tilde: '\u0303', uml: '\u0308' };
 function ubEnt_(t) {
   const one = z => z.replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(+d)).replace(/&#x([0-9a-f]+);/gi, (m, d) => String.fromCodePoint(parseInt(d, 16)))
-    .replace(/&([a-z])(grave|acute|circ|tilde|uml);/gi, (m, c, k) => (c + UB_MARK_[k.toLowerCase()]).normalize('NFC')).replace(/&([a-z]+);/g, (m, k) => (UB_ENT_[k] === undefined ? m : UB_ENT_[k]));
-  return one(one(String(t || '').replace(/&amp;/g, '&')).replace(/&amp;/g, '&')).normalize('NFC');
+    .replace(/&([a-z])(grave|acute|circ|tilde|uml);/gi, (m, c, k) => (c + UB_MARK_[k.toLowerCase()]).normalize('NFC')).replace(/&([a-zA-Z]+);/g, (m, k) => (UB_ENT_[k] === undefined ? m : UB_ENT_[k]));
+  return one(one(String(t || '').replace(/&amp;/g, '&').replace(/&nbsp(?!;)/g, ' ')).replace(/&amp;/g, '&')).normalize('NFC');
 }
 function ubTidy_(t) { return ubEnt_(t).replace(/[ \t\u00a0\u200b]+/g, ' ').replace(/ *\n[ \n]*/g, '\n').trim(); }
 
@@ -689,7 +689,30 @@ function ubPage_(url) {
   const pdfs = [], re = /(?:https?:\/\/|\/)[^"'<>\\]+?\.pdf/gi; let m;
   while ((m = re.exec(src)) && pdfs.length < 6) { let u = ubEnt_(m[0]); if (u[0] === '/') u = u[1] === '/' ? 'https:' + u : host + u; u = encodeURI(decodeURI_(u)); if (pdfs.indexOf(u) < 0) pdfs.push(u); }
   const w = u => (/the-?le|t-?n-?c|dieu-?kien|dieu-?khoan|rule|quy-?dinh/i.test(u) ? 0 : 1);
-  return { text: text.slice(0, 24000), pdfs: pdfs.sort((a, b) => w(a) - w(b)).slice(0, 2) };
+  return { text: text.slice(0, 24000), body: ubIsVpb_(url) ? ubBody_(h) : undefined, pdfs: pdfs.sort((a, b) => w(a) - w(b)).slice(0, 2) };
+}
+/** Nội dung chương trình VPBank: lấy nguyên từng dòng của trang bằng code, không qua AI, để không sót mục nào. Trả '' nếu trang chỉ có ảnh. */
+const UB_BODY_MAX_ = 9000;
+function ubIsVpb_(url) { return /^https:\/\/(www\.)?vpbank\.com\.vn\//i.test(String(url || '')); }
+function ubBody_(h) {
+  const cell = z => z.replace(/<\/(p|li|div|h\d)>|<br\s*\/?>/gi, '; ').replace(/<[^>]+>/g, ' ').replace(/(\s*;\s*)+$/, '').trim();
+  h = String(h || '').replace(/<(script|style|noscript|svg|header|footer|nav)\b[\s\S]*?<\/\1>/gi, ' ').replace(/[\r\n]+/g, ' ')
+    .replace(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi, (m, c) => '<p>' + (c.match(/<t[dh]\b[\s\S]*?<\/t[dh]>/gi) || []).map(cell).filter(Boolean).join(' | ') + '</p>').replace(/<li\b[^>]*>/gi, '\n- ');
+  let L = ubTidy_(ubText_(h)).split('\n').map(x => x.trim());
+  const a = L.findIndex(x => /^Đối tượng khách hàng\s*:/i.test(x)); if (a < 0) return '';
+  L = L.slice(a + 1); const b = L.findIndex(x => /^Chia sẻ\s*:?$/i.test(x)); if (b >= 0) L = L.slice(0, b);
+  L = L.map(x => x.replace(/^Nội dung ưu đãi\s*:\s*/i, '').replace(/^([-•*+▪●✔✅🔹🔸])\s*[-•]\s*/u, '$1 ').trim()).filter(x => /[0-9A-Za-zÀ-ỹ]/.test(x) && !/^[-•* ]*(xem )?(thể lệ|chi tiết)[^.:;]{0,40}tại đây\s*\.?$/i.test(x));
+  const t = L.join('\n'); if (t.length <= UB_BODY_MAX_) return t;
+  return t.slice(0, t.lastIndexOf('\n', UB_BODY_MAX_)) + '\n(Trang còn dài, xem tiếp ở nút Trang chương trình.)';
+}
+/** Bổ sung nội dung cho các chương trình VPBank đã đọc từ trước. Không tốn lượt AI. */
+function ubFill_() {
+  const s = ubTab_(), need = x => ubIsVpb_(x.j.url) && x.st !== 'cho' && x.st !== 'bo' && x.j.body === undefined && (x.j.bt || 0) < 3, rows = ubRows_(s).filter(need); let n = 0;
+  for (let i = 0; i < rows.length; i += 10) {
+    const part = rows.slice(i, i + 10); let rs; try { rs = UrlFetchApp.fetchAll(part.map(x => ({ url: x.j.url, muteHttpExceptions: true, headers: { 'User-Agent': UB_UA_, 'Accept-Language': 'vi' } }))); } catch (e) { console.warn('Nội dung VPBank: ' + e); break; }
+    part.forEach((x, k) => { if (rs[k].getResponseCode() === 200) { x.j.body = ubBody_(rs[k].getContentText()); n++; } else x.j.bt = (x.j.bt || 0) + 1; ubPut_(s, x); });
+  }
+  return n;
 }
 function decodeURI_(u) { try { return decodeURI(u); } catch (e) { return u; } }
 function ubPdfParts_(pdfs) {
@@ -810,6 +833,7 @@ function ubOne_(bank, x, groqOk, best) {
     if (o2 && o2.tiers.length) { const m2 = ubMiss_(o2, pairs); if (m2.length < miss.length || !o.tiers.length) { o = o2; miss = m2; if (g2.ai) g = g2; } }
   }
   if (miss.length) o.miss = miss.slice(0, 5);
+  if (pg.body !== undefined) o.body = pg.body;
   o.pdfs = pg.pdfs; o.pdf = x.b64 ? 1 : pg.pdfs.length ? (read ? 1 : 0) : 2; o.ai = g.ai === 'groq' ? 'Groq' : 'Gemini'; o.at = ubToday_(); // pdf: 1 đã đọc, 0 chưa đọc, 2 trang không có PDF
   return { o: o };
 }
@@ -837,8 +861,10 @@ function ubRun_(sec, force) {
   if (busy) return { busy: 1 };
   try {
     const st = ubSt_(); let listed = false;
-    if (force || Date.now() - (st.scan || 0) > 20 * 36e5) { ubList_(); listed = true; }
-    const r = ubWork_(sec); r.listed = listed; ubSt_(z => { z.wait = r.wait || 0; z.last = Date.now(); z.err = r.err || ''; }); return r;
+    const gap = st.left === 0 ? 72 : 20; // đã đọc hết thì 3 ngày quét danh sách một lần, còn mục chờ thì mỗi ngày
+    ubFill_();
+    if (force || Date.now() - (st.scan || 0) > gap * 36e5) { ubList_(); listed = true; }
+    const r = ubWork_(sec); r.listed = listed; ubSt_(z => { z.wait = r.wait || 0; z.left = r.left || 0; z.last = Date.now(); z.err = r.err || ''; }); return r;
   } finally { ubSt_(z => { z.run = 0; }); }
 }
 function ubScan_(force) { ubTimer_(); return ubRun_(40, !!force); }
@@ -856,7 +882,7 @@ function ubTick_() { let r = null; try { r = dongBoNhacViec(); } catch (e) { con
 function ubGet_() {
   const st = ubSt_(), today = ubToday_(), bk = ubBanks_(), rows = ubRows_(ubTab_()), items = [], n = {}; let wait = 0, re = 0;
   rows.forEach(x => { if (!bk[x.bank] || !+bk[x.bank].on || (x.end && x.end < today)) return; if (x.st === 'cho') wait++; else if (x.st !== 'bo') { if (ubOld_(x)) re++; items.push(Object.assign({ id: x.id, b: x.bank }, x.j)); n[x.bank] = (n[x.bank] || 0) + 1; } });
-  return { items: items, wait: wait, re: re, scan: st.scan || 0, last: st.last || 0, banks: st.banks, n: n, until: st.wait || 0, err: st.err || '', timer: PropertiesService.getScriptProperties().getProperty('UB_TIMER') === '1' };
+  return { items: items, wait: wait, re: re, scan: st.scan || 0, last: st.last || 0, banks: st.banks, n: n, until: st.wait || 0, left: st.left, err: st.err || '', timer: PropertiesService.getScriptProperties().getProperty('UB_TIMER') === '1' };
 }
 /** Đọc thử 1 trang danh sách khi thêm hoặc đổi link ngân hàng. */
 function ubTest_(id, url) { const L = id === 'vpb' && url === UB_DEF_.vpb.url ? ubListVpb_() : id === 'tcb' && url === UB_DEF_.tcb.url ? ubListTcb_() : ubListAny_(url); return { n: L.length }; }
