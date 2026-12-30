@@ -1,4 +1,4 @@
-/*LOGIC {"v": "2026-12-31 02:03", "n": "Ưu đãi bank: AI đọc thể lệ, phán định có hợp với chủ app không"} */
+/*LOGIC {"v": "2026-12-31 02:10", "n": "Ưu đãi bank: hạn chương trình theo lịch ngày cụ thể, không tin hạn chung trên danh sách"} */
 /**
  * Phân bổ tiền đầu tháng — bản chạy trên Google Apps Script
  * Số liệu lưu trong chính file Google Sheets này:
@@ -797,7 +797,7 @@ function ubPrompt_(bank, x, pairs) {
     + '{"title":"tên ngắn tối đa 45 ký tự, có thương hiệu","kind":"the (dùng thẻ hoặc chi tiêu) | tk (tiết kiệm, tiền gửi, chứng chỉ tiền gửi) | khac",'
     + '"cat":"an|st|onl|ms|dl|xe|gt|khac (ăn uống, siêu thị, mua online, mua sắm, du lịch, đi lại, giải trí, khác)",'
     + '"cards":["tên từng dòng thẻ được áp dụng, viết như tài liệu; nếu mọi thẻ tín dụng thì ghi all_credit; mọi thẻ ghi nợ thì ghi all_debit"],"xcards":["dòng thẻ bị loại trừ"],"net":"mastercard|visa|jcb|amex nếu chỉ áp dụng cho thẻ của tổ chức đó, không thì rỗng",'
-    + '"tiers":[MỖI MỨC ƯU ĐÃI LÀ MỘT PHẦN TỬ RIÊNG, tối đa 12, giữ đúng thứ tự trong tài liệu: {"get":"nhận gì ở mức này, tối đa 40 ký tự, ví dụ Giảm 500K, Hoàn 10% tối đa 200K","max":số VND tối đa nhận được MỖI LẦN ở mức này (0 nếu không rõ),"need":số VND cần chi hoặc gửi để được đúng mức này (0 nếu không có),"per":true nếu need tính trên MỘT hóa đơn, false nếu cộng dồn,"cnt":số giao dịch tối thiểu (0 nếu không có),'
+    + '"tiers":[MỖI MỨC ƯU ĐÃI LÀ MỘT PHẦN TỬ RIÊNG. LỊCH THEO THÁNG (ví dụ mỗi tháng từ ngày 1 đến 4, hoặc các tháng cụ thể): liệt kê MỖI NGÀY ÁP DỤNG cụ thể trong "dates" dạng YYYY-MM-DD cho toàn bộ thời gian chương trình, KHÔNG dùng "days" khi chương trình có khoảng thời gian rõ; ngày đã qua vẫn ghi, tối đa 12, giữ đúng thứ tự trong tài liệu: {"get":"nhận gì ở mức này, tối đa 40 ký tự, ví dụ Giảm 500K, Hoàn 10% tối đa 200K","max":số VND tối đa nhận được MỖI LẦN ở mức này (0 nếu không rõ),"need":số VND cần chi hoặc gửi để được đúng mức này (0 nếu không có),"per":true nếu need tính trên MỘT hóa đơn, false nếu cộng dồn,"cnt":số giao dịch tối thiểu (0 nếu không có),'
     + '"cond":"điều kiện riêng của mức này, ví dụ Trả góp trên Shopee, Mua iPhone 18, Apple Pay; rỗng nếu không có","card":"dòng thẻ riêng của mức này nếu khác các mức kia, không thì rỗng","from":"YYYY-MM-DD","to":"YYYY-MM-DD","days":[các ngày trong tháng được áp dụng, ví dụ 15,20,25; rỗng nếu ngày nào cũng được],"wd":[thứ trong tuần: 2 đến 7, chủ nhật là 8; rỗng nếu không giới hạn],"dates":["YYYY-MM-DD các ngày đích danh, ví dụ ngày đôi"],"hours":"khung giờ nếu có","limit":"giới hạn suất, ví dụ 70 lượt/ngày","freq":"mỗi khách hoặc mỗi thẻ được mấy lần, ví dụ 1 lần/tháng"}],'
     + '"from":"YYYY-MM-DD","to":"YYYY-MM-DD hạn của cả chương trình",'
     + '"sum":"một câu tối đa 90 ký tự: cần làm gì để được gì, không ghi hạn","steps":["việc cần làm theo thứ tự, tối đa 5, cụ thể: mở app nào, chọn mục nào, nhập mã gì, đăng ký ở đâu, chọn đúng phương thức nào; không viết chung chung như Chọn thẻ hợp lệ"],"excl":["giao dịch không được tính, tối đa 5"],"notes":["điều dễ bỏ sót và chưa ghi trong tiers: cách và ngày nhận thưởng, có dùng chung ưu đãi khác không, trường hợp bị thu hồi, tối đa 5"],'
@@ -822,6 +822,9 @@ function ubClean_(raw, x, src) {
     if (!t.get) t.get = t.max ? 'Nhận ' + ubMo_(t.max) : ''; return t;
   }).filter(t => t.get);
   /* tóm tắt 1 dòng lấy từ mức đầu tiên còn hạn; không trộn số của nhiều mức */
+  /* hạn thật = ngày cuối cùng trong lịch ngày cụ thể của các mức (nếu có); nếu đã qua hết thì coi như hết hạn, không tin hạn chung trên danh sách */
+  const dts = o.tiers.reduce((a, t) => a.concat(t.dates || [], t.to ? [t.to] : []), []).filter(Boolean).sort();
+  if (dts.length && o.tiers.every(t => (t.dates && t.dates.length) || t.to)) o.to = dts[dts.length - 1];
   const td = ubToday_(), m = o.tiers.find(t => !(t.to && t.to < td)) || o.tiers[0] || { need: 0, max: 0, get: '' };
   o.need = m.need; o.per = m.per || 0; o.cnt = m.cnt || 0; o.cap = m.max; o.rw = m.max ? ubMo_(m.max) : S(m.get, 14);
   /* đối chiếu số tiền với chữ trên trang: số AI đưa ra mà trang không có thì đánh dấu để tự kiểm tra */
