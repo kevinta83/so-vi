@@ -3629,13 +3629,14 @@ function walletOfText(q){const ws=spWallets(),cards=spCfg().cards;
     for(const t of toks)if(new RegExp('\\b'+t+'\\b').test(q))return{w:w.id,hit:t};}
   return null;}
 function amtOf(q){/* q: chữ không dấu */
-  const re=/(\d+(?:[.,]\d+)*)\s*(trieu|tr|cu|m\b|nghin|ngan|k\b|ka\b|d\b|dong|vnd)?\s*(\d{1,3}(?!\d|[.,]\d))?/g;let m,best=null;
-  while((m=re.exec(q))){let raw=m[1],u=m[2]||'',tail=m[3]||'';let v;
+  const re=/(\d+(?:[.,]\d+)*)\s*(?:(trieu|tr|cu|m\b)(?:\s*(\d{1,3})(?!\d|[.,]\d|\s*(?:tr|trieu|cu|nghin|ngan|d|dong|vnd)\b)(\s*(?:k|ka)\b)?)?|(nghin|ngan|k\b|ka\b|d\b|dong|vnd))?/g;let m,best=null;
+  while((m=re.exec(q))){let raw=m[1],u=m[2]||m[5]||'',tail=m[3]||'',tk=!!m[4];let v;
     const dec=raw.replace(/\./g,'').replace(',','.'),grp=/^\d{1,3}([.,]\d{3})+$/.test(raw);
-    if(/^(trieu|tr|cu|m)$/.test(u)){v=parseFloat(grp?raw.replace(/[.,]/g,''):dec)*1e6;if(tail)v+=+('0.'+tail)*1e6;}
+    if(!u&&!grp&&/[a-z]/i.test(q.charAt(m.index-1)))continue;
+    if(/^(trieu|tr|cu|m)$/.test(u)){v=parseFloat(grp?raw.replace(/[.,]/g,''):dec)*1e6;if(tail)v+=tk?+tail*1e3:+('0.'+tail)*1e6;}
     else if(/^(nghin|ngan|k|ka)$/.test(u)){v=parseFloat(grp?raw.replace(/[.,]/g,''):dec)*1e3;}
-    else{v=grp?+raw.replace(/[.,]/g,''):parseFloat(dec);if(!u&&v<1000)v*=1000;tail='';}
-    if(!(v>0))continue;const sc=(u?2:grp?1:0);if(!best||sc>best.sc||(sc===best.sc&&v>best.v))best={v:Math.round(v),sc,s:m.index,e:m.index+m[0].length-(m[3]&&!tail?m[3].length:0)};}
+    else{v=grp?+raw.replace(/[.,]/g,''):parseFloat(dec);if(!u&&v<1000)v*=1000;}
+    if(!(v>0))continue;const sc=(u?2:grp?1:0);if(!best||sc>best.sc||(sc===best.sc&&v>best.v))best={v:Math.round(v),sc,s:m.index,e:m.index+m[0].length};}
   return best;}
 function dateOf(q){let d=null,hit='';const t=dOf(SP_BASE||todayISO());
   let m=q.match(/hom kia/);if(m){t.setDate(t.getDate()-2);return{d:isoD(t),hit:m[0]};}
@@ -3675,7 +3676,7 @@ function spPickRule(it,e){const c=spCardCfg(it.w);it.k='';if(!c||it.t==='i')retu
   const r=autoRule(c,it.c,tagsOf(it.n));if(r)it.k=r.id;}
 /* Dấu phẩy chỉ ngắt giao dịch khi đứng ngay sau số tiền (50K,) hoặc sau tên thẻ (mdigi,); còn lại là dấu phẩy thường trong ghi chú */
 function spCommaCuts(text){const parts=[];let st=0;
-  for(let i=0;i<text.length;i++){if(text[i]!==',')continue;const pre=text.slice(st,i);const afterAmt=/\d\s*(?:[kK]|tr|triệu|nghìn|ngàn|đ|đồng|d)?\s*$/i.test(pre);
+  for(let i=0;i<text.length;i++){if(text[i]!==',')continue;const pre=text.slice(st,i);const afterAmt=/\d\s*(?:k|tr|triệu|nghìn|ngàn|đ|đồng|d)\s*$|(?:^|[^\p{L}\d.,])\d+(?:[.,]\d+)*\s*$|(?:tr|triệu)\s*\d{1,3}\s*$/iu.test(pre);
     const w=walletOfText(noAcc(pre));const afterCard=!!(w&&w.hit&&noAcc(pre).trimEnd().endsWith(noAcc(String(w.hit)).trim()));
     if(afterAmt||afterCard){parts.push(pre);st=i+1;}}
   parts.push(text.slice(st));return parts;}
@@ -3895,7 +3896,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798532948';
+const APP_BUILD='1798628090';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
