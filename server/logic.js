@@ -1,4 +1,4 @@
-/*LOGIC {"v": "2026-12-31 06:55", "n": "Ưu đãi bank: bỏ quy tắc đọc xong xuống cuối, thêm icon sắp xếp"} */
+/*LOGIC {"v": "2026-12-31 15:03", "n": "Cập nhật máy chủ"} */
 /**
  * Phân bổ tiền đầu tháng — bản chạy trên Google Apps Script
  * Số liệu lưu trong chính file Google Sheets này:
@@ -518,8 +518,8 @@ const UB_DEF_ = {
   tcb: { n: 'Techcombank', on: 1, url: 'https://techcombank.com/khach-hang-ca-nhan/uu-dai' },
   vib: { n: 'VIB', on: 1, url: 'https://www.vib.com.vn/vn/promotion' },
   bidv: { n: 'BIDV', on: 1, url: 'https://bidv.com.vn/vn/ca-nhan/uu-dai' },
-  msb: { n: 'MSB', on: 0, url: 'https://www.msb.com.vn/ve-chung-toi/tin-tuc-va-su-kien/uu-dai/' },
-  stb: { n: 'Sacombank', on: 0, url: 'https://www.sacombank.com.vn/trang-chu/khuyen-mai/khcn/chuong-trinh-uu-dai.html' },
+  msb: { n: 'MSB', on: 1, url: 'https://www.msb.com.vn/ve-chung-toi/tin-tuc-va-su-kien/uu-dai/' },
+  stb: { n: 'Sacombank', on: 1, url: 'https://www.sacombank.com.vn/trang-chu/khuyen-mai/khcn/chuong-trinh-uu-dai.html' },
   uob: { n: 'UOB', on: 0, url: 'https://www.uob.com.vn/personal/promotions/index.page' }
 };
 function ubToday_() { return Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd'); }

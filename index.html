@@ -1244,7 +1244,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .ubc{display:flex;gap:7px;padding:0 16px 10px;overflow:hidden}
 .ubc span{flex:none;font-size:13.5px;padding:7px 13px;border-radius:10px;background:#EEF3F2;color:#3C4C48;font-weight:500}
 .ubc span.on{background:#00897B;color:#fff;font-weight:600}
-.ubh{padding:14px 16px 5px;font-size:13px;font-weight:700;color:#1565C0}.ubh.ubhc{display:flex;align-items:center;justify-content:space-between;padding-right:12px}.ubcm{width:34px;height:34px;border-radius:50%;border:0;background:#e7f3f0;color:#00796B;display:flex;align-items:center;justify-content:center;flex:none}
+.ubh{padding:14px 16px 5px;font-size:13px;font-weight:700;color:#1565C0}.ubd .ubrow .ubjn{min-width:0;padding-left:4px;padding-right:4px;font-size:13px;white-space:nowrap}.ubh.ubhc{display:flex;align-items:center;justify-content:space-between;padding-right:12px}.ubcm{width:34px;height:34px;border-radius:50%;border:0;background:#e7f3f0;color:#00796B;display:flex;align-items:center;justify-content:center;flex:none}
 .ubr{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:3px 12px;padding:12px 16px;border-bottom:1px solid #E6ECEA;align-items:center}
 .ubl{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px;letter-spacing:-.2px}
 .ubr .t{font-size:15px;font-weight:600;line-height:1.3;color:#16211F}
@@ -3010,7 +3010,7 @@ document.addEventListener('click',e=>{const mn=$('menu');if(mn&&!mn.contains(e.t
    data.ub = {banks:{id:{on,url,n}}, hide:[id], joins:[{id,b,t,url,rw,w,from,to,need,per,cnt,kw,xt,ex:[tx],add:[tx]}]}. Việc nhắc nằm trong data.todo.promo, có ubId. */
 const UB_ON=WEB&&!!API,UB_LS='sovi-ub',UB_DAY=864e5;
 const UB_BK={vpb:['VPBank','VPB','#00A650',1,'https://www.vpbank.com.vn/uu-dai'],tcb:['Techcombank','TCB','#E1251B',1,'https://techcombank.com/khach-hang-ca-nhan/uu-dai'],vib:['VIB','VIB','#0067B2',1,'https://www.vib.com.vn/vn/promotion'],bidv:['BIDV','BIDV','#006B68',1,'https://bidv.com.vn/vn/ca-nhan/uu-dai'],
-  msb:['MSB','MSB','#F26A21',0,'https://www.msb.com.vn/ve-chung-toi/tin-tuc-va-su-kien/uu-dai/'],stb:['Sacombank','STB','#0B5CAD',0,'https://www.sacombank.com.vn/trang-chu/khuyen-mai/khcn/chuong-trinh-uu-dai.html'],uob:['UOB','UOB','#0B3B8C',0,'https://www.uob.com.vn/personal/promotions/index.page']};
+  msb:['MSB','MSB','#F26A21',1,'https://www.msb.com.vn/ve-chung-toi/tin-tuc-va-su-kien/uu-dai/'],stb:['Sacombank','STB','#0B5CAD',1,'https://www.sacombank.com.vn/trang-chu/khuyen-mai/khcn/chuong-trinh-uu-dai.html'],uob:['UOB','UOB','#0B3B8C',0,'https://www.uob.com.vn/personal/promotions/index.page']};
 const UB_PB={stepup:['vpb',/step ?up/],prime:['vpb',/prime/],spark:['tcb',/spark/],vibmax:['vib',/\bmax\b/],vibb:['vib',/boundless/],mdigi:['msb',/m ?digi/],msbonline:['msb',/visa online/],amex:['stb',/amex|american/],uob:['uob',/prvi/]};
 const UB_CAT_SVG={all:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
 the:'<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/>',
@@ -4334,7 +4334,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798701720';
+const APP_BUILD='1798704233';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
