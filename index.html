@@ -1401,6 +1401,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .ub .uses{display:flex;flex-wrap:wrap;gap:6px}
 .ub .uses em{font-style:normal;font-size:13px;font-weight:700;color:#1565C0;background:#E8F1FC;border-radius:7px;padding:4px 9px;display:inline-flex;align-items:center;gap:4px}
 .ub .uses button{border:0;background:none;color:#1565C0;font:inherit;font-size:16px;padding:0 0 0 4px;cursor:pointer}
+.ub .tk .ubres{display:flex;gap:8px;flex:none}.ubrs{margin:0 0 12px;line-height:1.55;text-align:center}#dlgBody .ubrl{display:block;margin:0 auto;font:inherit;background:none;border:0;text-decoration:underline;color:var(--muted,#6b7a78)}
 </style>
 </head>
 <body>
@@ -3134,17 +3135,36 @@ function ubRank(){const TS=ubTaste(),H=ubHabit(),u=ubData(),td=todayISO(),on=new
   const md=u.sort||'new';G.sort((a,b)=>(u.star.includes(b.it.id)-u.star.includes(a.it.id))||(md==='end'?((a.it.to||'9999-12-31')<(b.it.to||'9999-12-31')?-1:(a.it.to||'9999-12-31')>(b.it.to||'9999-12-31')?1:0):md==='unread'?a.seen-b.seen:(b.it.added||0)-(a.it.added||0))||b.sc-a.sc);return{L:G,other,nofit};}
 /* ---- theo dõi ---- */
 function ubTx(j){const re=ubKwRe(j.kw),ex=j.ex||[],ad=j.add||[],xt=j.xt||[],I=[],O=[];
-  allTx().forEach(t=>{if(t.t==='i')return;if(ad.includes(t.i)){I.push(t);return;}if(t.w!==j.w||t.d<j.from||(j.to&&t.d>j.to))return;
+  allTx().forEach(t=>{if(t.t==='i')return;if(ad.includes(t.i)){I.push(t);return;}if(j.only||t.w!==j.w||t.d<j.from||(j.to&&t.d>j.to))return;
     if(ex.includes(t.i)){O.push(t);return;}if(re&&!re.test(noAcc(t.n)))return;if(xt.length&&tagsOf(t.n||'').some(x=>xt.includes(x))){O.push(t);return;}if((j.per&&j.need&&+t.a<j.need)||!ubDayOk(j,t.d)){O.push(t);return;}I.push(t);});
   const s=(a,b)=>a.d<b.d?1:-1;return{I:I.sort(s),O:O.sort(s)};}
 function ubProg(j){if(ubSimple(j))return{ok:!!j.done};const X=ubTx(j),n=(j.per&&j.need?X.I.filter(t=>+t.a>=j.need):X.I).length,sum=X.I.reduce((s,t)=>s+(+t.a||0),0),byN=j.per||!j.need,gN=Math.max(1,+j.cnt||0),needN=Math.max(0,(byN?gN:+j.cnt||0)-n),needA=byN?0:Math.max(0,j.need-sum);
   return{X,n,sum,byN,gN,needN,needA,ok:!needN&&!needA,p:Math.min(100,byN?n/gN*100:sum/j.need*100)};}
 function ubTasks(){return allTasks().filter(t=>t.ubId&&!t.done);}
-function ubDue(tab){const td=todayISO(),J=ubData().joins.filter(j=>{if(j.won||j.fail||!j.to||j.to<td)return false;return daysLeft(j.to)<=3&&!ubProg(j).ok;}),P=ubTasks().filter(t=>!ubData().joins.some(j=>j.id===t.ubId)&&taskState(t)).length;
+function ubDue(tab){const td=todayISO(),J=ubData().joins.filter(j=>{if(j.won||j.fail||!j.to||j.to<td||ubStage(j)==='full')return false;return daysLeft(j.to)<=3&&!ubProg(j).ok;}),P=ubTasks().filter(t=>!ubData().joins.some(j=>j.id===t.ubId)&&taskState(t)).length;
   return tab==='t'?J.filter(j=>!ubIsG(j)).length+P:tab==='g'?J.filter(ubIsG).length:J.length+P;}
 /* Kevin 31/12: Theo dõi = quan tâm; Tham gia = đã bấm Tham gia hoặc tự thêm chi tiêu */
-const ubIsG=j=>j.st==='g'||!!j.won||!!j.fail||(j.add||[]).length>0;
-function ubStage(j){if(j.won)return'won';if(j.fail)return'fail';const over=!!(j.to&&j.to<todayISO());if(!ubIsG(j))return over?'end':'watch';if(ubProg(j).ok)return'wait';return over?'fail':'doing';}
+const ubIsG=j=>j.st==='g'||!!j.won||!!j.fail||(j.add||[]).length>0&&(!ubCard(j)||ubOwn(j).ok);
+/* mỗi lượt đạt điều kiện là một bản ghi con (par) trong Tham gia; bản ghi gốc ở lại Theo dõi đến khi hết lượt */
+const ubKids=j=>ubData().joins.filter(x=>x.par===j.id);
+const ubLim=j=>+j.lim||+(ubTiers(j)[0]||{}).times||1;
+function ubUsedN(j){const m=todayISO().slice(0,7);return ubKids(j).filter(k=>!k.fail&&((j.limp||'m')!=='m'||k.m===m)).length;}
+const ubOwn=j=>ubProg(Object.assign({},j,{only:1}));
+function ubSettle(j){const made=[];if(!ubCard(j)||j.par||j.st==='g'||j.done||!(j.add||[]).length)return made;
+  for(let g=0;g<20;g++){const P=ubOwn(j);let take;
+    if(j.per&&j.need){const q=P.X.I.filter(t=>+t.a>=j.need).sort((a,b)=>a.d<b.d?-1:1),k=Math.max(1,+j.cnt||0);if(q.length<k)break;take=q.slice(0,k);}else{if(!P.ok)break;take=P.X.I;}
+    const ids=take.map(t=>t.i),m=take.map(t=>t.d).sort().pop().slice(0,7);
+    const k=Object.assign({},j,{id:j.id+'~'+uid(),src:ubSrc(j),par:j.id,st:'g',only:1,add:ids,ex:[],lim:1,m:m,jd:todayISO(),done:0});if(j.man)k.src=j.id;
+    ubData().joins.push(k);made.push(k);j.att=[];j.add=j.add.filter(x=>!ids.includes(x));j.ex=(j.ex||[]).concat(ids);j.won='';j.fail=0;if(!j.add.length)break;}
+  return made;}
+function ubSettleAll(){let n=0;ubData().joins.slice().forEach(j=>{n+=ubSettle(j).length;});if(n)touch('ub');}
+async function ubAskResult(list){let res='';const j=list[0];
+  const p=ask('Đã đủ điều kiện','<p class="ubrs"><b>'+esc(j.t)+'</b><br>Kết quả nhận thưởng thế nào?</p><button type="button" class="ublk ubrl">Chưa biết, để sau</button>','Đã nhận thưởng',false,'Không đạt'),no=$('dlgNo').onclick;
+  $('dlgNo').onclick=()=>{res='fail';no();};$('dlgBody').querySelector('.ubrl').onclick=()=>no();
+  if(await p)res='won';
+  if(res){list.forEach(k=>{if(res==='won'){k.won=todayISO();k.fail=0;}else{k.fail=1;k.won='';}});touch('ub');render();}
+  toast(res==='won'?'Đã ghi nhận đã nhận thưởng':res==='fail'?'Đã ghi Không đạt':'Để ở Chờ nhận thưởng');}
+function ubStage(j){if(j.won)return'won';if(j.fail)return'fail';const over=!!(j.to&&j.to<todayISO());if(!ubIsG(j)){if(!j.par&&ubCard(j)&&ubKids(j).length&&(over||ubUsedN(j)>=ubLim(j)))return'full';return over?'end':'watch';}if(ubProg(j).ok)return'wait';return over?'fail':'doing';}
 /* mục đã bấm Theo dõi nhưng chưa có bản ghi riêng */
 function ubStarred(){const u=ubData(),td=todayISO(),has=new Set(u.joins.map(j=>ubSrc(j))),plan=new Set(ubTasks().map(t=>t.ubId));
   return((ubD&&ubD.items)||[]).filter(i=>u.star.includes(i.id)&&!u.hide.includes(i.id)&&!has.has(i.id)&&!plan.has(i.id)&&!(i.to&&i.to<td));}
@@ -3266,8 +3286,8 @@ function ubUse(j){if(j.use)return[].concat(j.use);const x=[j.t,j.sum,(j.steps||[
   if(/apple\s?pay/i.test(x))o.push('ApplePay');if(/quẹt|chạm thẻ|máy pos|thẻ vật lý/i.test(x))o.push('Quẹt thẻ');if(/online|trực tuyến/i.test(x))o.push('Online');return o;}
 function ubDays(j){if(!j.to)return'không ghi hạn';if(j.to<todayISO())return'đã hết hạn';const d=daysLeft(j.to);return(d?'còn ':'')+'<b class="dl'+(d<=7?' red':'')+'">'+(d?d+' ngày':'hết hạn hôm nay')+'</b>';}
 function ubWatchRow(j,star){const card=ubCard(j),end=j.to&&j.to<todayISO();let sub=ubDays(j);
-  if(card){const P=star?null:ubProg(j),T=ubTiers(j)[0]||{},lim=+j.lim||+T.times||1,limp=j.limp||'m',td=todayISO(),used=!P?0:(!j.per&&j.need?(P.ok?1:0):(limp==='m'?P.X.I.filter(t=>t.d.slice(0,7)===td.slice(0,7)).length:P.n)),N=+(star?T.cnt:j.cnt)||0;
-    sub='Đã dùng <b>'+Math.min(used,lim)+'/'+lim+'</b> lần '+(limp==='m'?'tháng':'cả đợt')+' · '+sub+ubUse(j).map(u=>' <em class="use">'+esc(u)+'</em>').join('')+(N>1?' <span class="nd">Đã chi tiêu '+Math.min(P?P.n:0,N)+'/'+N+'</span>':'')+(P&&P.n&&P.ok?' <b>đủ điều kiện, bấm +</b>':'');}
+  if(card){const P=star?null:ubOwn(j),T=ubTiers(j)[0]||{},lim=+j.lim||+T.times||1,limp=j.limp||'m',used=star?0:ubUsedN(j),N=+(star?T.cnt:j.cnt)||0,A=P&&!j.per&&j.need&&P.sum?P.sum:0;
+    sub='Đã dùng <b>'+Math.min(used,lim)+'/'+lim+'</b> lần '+(limp==='m'?'tháng':'cả đợt')+' · '+sub+ubUse(j).map(u=>' <em class="use">'+esc(u)+'</em>').join('')+(N>1?' <span class="nd">Đã chi tiêu '+Math.min(P?P.n:0,N)+'/'+N+'</span>':'')+(A?' <span class="nd">Đã tiêu '+fmtK(A)+'/'+fmtK(j.need)+'</span>':'')+(P&&j.kw&&!(j.add||[]).length&&ubProg(j).ok?' <b>Sổ có giao dịch khớp, bấm +</b>':'');}
   const plus='<button class="ubplus'+(card?'':' f')+'" data-act="'+(card?'ub-spend':'ub-gsheet')+'" data-id="'+esc(j.id)+'" aria-label="'+(card?'Thêm chi tiêu':'Tham gia')+'">+</button>';
   const w=star&&card?ubFitCards(j)[0]:null,sw='<div class="tkw"><div class="tk tkfg w2'+(end?' end':'')+'">'+ubRowT(j,sub,plus,'',w?cardThumb(w):'')+'</div>';
   return sw+'<div class="tkact">'+(star?'':'<button class="cp" data-act="ub-dup" data-id="'+esc(j.id)+'">Nhân bản</button>')+'<button class="rm2" data-act="'+(star?'ub-unstar':'ub-leave')+'" data-id="'+esc(j.id)+'">Xóa</button></div></div>';}
@@ -3285,10 +3305,10 @@ function ubGRow(j,st){const card=ubCard(j),full=ubData().cmp!=='r',P=card?ubProg
       sub=(j.per&&j.need?'Hóa đơn từ '+fmtK(j.need)+' · ':'')+'Đã tiêu <button class="ublk" data-act="ub-bar" data-id="'+esc(j.id)+'">'+got+'</button>'+(ubLeftTxt(j)?' · '+ubLeftTxt(j):'')+(one&&lim<=1?'':' · tối đa '+lim+' lượt');
       if(full)extra=ubTime(j);}
     else{sub=(j.jd?'Tham gia '+ddmm(j.jd):'Đang tham gia')+(ubLeftTxt(j)?' · '+ubLeftTxt(j):'');extra='<div class="dt"><span>Chưa đủ điều kiện</span><button class="act" data-act="ub-done" data-id="'+esc(j.id)+'">Đã đủ điều kiện</button></div>';}}
-  else if(st==='wait'){sub=j.jd?'Tham gia '+ddmm(j.jd):'Đã đủ điều kiện';extra='<div class="dt">'+(j.exp?'<span>Dự kiến nhận <b>'+ddmm(j.exp)+'</b>'+(j.cal?' · có báo Lịch':'')+'</span>':'<span><button class="ublk exp" data-act="ub-gsheet" data-id="'+esc(j.id)+'">+ Nhập ngày dự kiến nhận</button></span>')+'<button class="act f" data-act="ub-won" data-id="'+esc(j.id)+'">Đã nhận</button></div>';}
+  else if(st==='wait'){sub=j.jd?'Tham gia '+ddmm(j.jd):'Đã đủ điều kiện';extra='<div class="dt">'+(j.exp?'<span>Dự kiến nhận <b>'+ddmm(j.exp)+'</b>'+(j.cal?' · có báo Lịch':'')+'</span>':'<span><button class="ublk exp" data-act="ub-gsheet" data-id="'+esc(j.id)+'">+ Nhập ngày dự kiến nhận</button></span>')+'<span class="ubres"><button class="act" data-act="ub-lost" data-id="'+esc(j.id)+'">Không đạt</button><button class="act f" data-act="ub-won" data-id="'+esc(j.id)+'">Đã nhận</button></span></div>';}
   else{sub=st==='won'?'<b class="ok">✓ Đã nhận</b> '+ddmm(j.won):'<b class="no">Không đạt</b>'+(j.to?' · hết hạn '+ddmm(j.to):'');}
   const list=card&&ubOpen===j.id?(()=>{const row=(t,off)=>'<div class="'+(off?'off':'')+'"><small>'+ddmm(t.d)+'</small><span>'+esc(t.n||spCat(t.c).n)+'</span><b>'+fmt(+t.a)+'</b><button data-act="'+(off?'ub-in':'ub-ex')+'" data-id="'+esc(j.id)+'" data-x="'+esc(t.i)+'" aria-label="'+(off?'Tính lại':'Loại trừ')+'">'+(off?'Thêm':'×')+'</button></div>';return'<div class="tx">'+(P.X.I.length+P.X.O.length?P.X.I.map(t=>row(t,0)).join('')+P.X.O.map(t=>row(t,1)).join(''):'<p>Chưa có chi tiêu nào khớp từ '+ddmm(j.from)+'.</p>')+'</div><div class="txa"><button class="rd add" data-act="ub-plus" data-id="'+esc(j.id)+'">+ Thêm chi tiêu khác</button></div>';})():'';
-  if(st==='won'||st==='fail')extra='<div class="dt"><span></span><button class="ublk" data-act="ub-undo" data-id="'+esc(j.id)+'">Hoàn tác</button></div>';
+  if(st==='won'||st==='fail')extra='<div class="dt"><button class="ublk" data-act="'+(st==='won'?'ub-lost':'ub-won')+'" data-id="'+esc(j.id)+'">Đổi thành '+(st==='won'?'Không đạt':'Đã nhận')+'</button><button class="ublk" data-act="ub-undo" data-id="'+esc(j.id)+'">Hoàn tác</button></div>';
   return ubSwipe(j,st==='won'||st==='fail'?' end':'',ubRowT(j,sub,ubIcons(j),extra+list));}
 function renderUbJoin(){const u=ubData(),td=todayISO(),fd=ubFinding(),G={doing:[],wait:[],done:[]};
   ubSorted(u.joins.filter(ubMatch)).forEach(j=>{const s=ubStage(j);if(s==='doing')G.doing.push([j,s]);else if(s==='wait')G.wait.push([j,s]);else if(s==='won'||s==='fail')G.done.push([j,s]);});
@@ -3355,7 +3375,7 @@ function renderUbGear(){const D=ubD||{},S=D.banks||{};
     '<p class="ubn">'+(D.timer?'Máy chủ tự quét, cả khi không mở app: đọc hết hàng chờ rồi quét lại sau 3 ngày.':'App tự quét khi Kevin mở app: đọc hết hàng chờ rồi quét lại sau 3 ngày.')+' Gemini đọc trước, hết lượt thì đến Groq. AI chỉ nhận nội dung khuyến mãi, không nhận thẻ hay chi tiêu của Kevin. Riêng ảnh, file Kevin bấm cho AI đọc trong bảng Tham gia thì được gửi tới Gemini.</p></main>';}
 function renderUb(){if(!UB_ON)return ubSub('Ưu đãi bank')+'<main class="ub"><p class="empty">Tính năng này chạy ở bản web nối Google Sheets.</p></main>';
   if(ubS&&ubS.k==='d')return renderUbDetail(ubS.id);if(ubS&&ubS.k==='g')return renderUbGear();const R=ubRank();return ubHead(R)+ubMain(R);}
-function ubMain(R){return ubT==='t'?renderUbTrack():ubT==='g'?renderUbJoin():renderUbList(R);}
+function ubMain(R){ubSettleAll();return ubT==='t'?renderUbTrack():ubT==='g'?renderUbJoin():renderUbList(R);}
 /* chỉ vẽ lại phần danh sách để ô tìm không mất con trỏ khi gõ tiếng Việt */
 function ubReMain(){const m=app.querySelector('main.ub');if(m)m.outerHTML=ubMain(ubRank());}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='ubSq'){ubFq=e.target.value;ubReMain();}});
@@ -3444,13 +3464,20 @@ async function ubClick(a,b){const id=b.getAttribute('data-id'),bk=b.getAttribute
   case'ub-unstar':{u.star=u.star.filter(x=>x!==id);touch('ub');render();toast('Đã bỏ theo dõi');break;}
   case'ub-spend':{/* + ở Theo dõi: chọn chi tiêu rồi mục tự sang Tham gia */
     const it=J?null:ubFind(id);if(!J&&!it)break;const cards=J?[J.w]:ubFitCards(it).map(w=>w.id);if(!cards.length){toast('Chưa có thẻ nào trong app');break;}
-    const from=(J||it).from||todayISO(),lo=addDaysISO(from>todayISO()?todayISO():from,-45),used=new Set((J&&J.add)||[]);
+    const from=(J||it).from||todayISO(),lo=addDaysISO(from>todayISO()?todayISO():from,-45),used=new Set(J?[J].concat(ubKids(J)).flatMap(x=>x.add||[]):[]);
     const L=allTx().filter(t=>t.t!=='i'&&cards.includes(t.w)&&!used.has(t.i)&&t.d>=lo).sort((p,q)=>p.d<q.d?1:-1).slice(0,60);
     if(!L.length){toast('Chưa có chi tiêu nào của thẻ này. Ghi vào Sổ trước, rồi bấm + lại');break;}
     const ok=await ask('Thêm chi tiêu vào chương trình','<div class="ubpk">'+L.map(t=>'<label><input type="checkbox" value="'+esc(t.i)+'"><small>'+ddmm(t.d)+'</small><span>'+esc(t.n||spCat(t.c).n)+(cards.length>1?' · '+esc(shortW((spWallet(t.w)||{}).name||'')):'')+'</span><b>'+fmt(+t.a)+'</b></label>').join('')+'</div>','Thêm');if(ok==null)break;
     const P=[...$('dlgBody').querySelectorAll('.ubpk input:checked')].map(i=>i.value);if(!P.length)break;
     let n=J;if(!n){const w=(L.find(t=>P.includes(t.i))||{}).w;n=ubCardRec(it,w);u.joins.push(n);ubLearn(it);if(n.to&&n.to>=todayISO()&&!ubTasks().some(t=>t.ubId===id))ubTask(n,n.to,3,'Đủ điều kiện: '+n.t);}
-    n.ex=(n.ex||[]).filter(x=>!P.includes(x));n.add=(n.add||[]).concat(P);n.jd=n.jd||todayISO();touch('ub');ubT='g';ubS=null;ubOpen=null;top();toast('Đã chuyển sang Tham gia');break;}
+    n.ex=(n.ex||[]).filter(x=>!P.includes(x));n.add=(n.add||[]).concat(P);
+    /* hóa đơn dưới mức tối thiểu thì không tính, báo lại để khỏi tưởng đã ghi */
+    let low=0;if(n.per&&n.need&&n.st!=='g'){const small=new Set(L.filter(t=>+t.a<n.need).map(t=>t.i)),b=n.add.length;n.add=n.add.filter(x=>!small.has(x));low=b-n.add.length;}
+    const made=ubSettle(n);touch('ub');
+    if(made.length){ubT='g';ubS=null;ubOpen=null;top();await ubAskResult(made);}
+    else if(n.st==='g'){render();}
+    else{render();toast(low?'Hóa đơn dưới '+fmtK(n.need)+' nên chưa được tính':'Đã ghi, chưa đủ điều kiện nên vẫn ở Theo dõi');}break;}
+  case'ub-lost':{if(!J)break;J.fail=1;J.won='';J.cal=0;touch('ub');ubEndTask(id);render();toast('Đã ghi Không đạt');break;}
   case'ub-gsheet':{const it=J?null:ubFind(id);if(!J&&!it)break;const was=J&&ubIsG(J),r=await ubSheet(it,J);if(!r)break;
     let n=J;if(!n){const dup=u.joins.some(x=>x.id===id);n=ubRec(it,dup?id+'~'+uid():id);const T=r.T;Object.assign(n,{need:T.need||0,per:T.per?1:0,cnt:T.cnt||0,rw:T.max?ubMo(T.max):T.get||it.rw||'',rw0:T.get,need0:T.need,tiers:it.tiers||null});if(ubCard(n)){const w=ubFitCards(it)[0];Object.assign(n,{w:w?w.id:'',lim:+it.times||1,limp:'m',t:w?ubShortTitle(it,T,w.id):it.t});}u.joins.push(n);ubLearn(it);}
     Object.assign(n,r.out);ubRemind(n);touch('ub');ubTasks().filter(t=>t.ubId===n.id&&!t.ubR&&n.done).forEach(t=>{t.done=true;const f=findTask(t.id);if(f)touchList(f.l);});
@@ -3463,8 +3490,8 @@ async function ubClick(a,b){const id=b.getAttribute('data-id'),bk=b.getAttribute
     u.joins.push(Object.assign({id:nid,url:'',pdfs:[],steps:[],excl:[],cards:[],xt:[],ex:[],add:[],man:1,per:0},x));const nj=u.joins[u.joins.length-1];ubLearn(nj);ubSpread(nj,ws);touch('ub');if(x.to&&x.to>=td)ubTask({id:nid},x.to,3,UB_TY[x.kind][3]+': '+x.t);ubT='t';ubOpen=null;render();toast('Đã tạo chương trình');break;}
   case'ub-done':{if(!J)break;J.done=J.done?0:1;J.st='g';touch('ub');const t=ubTasks().find(x=>x.ubId===id&&!x.ubR);if(t&&J.done){t.done=true;touchList(findTask(t.id).l);}render();break;}
   case'ub-edit':{if(!J){const it=ubFind(id);if(!it)break;if((it.kind||'the')!=='the'){await ubClick('ub-gsheet',b);break;}ubTierOf=id;const x=await ubJoinDlg(it);if(!x)break;const ws=x.ws;delete x.ws;const n=Object.assign(ubRec(it,id),{kind:'the'},x);u.joins.push(n);ubSpread(n,ws);ubLearn(it);touch('ub');if(n.to&&n.to>=todayISO())ubTask(n,n.to,3,'Đủ điều kiện: '+n.t);render();break;}if(!J.man&&!ubCard(J)){await ubClick('ub-gsheet',b);break;}ubTierOf=id;const r=J.man?await ubManDlg(J):await ubJoinDlg(Object.assign({},J,{tiers:(ubFind(id)||{}).tiers||J.tiers}),J);if(!r)break;const ws=r.ws;delete r.ws;const ch=r.to!==J.to||r.t!==J.t;Object.assign(J,r);ubLearn(J);ubSpread(J,ws);touch('ub');if(ch){const t=ubTasks().find(x=>x.ubId===id&&!x.ubR);if(t){if(r.to)t.due=r.to;t.title=((UB_TY[J.kind]||UB_TY.the)[3]+': '+J.t).slice(0,200);touchList(findTask(t.id).l);}}render();break;}
-  case'ub-dup':{if(!J)break;const td=todayISO(),nid=J.man?'m-'+uid():ubSrc(J)+'~'+uid(),c=Object.assign({},J,{id:nid,ex:[],add:[],done:0},UB_CLEAN,{st:undefined});if(!J.man)c.src=ubSrc(J);u.joins.push(c);touch('ub');if(c.to&&c.to>=td)ubTask(c,c.to,3,((UB_TY[c.kind]||UB_TY.the)[3])+': '+c.t);render();toast('Đã nhân bản. Bấm bút để đổi thẻ');break;}
-  case'ub-leave':if(J&&await ask('Bỏ theo dõi','<p>Bỏ theo dõi <b>'+esc(J.t)+'</b> và xóa nhắc việc của chương trình này? Giao dịch trong Sổ không đổi.</p>','Bỏ theo dõi',true)){(J.att||[]).forEach(ubDropAtt);u.joins=u.joins.filter(x=>x!==J);u.star=u.star.filter(x=>x!==id&&(u.joins.some(y=>ubSrc(y)===ubSrc(J))||x!==ubSrc(J)));u.tst=(u.tst||[]).filter(x=>x.id!==id);touch('ub');ubTasks().filter(t=>t.ubId===id).forEach(t=>removeTask(t.id));ubOpen=null;render();}break;
+  case'ub-dup':{if(!J)break;const td=todayISO(),nid=J.man?'m-'+uid():ubSrc(J)+'~'+uid(),c=Object.assign({},J,{id:nid,ex:[],add:[],done:0},UB_CLEAN,{st:undefined,par:undefined,only:0,m:undefined});if(!J.man)c.src=ubSrc(J);u.joins.push(c);touch('ub');if(c.to&&c.to>=td)ubTask(c,c.to,3,((UB_TY[c.kind]||UB_TY.the)[3])+': '+c.t);render();toast('Đã nhân bản. Bấm bút để đổi thẻ');break;}
+  case'ub-leave':if(J&&await ask(J.par?'Xóa lượt này':'Bỏ theo dõi',J.par?'<p>Xóa lượt đã tham gia của <b>'+esc(J.t)+'</b>? Chương trình sẽ hiện lại ở Theo dõi nếu còn hạn. Giao dịch trong Sổ không đổi.</p>':'<p>Bỏ theo dõi <b>'+esc(J.t)+'</b> và xóa nhắc việc của chương trình này? Giao dịch trong Sổ không đổi.</p>',J.par?'Xóa':'Bỏ theo dõi',true)){(J.att||[]).forEach(ubDropAtt);u.joins=u.joins.filter(x=>x!==J);u.star=u.star.filter(x=>x!==id&&(u.joins.some(y=>ubSrc(y)===ubSrc(J))||x!==ubSrc(J)));u.tst=(u.tst||[]).filter(x=>x.id!==id);touch('ub');ubTasks().filter(t=>t.ubId===id).forEach(t=>removeTask(t.id));ubOpen=null;render();}break;
   case'ub-plan':{const it=ubFind(id);if(!it)break;const td=todayISO(),ok=await ask('Dự kiến tham gia','<div class="ubfs"><p>Tạo nhắc trong Nhắc việc cho <b>'+esc(it.t)+'</b>.</p><div class="two">'+ubF('Ngày cần làm','<input type="date" id="ubfT" value="'+esc(it.to||addDaysISO(td,3))+'">')+ubF('Nhắc trước','<select id="ubfR">'+[0,1,2,3,7].map(n=>'<option value="'+n+'"'+(n===(it.to&&daysLeft(it.to)<2?0:1)?' selected':'')+'>'+(n?n+' ngày':'Đúng ngày')+'</option>').join('')+'</select>')+'</div></div>','Tạo nhắc');
     if(ok==null)break;const d=ubV('ubfT');ubTask(it,/^\d{4}-\d{2}-\d{2}$/.test(d)?d:'',ubV('ubfR'),ubBank(it.b).n+': '+it.t);ubLearn(it);touch('ub');ubS=null;ubT='t';top();toast('Đã tạo nhắc trong Nhắc việc');break;}
   case'ub-bar':ubOpen=ubOpen===id?null:id;render();break;
@@ -4504,7 +4531,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798739298';
+const APP_BUILD='1798739785';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
