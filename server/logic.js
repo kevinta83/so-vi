@@ -1,4 +1,4 @@
-/*LOGIC {"v": "2026-12-31 15:03", "n": "Cập nhật máy chủ"} */
+/*LOGIC {"v": "2026-12-31 17:13", "n": "Cập nhật máy chủ"} */
 /**
  * Phân bổ tiền đầu tháng — bản chạy trên Google Apps Script
  * Số liệu lưu trong chính file Google Sheets này:
@@ -835,7 +835,7 @@ function ubClean_(raw, x, src) {
 /** Đọc 1 chương trình. Trả {o} khi xong, {quota, wait} khi hết lượt, ném lỗi khi trang hỏng. */
 function ubOne_(b, x, groqOk, best) {
   const bank = ubBanks_()[b].n, mine = ubSt_().mine; x.who = ubWho_(mine, b, bank); x.fk = ubMineKey_(mine, b);
-  const pg = x.b64 ? { text: '', pdfs: [] } : ubPage_(x.url), pairs = ubPairs_(pg.text), prompt = ubPrompt_(bank, x, pairs), lite = ubModels_('GEMINI_UB_MODEL', UB_LITE_), pro = ubModels_('GEMINI_UB_ASK', UB_PRO_), md = best ? pro.concat(lite) : lite;
+  const pg = x.b64 ? { text: '', pdfs: [] } : x.text ? { text: x.text, pdfs: [] } : ubPage_(x.url), pairs = ubPairs_(pg.text), prompt = ubPrompt_(bank, x, pairs), lite = ubModels_('GEMINI_UB_MODEL', UB_LITE_), pro = ubModels_('GEMINI_UB_ASK', UB_PRO_), md = best ? pro.concat(lite) : lite;
   const pdf = x.b64 ? [{ inline_data: { mime_type: x.mime, data: x.b64 } }] : ubPdfParts_(pg.pdfs), tx = pg.text ? [{ text: 'NỘI DUNG TRANG:\n' + pg.text }] : [];
   let g = ubGemini_([{ text: prompt }].concat(tx, pdf), md, true), read = pdf.length ? 1 : 0;
   if (g.err && !g.quota && pdf.length && pg.text) { g = ubGemini_([{ text: prompt }].concat(tx), md, true); read = 0; } // PDF bị khóa hoặc hỏng
@@ -907,11 +907,14 @@ function ubGet_() {
 /** Đọc thử 1 trang danh sách khi thêm hoặc đổi link ngân hàng. */
 function ubTest_(id, url) { const L = id === 'vpb' && url === UB_DEF_.vpb.url ? ubListVpb_() : id === 'tcb' && url === UB_DEF_.tcb.url ? ubListTcb_() : ubListAny_(url); return { n: L.length }; }
 /** Thêm 1 chương trình từ link, ảnh chụp hoặc PDF chủ app gửi (dùng cho trang chặn quét). */
-function ubAdd_(bank, url, b64, mime) {
+function ubAdd_(bank, url, b64, mime, text) {
   bank = String(bank || ''); const bk = ubBanks_(); if (!bk[bank]) throw new Error('Chưa chọn ngân hàng');
   const x = { t: '', url: '' };
   if (b64) { if (typeof b64 !== 'string' || b64.length > 11000000 || !/^(image\/[a-z0-9.+-]+|application\/pdf)$/.test(String(mime || ''))) throw new Error('Chỉ nhận ảnh hoặc PDF dưới 8MB'); x.b64 = b64; x.mime = mime; }
-  else { if (!/^https:\/\/[^\s"'<>]{4,600}$/.test(String(url || ''))) throw new Error('Link phải bắt đầu bằng https://'); }
+  else if (text) { // chủ app tự mở trang, chép nội dung rồi dán vào (trang không cho máy đọc)
+    x.text = ubTidy_(String(text).slice(0, 60000).replace(/</g, ' ')).split(/\n\s*(?:Ưu đãi khác|Ưu đãi liên quan|Tin liên quan|Bài viết liên quan|Có thể bạn quan tâm)/)[0].slice(0, 20000);
+    if (x.text.length < 120) throw new Error('Nội dung dán quá ngắn. Hãy chép cả trang rồi dán lại');
+  } else { if (!/^https:\/\/[^\s"'<>]{4,600}$/.test(String(url || ''))) throw new Error('Link phải bắt đầu bằng https://'); }
   if (url && /^https:\/\//.test(url)) x.url = String(url);
   const r = ubOne_(bank, x, true); if (r.quota) throw new Error('AI đã hết lượt miễn phí tạm thời. Thử lại sau.');
   const o = r.o, s = ubTab_(), id = ubId_(bank, x.url || o.t + o.to), old = ubRows_(s).find(z => z.id === id), warn = o.why; o.why = ''; o.me = 1;
