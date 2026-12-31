@@ -3186,11 +3186,11 @@ function ubTime(j){if(!j.to)return'';const end=j.to<todayISO(),dl=daysLeft(j.to)
 function ubBarSimple(j){const end=j.to&&j.to<todayISO(),T=UB_TY[j.kind];
   return ubSwipe(j,end?' end':'',ubTkHead(j,T[1]+(j.need?' · từ '+fmtK(j.need):'')+(j.term?' · '+j.term+' tháng':''))+ubTime(j)+'<div class="nx"><button class="ubok'+(j.done?' on':'')+'" data-act="ub-done" data-id="'+esc(j.id)+'">'+(j.done?'✓ '+T[4]:'Đánh dấu: '+T[4].toLowerCase())+'</button></div>');}
 function ubBar(j){if(ubSimple(j))return ubBarSimple(j);const P=ubProg(j),td=todayISO(),end=j.to&&j.to<td,op=ubOpen===j.id;
-  const lim=+j.lim||1,limp=j.limp||'m',amtOnly=!j.per&&j.need,used=amtOnly?(P.ok?1:0):(limp==='m'?P.X.I.filter(t=>t.d.slice(0,7)===td.slice(0,7)).length:P.n);
+  const need_n=(!j.per&&j.need?(j.cnt||0):(+j.cnt||0)),lim=+j.lim||1,limp=j.limp||'m',amtOnly=!j.per&&j.need,used=amtOnly?(P.ok?1:0):(limp==='m'?P.X.I.filter(t=>t.d.slice(0,7)===td.slice(0,7)).length:P.n);
   const need=amtOnly?fmtK(j.need)+(j.cnt>1?' và '+j.cnt+' giao dịch':''):P.gN+' giao dịch'+(j.per&&j.need?' từ '+fmtK(j.need):''),got=amtOnly?(fmtK(P.sum)||'0đ')+'/'+fmtK(j.need)+(j.cnt>1?', '+P.n+'/'+j.cnt:''):P.n+'/'+P.gN;
   const row=(t,off)=>'<div class="'+(off?'off':'')+'"><small>'+ddmm(t.d)+'</small><span>'+esc(t.n||spCat(t.c).n)+'</span><b>'+fmt(+t.a)+'</b><button data-act="'+(off?'ub-in':'ub-ex')+'" data-id="'+esc(j.id)+'" data-x="'+esc(t.i)+'" aria-label="'+(off?'Tính lại':'Loại trừ')+' '+esc(t.n||'')+'">'+(off?'Thêm':'×')+'</button></div>';
   return ubSwipe(j,end?' end':'',ubTkHead(j,'Đã dùng <b>'+Math.min(used,lim)+'/'+lim+'</b> lần '+(limp==='m'?'tháng':'cả đợt'))+ubTime(j)+
-    '<div class="nx">Chi tiêu tối thiểu '+need+' · <button class="ublk" data-act="ub-bar" data-id="'+esc(j.id)+'" aria-expanded="'+op+'">Đã tiêu '+got+'</button>'+(P.ok?' <b>✓</b>':'')+'</div>'+
+    '<div class="nx">'+(need_n>1?'Chi tiêu tối thiểu '+need+' · <button class="ublk" data-act="ub-bar" data-id="'+esc(j.id)+'" aria-expanded="'+op+'">Đã tiêu '+got+'</button>':'Chi tiêu tối thiểu '+need)+(P.ok?' <b>✓</b>':'')+'</div>'+
     (op?'<div class="tx">'+(P.X.I.length+P.X.O.length?P.X.I.map(t=>row(t,0)).join('')+P.X.O.map(t=>row(t,1)).join(''):'<p>Chưa có chi tiêu nào khớp từ '+ddmm(j.from)+'.</p>')+'</div><div class="txa"><button class="rd add" data-act="ub-plus" data-id="'+esc(j.id)+'">+ Thêm chi tiêu khác</button></div>':''));}
 function renderUbTrack(){const u=ubData(),td=todayISO(),k=j=>(j.to&&j.to<td?'9':'0')+(j.to||'8'),fd=ubFinding(),J=u.joins.filter(j=>!fd||ubHit([ubBank(j.b).n,j.t,j.sum,(spWallet(j.w)||{}).name])).sort((a,b)=>k(a)<k(b)?-1:1),T=ubTasks().filter(t=>!u.joins.some(j=>j.id===t.ubId)&&(!fd||ubHit([t.title]))).sort(byDue);
   const over=j=>!!(j.to&&j.to<td),A=J.filter(j=>!over(j)),E=J.filter(over).reverse();
@@ -4325,7 +4325,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798688624';
+const APP_BUILD='1798688860';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
