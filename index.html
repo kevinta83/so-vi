@@ -3267,7 +3267,7 @@ async function ubClick(a,b){const id=b.getAttribute('data-id'),bk=b.getAttribute
   switch(a){
   case'ub-back':{const y=ubS&&ubS.k==='d'?ubY:0;ubS=null;ubOpen=null;render();window.scrollTo(0,y);break;}
   case'ub-tab':ubT=b.getAttribute('data-t');top();break;
-  case'ub-sort':{if(ubLPF){ubLPF=false;break;}if(ubSO){ubSO=false;render();}break;}
+  case'ub-sort':{if(ubLPF){ubLPF=false;break;}if(ubSO){ubSO=false;render();break;}/* chạm một lần: đổi vòng chế độ; giữ để chọn */if(ubT==='t'){const n=ubData().tsort==='card'?'end':'card';ubData().tsort=n;toast('Sắp xếp: '+(n==='card'?'Theo loại thẻ':'Chương trình hạn gần nhất'));}else{const o=['new','end','unread'],n=o[(o.indexOf(ubData().sort||'new')+1)%3];ubData().sort=n;toast('Sắp xếp: '+UB_SORT_L[n]);}touch('ub');render();break;}
   case'ub-cmp':{ubData().cmp=b.getAttribute('data-v')==='r'?'r':'f';touch('ub');render();break;}
   case'ub-tk-end':{ubSO=false;ubData().tsort='end';touch('ub');toast('Sắp xếp: Chương trình hạn gần nhất');render();break;}
   case'ub-tk-card':{ubSO=false;ubData().tsort='card';touch('ub');toast('Sắp xếp: Theo loại thẻ');render();break;}
@@ -4334,7 +4334,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798700645';
+const APP_BUILD='1798700853';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
