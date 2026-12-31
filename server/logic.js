@@ -1,4 +1,4 @@
-/*LOGIC {"v": "2026-12-31 18:45", "n": "Cập nhật máy chủ"} */
+/*LOGIC {"v": "2026-12-31 22:26", "n": "Cập nhật máy chủ"} */
 /**
  * Phân bổ tiền đầu tháng — bản chạy trên Google Apps Script
  * Số liệu lưu trong chính file Google Sheets này:
@@ -599,6 +599,8 @@ function ubListVpb_() {
   if (!total) throw new Error('Trang ưu đãi VPBank không trả danh sách');
   return out;
 }
+/* Mọi link trang ưu đãi Techcombank (kể cả link đã lọc thẻ) đều đọc qua JSON, vì HTML tĩnh không có danh sách */
+function ubIsTcbUu_(url) { return /^https:\/\/techcombank\.com\/khach-hang-ca-nhan\/uu-dai(\?|#|$)/.test(String(url || '')); }
 function ubListTcb_() {
   const base = 'https://techcombank.com/content/techcombank/web/vn/vi/khach-hang-ca-nhan/uu-dai/jcr:content/root/container/sectioncontainer/offerlisting.offerlisting.json?limit=100&sort=most-popular&offset=';
   const out = [], today = ubToday_(); let total = 0, max = 1;
@@ -646,7 +648,7 @@ function ubList_(only) {
   Object.keys(bk).forEach(k => {
     if (only ? k !== only : !+bk[k].on) return;
     try {
-      const url = bk[k].url, L = k === 'vpb' && url === UB_DEF_.vpb.url ? ubListVpb_() : k === 'tcb' && url === UB_DEF_.tcb.url ? ubListTcb_() : ubListAny_(url), add = [];
+      const url = bk[k].url, L = k === 'vpb' && url === UB_DEF_.vpb.url ? ubListVpb_() : k === 'tcb' && ubIsTcbUu_(url) ? ubListTcb_() : ubListAny_(url), add = [];
       L.forEach(x => {
         const id = ubId_(k, x.url), o = by[id];
         if (!o) { by[id] = 1; add.push([id, k, 'cho', x.end, JSON.stringify({ t: x.t, url: x.url, from: x.from, addr: x.addr, le: x.end || '' }), String(Date.now())]); }
@@ -905,7 +907,7 @@ function ubGet_() {
   return { items: items, wait: wait, re: re, scan: st.scan || 0, last: st.last || 0, banks: st.banks, n: n, until: st.wait || 0, left: st.left, err: st.err || '', timer: PropertiesService.getScriptProperties().getProperty('UB_TIMER') === '1' };
 }
 /** Đọc thử 1 trang danh sách khi thêm hoặc đổi link ngân hàng. */
-function ubTest_(id, url) { const L = id === 'vpb' && url === UB_DEF_.vpb.url ? ubListVpb_() : id === 'tcb' && url === UB_DEF_.tcb.url ? ubListTcb_() : ubListAny_(url); return { n: L.length }; }
+function ubTest_(id, url) { const L = id === 'vpb' && url === UB_DEF_.vpb.url ? ubListVpb_() : id === 'tcb' && ubIsTcbUu_(url) ? ubListTcb_() : ubListAny_(url); return { n: L.length }; }
 /** Thêm 1 chương trình từ link, ảnh chụp hoặc PDF chủ app gửi (dùng cho trang chặn quét). */
 function ubAdd_(bank, url, b64, mime, text) {
   bank = String(bank || ''); const bk = ubBanks_(); if (!bk[bank]) throw new Error('Chưa chọn ngân hàng');
