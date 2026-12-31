@@ -3070,8 +3070,10 @@ function ubSum(it){const L=ubLive(it);return L.length<2?it.sum||'':L.length+' m�
 function ubTierBox(it){return'<div class="ubts">'+ubTiers(it).filter(t=>t.get||t.need||t.cnt).map(t=>{const w=ubWhen(it,t),nd=ubNeed(it,t),dy=ubDays(t),rg=t.to&&t.to!==it.to||t.from&&t.from>todayISO()?(t.from?ddmm(t.from)+' đến ':'Đến ')+ddmm(t.to||it.to):'',lim=!!(t.days||t.dates||t.wd||t.from>todayISO()),
   st=w.k==='end'?'<em class="ubhe">Hết đợt</em>':w.k==='soon'?'<em class="ubln">Lần tới '+ddmm(w.d)+'</em>':lim?'<em>Dùng được hôm nay</em>':'';
   return'<div class="ubt'+(w.k==='end'?' end':'')+'"><b>'+esc(t.get||'Ưu đãi')+'</b>'+st+(nd?'<span class="n">'+nd+'</span>':'')+[t.cond,t.card?'Chỉ thẻ: '+t.card:'',[dy||rg,t.hours].filter(Boolean).join(' · '),[t.limit,t.freq].filter(Boolean).join(' · ')].filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>';}).join('')+'</div>';}
+/* Kevin 31/12: bỏ chương trình khách sạn, sân golf, spa, resort và hãng hàng không không phải Việt Nam (chương trình đã tham gia hoặc tự tạo thì không bị ẩn) */
+const ubSkipRe=/\b(khach san|hotel|hotels|resort|spa|san golf|golf|nghi duong|hostel|homestay|booking\.com|agoda|traveloka)\b|\b(emirates|singapore airlines|qatar airways|cathay|korean air|japan airlines|\bana\b|thai airways|malaysia airlines|air ?asia|scoot|cebu pacific|lufthansa|turkish airlines|etihad|qantas|air france|\bklm\b|british airways|delta air|united airlines|american airlines|philippine airlines|eva air|china airlines|jetstar|batik|lion air|saudia|ethiopian|kenya airways|airbus|boeing|flydubai|airblue|sichuan|china eastern|china southern|air china|hainan)\b/i;
 function ubRank(){const TS=ubTaste(),H=ubHabit(),u=ubData(),td=todayISO(),on=new Set(ubBanks().filter(b=>+b.on).map(b=>b.id)),keep=new Set(u.joins.map(j=>j.id).concat(ubTasks().map(t=>t.ubId))),gone=((ubD&&ubD.items)||[]).filter(i=>u.hide.includes(i.id)),G=[],nofit=[];let other=0;const L=[];
-  ((ubD&&ubD.items)||[]).forEach(it=>{if(!on.has(it.b)||u.hide.includes(it.id)||(it.to&&it.to<td))return;if(!it.me&&!keep.has(it.id)&&(it.fit==='no'||it.dorm&&ubMine(it.b).length)){nofit.push(it);return;}/* AI đọc thể lệ thấy Kevin không đủ điều kiện */
+  ((ubD&&ubD.items)||[]).forEach(it=>{if(!on.has(it.b)||u.hide.includes(it.id)||(it.to&&it.to<td))return;if(!it.me&&!keep.has(it.id)&&ubSkipRe.test(noAcc([it.t,it.sum,it.cat,it.kw,it.steps].flat().filter(Boolean).join(' '))))return;/* luật Kevin: bỏ khách sạn, golf, spa, resort, hãng bay nước ngoài */if(!it.me&&!keep.has(it.id)&&(it.fit==='no'||it.dorm&&ubMine(it.b).length)){nofit.push(it);return;}/* AI đọc thể lệ thấy Kevin không đủ điều kiện */
     const cs=it.kind==='the'?ubCards(it):[];if(it.kind==='the'&&!cs.length&&!it.me){other++;return;}
     const re=ubKwRe(it.kw),hit=re?H.notes.filter(n=>re.test(n)).length:0,sh=H.tot?(H.c[it.cat]||0)/H.tot:0,dl=it.to?daysLeft(it.to):null;
     let sc=(hit?50+Math.min(20,hit*4):0)+Math.min(40,sh*150)+(it.kind==='tk'?30:0)+(it.need&&!it.per&&it.kind==='the'?18:0)-(it.invite?5:0);if(it.kw&&it.kw.length&&!hit)sc*=.7;const lk=ubLike(it,TS);sc+=lk.s;
@@ -4325,7 +4327,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798688860';
+const APP_BUILD='1798699086';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
