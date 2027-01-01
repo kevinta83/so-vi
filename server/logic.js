@@ -1,4 +1,4 @@
-/*LOGIC {"v": "2026-12-31 22:26", "n": "Cập nhật máy chủ"} */
+/*LOGIC {"v": "2027-01-01 11:44", "n": "Cập nhật máy chủ"} */
 /**
  * Phân bổ tiền đầu tháng — bản chạy trên Google Apps Script
  * Số liệu lưu trong chính file Google Sheets này:
@@ -837,13 +837,14 @@ function ubClean_(raw, x, src) {
 /** Đọc 1 chương trình. Trả {o} khi xong, {quota, wait} khi hết lượt, ném lỗi khi trang hỏng. */
 function ubOne_(b, x, groqOk, best) {
   const bank = ubBanks_()[b].n, mine = ubSt_().mine; x.who = ubWho_(mine, b, bank); x.fk = ubMineKey_(mine, b);
-  const pg = x.b64 ? { text: '', pdfs: [] } : x.text ? { text: x.text, pdfs: [] } : ubPage_(x.url), pairs = ubPairs_(pg.text), prompt = ubPrompt_(bank, x, pairs), lite = ubModels_('GEMINI_UB_MODEL', UB_LITE_), pro = ubModels_('GEMINI_UB_ASK', UB_PRO_), md = best ? pro.concat(lite) : lite;
-  const pdf = x.b64 ? [{ inline_data: { mime_type: x.mime, data: x.b64 } }] : ubPdfParts_(pg.pdfs), tx = pg.text ? [{ text: 'NỘI DUNG TRANG:\n' + pg.text }] : [];
+  const files = x.files || (x.b64 ? [{ b64: x.b64, mime: x.mime }] : []);
+  const pg = x.text ? { text: x.text, pdfs: [] } : (files.length && !x.url) ? { text: '', pdfs: [] } : ubPage_(x.url), pairs = ubPairs_(pg.text), prompt = ubPrompt_(bank, x, pairs), lite = ubModels_('GEMINI_UB_MODEL', UB_LITE_), pro = ubModels_('GEMINI_UB_ASK', UB_PRO_), md = best ? pro.concat(lite) : lite;
+  const pdf = files.map(f => ({ inline_data: { mime_type: f.mime, data: f.b64 } })).concat(ubPdfParts_(pg.pdfs)), tx = pg.text ? [{ text: 'NỘI DUNG TRANG:\n' + pg.text }] : [];
   let g = ubGemini_([{ text: prompt }].concat(tx, pdf), md, true), read = pdf.length ? 1 : 0;
   if (g.err && !g.quota && pdf.length && pg.text) { g = ubGemini_([{ text: prompt }].concat(tx), md, true); read = 0; } // PDF bị khóa hoặc hỏng
   if (!g.text && groqOk && pg.text) { const q = ubGroq_(prompt + '\nNỘI DUNG TRANG:\n' + pg.text.slice(0, 11000), true); if (q.text) { g = q; read = 0; } else if (g.quota) g.wait = Math.min(g.wait || 9e15, q.wait || 9e15); }
   if (!g.text) { if (g.quota) return { quota: 1, wait: g.wait === 9e15 ? 0 : g.wait, err: g.err }; throw new Error(g.err || 'AI chưa đọc được'); }
-  const src = read || x.b64 ? '' : pg.text; let o = ubClean_(g.text, x, src); if (!o) throw new Error('AI trả kết quả khó đọc');
+  const src = read || files.length ? '' : pg.text; let o = ubClean_(g.text, x, src); if (!o) throw new Error('AI trả kết quả khó đọc');
   /* soát lại: thiếu mức hoặc ghép sai số thì nhờ model mạnh hơn sửa đúng 1 lần, vẫn sai thì ghi rõ để Kevin biết */
   let miss = ubMiss_(o, pairs);
   if (!o.why && (miss.length || !o.tiers.length)) {
@@ -853,7 +854,7 @@ function ubOne_(b, x, groqOk, best) {
   }
   if (miss.length) o.miss = miss.slice(0, 5);
   if (pg.body !== undefined) o.body = pg.body;
-  o.pdfs = pg.pdfs; o.pdf = x.b64 ? 1 : pg.pdfs.length ? (read ? 1 : 0) : 2; o.ai = g.ai === 'groq' ? 'Groq' : 'Gemini'; o.at = ubToday_(); // pdf: 1 đã đọc, 0 chưa đọc, 2 trang không có PDF
+  o.pdfs = pg.pdfs; o.pdf = files.length ? 1 : pg.pdfs.length ? (read ? 1 : 0) : 2; o.ai = g.ai === 'groq' ? 'Groq' : 'Gemini'; o.at = ubToday_(); // pdf: 1 đã đọc, 0 chưa đọc, 2 trang không có PDF
   return { o: o };
 }
 /** Bước 2: AI đọc các mục đang chờ trong khoảng thời gian cho phép (giây). */
@@ -912,7 +913,11 @@ function ubTest_(id, url) { const L = id === 'vpb' && url === UB_DEF_.vpb.url ? 
 function ubAdd_(bank, url, b64, mime, text) {
   bank = String(bank || ''); const bk = ubBanks_(); if (!bk[bank]) throw new Error('Chưa chọn ngân hàng');
   const x = { t: '', url: '' };
-  if (b64) { if (typeof b64 !== 'string' || b64.length > 11000000 || !/^(image\/[a-z0-9.+-]+|application\/pdf)$/.test(String(mime || ''))) throw new Error('Chỉ nhận ảnh hoặc PDF dưới 8MB'); x.b64 = b64; x.mime = mime; }
+  let files = []; if (b64 && typeof b64 === 'string' && b64.charAt(0) === '[') { try { files = JSON.parse(b64); } catch (e) { throw new Error('Nguồn đính kèm không đọc được'); } }
+  else if (b64) files = [{ b64: b64, mime: mime }];
+  if (!Array.isArray(files) || files.length > 3) throw new Error('Tối đa 3 ảnh hoặc PDF');
+  files.forEach(f => { if (!f || typeof f.b64 !== 'string' || f.b64.length > 11000000 || !/^(image\/[a-z0-9.+-]+|application\/pdf)$/.test(String(f.mime || ''))) throw new Error('Chỉ nhận ảnh hoặc PDF dưới 8MB'); });
+  if (files.length) x.files = files;
   else if (text) { // chủ app tự mở trang, chép nội dung rồi dán vào (trang không cho máy đọc)
     x.text = ubTidy_(String(text).slice(0, 60000).replace(/</g, ' ')).split(/\n\s*(?:Ưu đãi khác|Ưu đãi liên quan|Tin liên quan|Bài viết liên quan|Có thể bạn quan tâm)/)[0].slice(0, 20000);
     if (x.text.length < 120) throw new Error('Nội dung dán quá ngắn. Hãy chép cả trang rồi dán lại');
