@@ -1,4 +1,4 @@
-/*LOGIC {"v": "2027-01-01 11:44", "n": "Cập nhật máy chủ"} */
+/*LOGIC {"v": "2027-01-01 21:07", "n": "Cập nhật máy chủ"} */
 /**
  * Phân bổ tiền đầu tháng — bản chạy trên Google Apps Script
  * Số liệu lưu trong chính file Google Sheets này:
@@ -954,7 +954,7 @@ function ubProof_(info, files, jd) {
   const parts = [{ text: prompt }].concat(ubPdfParts_(pg.pdfs), F.map(f => ({ inline_data: { mime_type: f.mime, data: f.b64 } })));
   let g = ubGemini_(parts, ubModels_('GEMINI_UB_ASK', UB_PRO_), true);
   if (!g.text && !F.length) g = ubGroq_(prompt.slice(0, 12000), true);
-  if (!g.text) throw new Error(g.err || 'AI đã hết lượt miễn phí tạm thời. Kevin nhập tay hoặc thử lại sau.');
+  if (!g.text) throw new Error(g.err || 'AI đã hết lượt miễn phí tạm thời. Nhập tay hoặc thử lại sau.');
   let o; try { o = JSON.parse(String(g.text).replace(/^\s*```(?:json)?/i, '').replace(/```\s*$/, '').trim()); } catch (e) { throw new Error('AI trả lời không đọc được. Thử lại hoặc nhập tay.'); }
   o = (Array.isArray(o) ? o[0] : o) || {};
   const clean = v => String(v || '').replace(/\d{7,}/g, '•••').slice(0, 300);
