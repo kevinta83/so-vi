@@ -3475,7 +3475,7 @@ function ubBrTile(g,d){const n=g.a||g.L.length,nm='<b>'+esc(g.n)+'</b>';
   if(ubBrS==='D'){const x=g.to?daysLeft(g.to):null,pc=g.a?(x==null?100:Math.max(6,Math.min(100,Math.round(x/60*100)))):0,col=x!=null&&x<=7?'#C62828':'#00897B';
     return'<span class="ring" style="background:conic-gradient('+col+' '+pc+'%,#E3ECEA 0)"><span>'+ubBrLogo(g)+'</span>'+(g.a>1?'<em>'+g.a+'</em>':'')+'</span>'+nm+d;}
   return ubBrLogo(g)+nm+d+(g.a>1?'<em>'+g.a+'</em>':'');}
-function ubBrMain(L,end){const G=ubBrGroups(L()),o=ubBr&&G.find(g=>g.k===ubBr);
+function ubBrMain(L,end){const G=ubBrGroups(L()).filter(g=>ubT!=='t'||g.a>0),o=ubBr&&G.find(g=>g.k===ubBr);
   if(o)return'<div class="ubbh"><button class="bkx" data-act="ub-brx" aria-label="Quay lại">'+UBV.back+'</button><button class="lg" data-act="ub-brlogo" data-v="'+esc(o.k)+'" aria-label="Đổi logo '+esc(o.n)+'">'+ubBrLogo(o)+'</button><div><b>'+esc(o.n)+'</b><button class="ublk" data-act="ub-brlogo" data-v="'+esc(o.k)+'">'+(okImg(data.imgs[o.i])?'Đổi logo':'Thêm logo')+'</button></div><span>'+o.L.length+' chương trình</span></div>'+o.L.map(x=>x[1]()).join('');
   const dl=g=>{const d=g.to?daysLeft(g.to):null;return g.a?(d==null?'':'<i class="'+(d<=7?'hot':'')+'">còn '+d+' ngày</i>'):'<i>đã xong</i>';};
   return'<div class="ubh fd"><span>Theo thương hiệu</span>'+ubVwB()+'</div><div class="ubbg s'+ubBrS+'">'+G.map(g=>'<button data-act="ub-br" data-v="'+esc(g.k)+'" class="'+(g.a?'':'off')+'" style="--c:'+ubBrCol(g)+'">'+('CDEFGH'.includes(ubBrS)?ubBrTile(g,dl(g)):ubBrS==='A'?'<span class="w">'+ubBrLogo(g)+(g.a>1?'<em>'+g.a+'</em>':'')+'</span><b>'+esc(g.n)+'</b>'+dl(g):'<span class="tab"></span>'+ubBrLogo(g)+'<span class="fx"><b>'+esc(g.n)+'</b><small>'+(g.a||g.L.length)+' chương trình</small>'+dl(g)+'</span>')+'</button>').join('')+'</div>'+(end||'');}
@@ -4850,7 +4850,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798821183';
+const APP_BUILD='1798821463';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
