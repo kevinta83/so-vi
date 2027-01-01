@@ -1408,6 +1408,13 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .ubfs.ubz .tri .ubseg label,.ubfs.ubz .tri .ubseg label>span{height:100%;display:flex;align-items:center;justify-content:center;white-space:nowrap}
 .ubfs.ubz .tri .ubseg label{flex:1}.ubfs.ubz .tri .ubseg label>span{width:100%}
 .ubuadd{display:flex;gap:8px;align-items:center;padding:8px 10px 6px;border-top:1px solid #e3e9e8}.ubuadd input{flex:1;min-width:0;min-height:38px;padding:6px 10px;font:inherit;font-size:16px;border:1px solid #c9d4d2;border-radius:10px}.ubuab{flex:none;min-height:38px;padding:0 14px;border:0;border-radius:10px;background:var(--teal,#00897B);color:#fff;font:inherit;font-weight:600}
+#ubfU .ubuadd input{-webkit-appearance:none!important;appearance:none!important;width:auto!important;height:38px!important;min-height:38px!important;flex:1 1 auto!important;margin:0!important;padding:6px 10px!important;accent-color:auto;border:1px solid #c9d4d2!important;border-radius:10px!important;background:#fff!important}
+#ubfU .ubuadd .ubuab{-webkit-appearance:none!important;appearance:none!important;width:auto!important;height:38px!important;min-height:38px!important;flex:none!important;margin:0!important;padding:0 14px!important;border-radius:10px!important;background:#00897B!important;color:#fff!important;font-size:15px!important}
+#ubfU .ubuadd{display:flex!important;flex-direction:row!important;gap:8px!important;align-items:center!important;width:100%!important;box-sizing:border-box!important;padding:8px 10px!important;margin:0!important}
+#ubfU .ubuadd input{width:0!important;min-width:0!important;flex:1 1 0!important}
+#ubfU .ubuadd{flex-wrap:wrap!important;gap:6px!important}
+#ubfU .ubuadd input{flex:1 1 100%!important;width:100%!important}
+#ubfU .ubuadd .ubuab{flex:1 1 100%!important;width:100%!important;height:36px!important;min-height:36px!important}
 </style>
 </head>
 <body>
@@ -4544,7 +4551,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798775401';
+const APP_BUILD='1798775713';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
