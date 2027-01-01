@@ -1443,6 +1443,8 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .ubpstk{display:flex;flex-direction:column;align-items:center;gap:6px}.ubnotei{width:36px;height:30px;border:1.5px solid #00897B;border-radius:10px;background:#fff;color:#00796B;padding:0;display:grid;place-items:center}
 .ubnv{font-family:Inter,sans-serif;color:#0f1d1b}.ubnvt{font-size:16px;line-height:1.5;white-space:pre-wrap;margin-bottom:14px}.ubnvp{display:flex;align-items:center;gap:8px;border:1.5px solid #00897B;background:#fff;color:#00796B;border-radius:12px;padding:10px 14px;font:700 15px Inter,sans-serif}
 .ubpop{position:fixed;inset:0;background:rgba(0,40,35,.45);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px}.ubpc{width:100%;max-width:360px;background:#fff;border-radius:22px;padding:18px 18px 14px;font-family:Inter,sans-serif;color:#0f1d1b;box-shadow:0 12px 32px rgba(0,0,0,.25)}.ubpt{font-weight:700;font-size:18px;text-align:center;margin-bottom:12px}.ubpa{display:flex;gap:10px;margin-top:14px}.ubpa button{flex:1;min-height:48px;border-radius:14px;border:1.5px solid #CFDAD7;background:#fff;color:#00574B;font:700 15px Inter,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px}.ubpa button.pri{background:#00897B;border-color:#00897B;color:#fff}
+.ubpop.big{align-items:stretch;justify-content:center;padding:12px}.ubpop.big .ubpc{max-width:none;width:100%;height:calc(100vh - 24px);height:calc(100dvh - 24px);display:flex;flex-direction:column;padding:14px 14px 12px}.ubpop.big textarea{flex:1;min-height:0;height:auto;resize:none}.ubpop.big .ubpa{margin-top:10px}
+.ubpop.big{position:fixed;left:0;right:0;top:0;bottom:0;padding:8px;align-items:stretch;justify-content:stretch;background:rgba(0,40,35,.45)}.ubpop.big .ubpc{max-width:none;width:100%;height:auto;flex:1;display:flex;flex-direction:column;padding:10px 12px 12px;box-sizing:border-box}.ubph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px solid #E2EAE8;margin-bottom:10px}.ubphb{flex:0 0 auto}.ubphb button{border:1.5px solid #CFDAD7;background:#fff;color:#00574B;border-radius:12px;padding:9px 14px;font:700 15px Inter,sans-serif;min-height:40px}.ubphr button{border:0;background:#00897B;color:#fff}.ubphtt{flex:1;text-align:center;font-size:17px;min-width:0}.ubpop.big textarea{flex:1;min-height:0;height:auto;resize:none;margin:0}
 </style>
 </head>
 <body>
@@ -3463,15 +3465,20 @@ if(UB_ON)setTimeout(()=>{if(!ready||view==='ub'||navigator.onLine===false)return
 /* ---- thao tác ---- */
 function ubTask(it,due,remind,title){const t={id:uid(),kind:'',done:false,created:todayISO(),title:title.slice(0,200),due:due||'',time:'09:00',remind:+remind||0,repeat:'none',cat:'gen',icon:'gift',note:[it.sum||'',it.url||''].filter(Boolean).join('\n'),star:false,ubId:it.id};data.todo.promo.push(t);touchList('promo');return t;}
 const ubF=(lb,h)=>'<label class="ubf"><span>'+lb+'</span>'+h+'</label>',ubV=id=>{const e=$(id);return e?e.value.trim():'';};
-function ubPop(title,body,acts){return new Promise(res=>{const o=document.createElement('div');o.className='ubpop';
- o.innerHTML='<div class="ubpc" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="ubpt">'+esc(title)+'</div>'+body+'<div class="ubpa"></div></div>';
- document.body.appendChild(o);const done=v=>{o.remove();res(v);};
- o.onclick=e=>{if(e.target===o)done(null);};
- const bar=o.querySelector('.ubpa');acts.forEach(x=>{const bt=document.createElement('button');bt.type='button';bt.className=x.cls||'';bt.innerHTML=x.html||esc(x.label);bt.onclick=()=>done(x.get?x.get():(x.v===undefined?null:x.v));bar.appendChild(bt);});});}
+function ubPop(title,body,acts,big){return new Promise(res=>{const o=document.createElement('div');o.className='ubpop'+(big?' big':'');
+ const mk=x=>{const bt=document.createElement('button');bt.type='button';bt.className=x.cls||'';bt.innerHTML=x.html||esc(x.label);bt.onclick=()=>done(x.get?x.get():(x.v===undefined?null:x.v));return bt;};
+ o.innerHTML=big?'<div class="ubpc" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="ubph"><span class="ubphb"></span><b class="ubphtt">'+esc(title)+'</b><span class="ubphb ubphr"></span></div>'+body+'</div>'
+  :'<div class="ubpc" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="ubpt">'+esc(title)+'</div>'+body+'<div class="ubpa"></div></div>';
+ document.body.appendChild(o);const done=v=>{vv&&vv.removeEventListener('resize',fit);o.remove();res(v);};
+ o.onclick=e=>{if(e.target===o&&!big)done(null);};
+ if(big){const L=o.querySelector('.ubphb'),R=o.querySelector('.ubphr');const first=acts[0],last=acts[acts.length-1];L.appendChild(mk(first));R.appendChild(mk(last));}
+ else{const bar=o.querySelector('.ubpa');acts.forEach(x=>bar.appendChild(mk(x)));}
+ const vv=window.visualViewport;const fit=()=>{if(!big)return;const pc=o.querySelector('.ubpc');const h=vv?vv.height:innerHeight,t=vv?vv.offsetTop:0;o.style.top=t+'px';o.style.height=h+'px';pc.style.height=(h-16)+'px';};
+ if(big){fit();if(vv)vv.addEventListener('resize',fit);}});}
 function ubNoteView(id){const j=ubData().joins.find(x=>x.id===id);if(!j)return;const memo=String(j.memo||'').trim();
  ubPop('Ghi chú','<div class="ubnvt">'+(memo?esc(memo).replace(/\n/g,'<br>'):'<span class="ubnone">Chưa có ghi chú</span>')+'</div>',[{label:'Đóng',v:null},{cls:'pri',html:UB_PEN_SVG+'<span>Sửa</span>',v:'edit'}]).then(v=>{if(v==='edit')ubNoteEdit(id);});}
 function ubNoteEdit(id){const j=ubData().joins.find(x=>x.id===id);
- ubPop('Sửa ghi chú','<textarea id="ubnE" rows="5" maxlength="500" style="width:100%;border:1.5px solid #00897B;border-radius:12px;padding:12px;font:16px Inter,sans-serif;box-sizing:border-box;outline:none">'+esc(j&&j.memo||'')+'</textarea>',[{label:'Hủy',v:null},{cls:'pri',label:'Lưu',get:()=>$('ubnE').value}]).then(v=>{if(v==null)return;const u=ubData(),x=u.joins.find(z=>z.id===id);if(!x)return;x.memo=String(v).trim().slice(0,500);touch('ub');render();toast('Đã lưu ghi chú');});}
+ ubPop('Sửa ghi chú','<textarea id="ubnE" maxlength="500" style="width:100%;border:1.5px solid #00897B;border-radius:12px;padding:12px;font:16px Inter,sans-serif;box-sizing:border-box;outline:none">'+esc(j&&j.memo||'')+'</textarea>',[{label:'Hủy',v:null},{cls:'pri',label:'Lưu',get:()=>$('ubnE').value}],1).then(v=>{if(v==null)return;const u=ubData(),x=u.joins.find(z=>z.id===id);if(!x)return;x.memo=String(v).trim().slice(0,500);touch('ub');render();toast('Đã lưu ghi chú');});}
 let ubWatching=0;
 /* Kevin 01/01: bấm Theo dõi / Theo dõi thêm thì mở cài đặt rồi mới thêm vào danh sách */
 async function ubWatchAdd(id){const it=ubFind(id);if(!it)return;const u=ubData(),dup=u.joins.some(x=>x.id===id),nid=dup?ubSrc(it)+'~'+uid():id;ubTierOf=id;const card=(it.kind||'the')==='the',kd=UB_TY[it.kind]?it.kind:'khac';ubWatching=1;let r;try{r=card?await ubJoinDlg(it):await ubManDlg({kind:kd,b:it.b,t:it.t,rw:it.rw||'',from:it.from||todayISO(),to:it.to||'',need:it.need||0,sum:String(it.sum||'').slice(0,300)});}finally{ubWatching=0;}if(!r)return;const ws=r.ws;delete r.ws;
@@ -4632,7 +4639,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798780796';
+const APP_BUILD='1798781071';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
