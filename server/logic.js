@@ -1,4 +1,4 @@
-/*LOGIC {"v": "2027-01-01 21:55", "n": "Cập nhật máy chủ"} */
+/*LOGIC {"v": "2027-01-01 22:28", "n": "Cập nhật máy chủ"} */
 /**
  * Phân bổ tiền đầu tháng — bản chạy trên Google Apps Script
  * Số liệu lưu trong chính file Google Sheets này:
@@ -582,7 +582,7 @@ function ubEnt_(t) {
 function ubTidy_(t) { return ubEnt_(t).replace(/[ \t\u00a0\u200b]+/g, ' ').replace(/ *\n[ \n]*/g, '\n').trim(); }
 
 /* ---- lọc bằng code trước khi tốn lượt AI ---- */
-const UB_SKIP_ = /mo moi|mo the|mo tai khoan|lan dau|khach hang moi|gioi thieu (ban|mo|khach)|bao hiem|\baia\b|\bopes\b|ho kinh doanh|\bhkd\b|doanh nghiep|\bbiz\b|bizz|\bsme\b|merchant|vay (von|mua|tin|the)|khoan vay|nhan vien|du hoc|tieu thuong|chu shop|seller|\byojo\b|\bjcb\b|\blady\b/;
+const UB_SKIP_ = /mo moi|mo the|lan dau|khach hang moi|gioi thieu (ban|mo|khach)|bao hiem|\baia\b|\bopes\b|ho kinh doanh|\bhkd\b|doanh nghiep|\bbiz\b|bizz|\bsme\b|merchant|vay (von|mua|tin|the)|khoan vay|nhan vien|du hoc|tieu thuong|chu shop|seller|\byojo\b|\bjcb\b|\blady\b/;
 const UB_FAR_ = /ho chi minh|tp\.? ?hcm|\bhcm\b|sai gon|da nang|can tho|hai phong|quang ninh|ha long|nha trang|khanh hoa|da lat|lam dong|binh duong|dong nai|vung tau|phu quoc|kien giang|\bhue\b|hoi an|quang nam|nghe an|\bvinh\b|thanh hoa/;
 /** true = bỏ. Chữ đã được nới cho ngân hàng này thì bỏ qua chữ đó. */
 function ubSkip_(b, raw, url) { const bad = (ubNA_(raw).match(new RegExp(UB_SKIP_.source, 'g')) || []).find(w => !ubLet_(b, 'word', w)); return bad ? ubTr_(url, 'word', bad, raw) : false; }
@@ -672,7 +672,23 @@ function ubListVna_(url) {
   return ubVna_(url).filter(x => !(x.end && x.end < today) && !ubSkip_('vna', x.t, x.url)).map(x => ({ url: x.url, t: x.t, from: x.from, end: x.end, addr: '' }));
 }
 /** Chọn đúng cách đọc danh sách theo link. */
-function ubLister_(k, url) { return ubIsVna_(url) ? ubListVna_(url) : k === 'vpb' && url === UB_DEF_.vpb.url ? ubListVpb_() : k === 'tcb' && ubIsTcbUu_(url) ? ubListTcb_() : ubListAny_(url, k); }
+/** Trang ưu đãi Sacombank vẽ danh sách bằng JavaScript, nên đọc thẳng file dữ liệu mà trang đó gọi. */
+function ubIsStb_(url) { return /^https:\/\/www\.sacombank\.com\.vn\/trang-chu\/khuyen-mai\/khcn\/chuong-trinh-uu-dai\.html(\?|#|$)/.test(String(url || '')); }
+function ubListStb_(url) {
+  const host = 'https://www.sacombank.com.vn', f = ubFetch_(url.replace(/\.html.*$/, '') + '/_jcr_content/root/container/container/promotionlisting_cop.sacom.promotion-filters.json?limit=500');
+  if (f.code !== 200) throw new Error('Trang ưu đãi Sacombank báo lỗi ' + f.code);
+  const L = (((JSON.parse(f.r.getContentText()) || {}).data || {}).promotionDetails) || [], out = [], today = ubToday_();
+  if (!L.length) throw new Error('Trang ưu đãi Sacombank không trả danh sách');
+  const iso = d => { const m = String(d || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; };
+  L.forEach(x => {
+    const t = ubTidy_(String((x.title || {}).text || '')).replace(/\n/g, ' '), link = String(x.link || ''), end = iso(x.displayEndDate), tags = (x.tags || []).join(' '), where = (x.displayLocations || []).join(', ');
+    if (!t || link[0] !== '/' || (end && end < today) || !/khuyen-mai\/khcn/.test(tags)) return;
+    if (ubSkip_('stb', t + ' ' + link.split('/').pop().replace(/\.html$/, '').replace(/-/g, ' '), host + link)) return;
+    out.push({ url: host + link, t: t.slice(0, 200), from: iso(x.displayStartDate), end: end, addr: where });
+  });
+  return out;
+}
+function ubLister_(k, url) { return ubIsStb_(url) ? ubListStb_(url) : ubIsVna_(url) ? ubListVna_(url) : k === 'vpb' && url === UB_DEF_.vpb.url ? ubListVpb_() : k === 'tcb' && ubIsTcbUu_(url) ? ubListTcb_() : ubListAny_(url, k); }
 /** Trang bất kỳ (ngân hàng khác hoặc link chủ app dán): lấy các link con giống bài ưu đãi. */
 function ubListAny_(url, b, loose) {
   if (!/^https:\/\/[^\s"'<>]{4,500}$/.test(String(url || ''))) throw new Error('Link phải bắt đầu bằng https://');
@@ -696,6 +712,7 @@ function ubListAny_(url, b, loose) {
 }
 
 /** Bước 1, không dùng AI: cập nhật danh sách của các ngân hàng đang bật. */
+const UB_LV_ = 2; // tăng số này khi cách quét đổi, để app quét lại ngay chứ không đợi lịch
 function ubList_(only) {
   const bk = ubBanks_(), s = ubTab_(), rows = ubRows_(s), by = {}, seen = {}, st = {};
   rows.forEach(x => by[x.id] = x);
@@ -721,7 +738,7 @@ function ubList_(only) {
   /* dọn chương trình đã hết hạn quá 14 ngày (xóa từ dưới lên để không lệch dòng) */
   const old = Utilities.formatDate(new Date(Date.now() - 14 * 864e5), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd');
   rows.filter(x => x.end && x.end < old && !seen[x.id]).sort((a, b) => b.r - a.r).forEach(x => s.deleteRow(x.r));
-  ubSt_(z => { Object.keys(st).forEach(k => z.banks[k] = Object.assign({ okAt: st[k].err ? (z.banks[k] || {}).okAt || 0 : Date.now() }, st[k])); if (!only) z.scan = Date.now(); });
+  ubSt_(z => { Object.keys(st).forEach(k => z.banks[k] = Object.assign({ okAt: st[k].err ? (z.banks[k] || {}).okAt || 0 : Date.now() }, st[k])); if (!only) { z.scan = Date.now(); z.lv = UB_LV_; } });
   return st;
 }
 
@@ -746,10 +763,10 @@ function ubPage_(url) {
       text = 'Thẻ áp dụng: ' + nm(d.cardTypes) + '\nĐịa điểm: ' + nm(d.locations) + '\nHạn: ' + (d.expiryDate || '') + '\n' + ubTidy_(ubText_(keep.join('\n')));
     } catch (e) { text = ''; src = h; }
   }
-  if (!text) text = ubTidy_(ubText_(h)).split(/\n\s*(?:Ưu đãi khác|Ưu đãi liên quan|Tin liên quan|Bài viết liên quan|Có thể bạn quan tâm)/)[0];
+  if (!text) text = ubTidy_(ubText_(h)).split(/\n\s*(?:Ưu đãi khác|Ưu đãi liên quan|Tin khác\n|Tin liên quan|Bài viết liên quan|Có thể bạn quan tâm)/)[0];
   if (text.length < 120) { if (/captcha|incapsula|challenge/i.test(h)) throw new Error('Trang chặn quét tự động'); throw new Error('Trang này không có chữ đọc được'); }
   const pdfs = [], re = /(?:https?:\/\/|\/)[^"'<>\\]+?\.pdf/gi; let m;
-  while ((m = re.exec(src)) && pdfs.length < 6) { let u = ubEnt_(m[0]); if (u[0] === '/') u = u[1] === '/' ? 'https:' + u : host + u; u = encodeURI(decodeURI_(u)); if (pdfs.indexOf(u) < 0) pdfs.push(u); }
+  while ((m = re.exec(src)) && pdfs.length < 6) { let u = ubEnt_(m[0]); if (u[0] === '/') u = u[1] === '/' ? 'https:' + u : host + u; u = encodeURI(decodeURI_(u)); if (pdfs.indexOf(u) < 0 && !/an-toan-bao-mat|\/logo|nhadautu|ban-cao-bach/i.test(u)) pdfs.push(u); }
   const w = u => (/the-?le|t-?n-?c|dieu-?kien|dieu-?khoan|rule|quy-?dinh/i.test(u) ? 0 : 1);
   return { text: text.slice(0, 24000), body: ubIsVpb_(url) ? ubBody_(h) : undefined, pdfs: pdfs.sort((a, b) => w(a) - w(b)).slice(0, 2) };
 }
@@ -951,7 +968,7 @@ function ubRun_(sec, force) {
     const gap = st.left === 0 ? 72 : 20; // đã đọc hết thì 3 ngày quét danh sách một lần, còn mục chờ thì mỗi ngày
     ubFill_();
     const bk = ubBanks_(), fresh = Object.keys(bk).some(k => +bk[k].on && !st.banks[k]); // ngân hàng mới thêm, chưa quét lần nào
-    if (force || fresh || Date.now() - (st.scan || 0) > gap * 36e5) { ubList_(); listed = true; }
+    if (force || fresh || st.lv !== UB_LV_ || Date.now() - (st.scan || 0) > gap * 36e5) { ubList_(); listed = true; }
     const r = ubWork_(sec); r.listed = listed; ubSt_(z => { z.wait = r.wait || 0; z.left = r.left || 0; z.last = Date.now(); z.err = r.err || ''; }); return r;
   } finally { ubSt_(z => { z.run = 0; }); }
 }
@@ -984,7 +1001,7 @@ function ubAdd_(bank, url, b64, mime, text) {
   files.forEach(f => { if (!f || typeof f.b64 !== 'string' || f.b64.length > 11000000 || !/^(image\/[a-z0-9.+-]+|application\/pdf)$/.test(String(f.mime || ''))) throw new Error('Chỉ nhận ảnh hoặc PDF dưới 8MB'); });
   if (files.length) x.files = files;
   else if (text) { // chủ app tự mở trang, chép nội dung rồi dán vào (trang không cho máy đọc)
-    x.text = ubTidy_(String(text).slice(0, 60000).replace(/</g, ' ')).split(/\n\s*(?:Ưu đãi khác|Ưu đãi liên quan|Tin liên quan|Bài viết liên quan|Có thể bạn quan tâm)/)[0].slice(0, 20000);
+    x.text = ubTidy_(String(text).slice(0, 60000).replace(/</g, ' ')).split(/\n\s*(?:Ưu đãi khác|Ưu đãi liên quan|Tin khác\n|Tin liên quan|Bài viết liên quan|Có thể bạn quan tâm)/)[0].slice(0, 20000);
     if (x.text.length < 120) throw new Error('Nội dung dán quá ngắn. Hãy chép cả trang rồi dán lại');
   } else { if (!/^https:\/\/[^\s"'<>]{4,600}$/.test(String(url || ''))) throw new Error('Link phải bắt đầu bằng https://'); }
   if (url && /^https:\/\//.test(url)) x.url = ubIsVna_(url) && /#sv-/.test(url) ? String(url) : ubNorm_(url);
@@ -1050,6 +1067,9 @@ function ubWhyNo_(id) {
     if (t.c === 'tag') return done('App chỉ lấy ưu đãi thẻ Spark và tiết kiệm của ' + n + ', còn chương trình này thuộc nhóm khác.', 'Từ nay app lấy thêm cả nhóm này.');
     return done('Chương trình nằm ở mục ' + n + ' mà app đang bỏ qua.', 'Từ nay app đọc thêm mục này.');
   }
+  const words = v => ubNA_(String(v || '').replace(/^\([^)]*\)/, '')).split(/[^a-z0-9]+/).filter(w => w.length > 1), mt = words(x.j.t);
+  const named = y => same(bk.url) && mt.length > 1 && mt.filter(w => words(y.t).indexOf(w) >= 0).length >= Math.ceil(mt.length * 0.7);
+  if (L && !L.some(y => same(y.url)) && L.some(named)) return done('Link bạn thêm là trang danh sách của ' + n + '. Chương trình có trong danh sách này.', 'App sẽ đọc nó trong lượt quét. Không cần nới bộ lọc.');
   if (L && L.some(y => same(y.url))) return done('Chương trình có trên trang ' + n + ', nhưng mới đăng nên app chưa quét tới.', 'Không cần nới bộ lọc.');
   if (host(url) === host(bk.url)) { // cùng trang ngân hàng nhưng ở mục khác: thử các mục cha
     const p = url.replace(/[?].*$/, '').replace(/\/$/, '').split('/');
