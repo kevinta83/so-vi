@@ -3363,7 +3363,7 @@ function ubDaysLeft(j){if(!j.to)return'không ghi hạn';if(j.to<todayISO())retu
 function ubWatchRow(j,star){const card=ubCard(j),end=j.to&&j.to<todayISO();let sub=ubDaysLeft(j);
   if(card){const P=star?null:ubOwn(j),T=ubTiers(j)[0]||{},lim=+j.lim||+T.times||1,limp=j.limp||'m',used=star?0:ubUsedN(j),N=+(star?T.cnt:j.cnt)||0,A=P&&!j.per&&j.need&&P.sum?P.sum:0;
     sub='Đã dùng <b>'+Math.min(used,lim)+'/'+lim+'</b> lần '+(limp==='m'?'tháng':'cả đợt')+' · '+sub+ubUse(j).map(u=>' <em class="use">'+esc(u)+'</em>').join('')+(N>1?' <span class="nd">Đã chi tiêu '+Math.min(P?P.n:0,N)+'/'+N+'</span>':'')+(A?' <span class="nd">Đã tiêu '+fmtK(A)+'/'+fmtK(j.need)+'</span>':'')+(P&&j.kw&&!(j.add||[]).length&&ubProg(j).ok?' <b>Sổ có giao dịch khớp, bấm +</b>':'');}
-  const noteB=j.memo?'<button class="ubnotei" data-act="ub-notes" data-id="'+esc(j.id)+'" aria-label="Xem ghi chú">'+UB_NOTE_SVG+'</button>':'';
+  const noteB=ubMemoOf(j)?'<button class="ubnotei" data-act="ub-notes" data-id="'+esc(j.id)+'" aria-label="Xem ghi chú">'+UB_NOTE_SVG+'</button>':'';
   const plus='<span class="ubpstk"><button class="ubplus'+(card?'':' f')+'" data-act="'+(card?'ub-spend':'ub-gsheet')+'" data-id="'+esc(j.id)+'" aria-label="'+(card?'Thêm chi tiêu':'Tham gia')+'">+</button>'+noteB+'</span>';
   const w=star&&card?ubFitCards(j)[0]:null,sw='<div class="tkw"><div class="tk tkfg w2'+(end?' end':'')+'">'+ubRowT(j,sub,plus,'',w?cardThumb(w):'')+'</div>';
   return sw+'<div class="tkact">'+(star?'':'<button class="cp" data-act="ub-dup" data-id="'+esc(j.id)+'">Nhân bản</button>')+'<button class="rm2" data-act="'+(star?'ub-unstar':'ub-leave')+'" data-id="'+esc(j.id)+'">Xóa</button></div></div>';}
@@ -3377,7 +3377,11 @@ function renderUbTrack(){const u=ubData(),td=todayISO(),fd=ubFinding();
     (C.length||O.length||T.length?'':fd?'<p class="empty">Không thấy chương trình nào khớp.</p>':'<p class="empty">Chưa theo dõi chương trình nào. Ở tab Ưu đãi, bấm Theo dõi hoặc chạm logo của chương trình.</p>')+(fd?'':'<button class="ubnew" data-act="ub-new">+ Tạo chương trình</button>')+(E.length?'<div class="ubh done">Đã hết hạn, chưa tham gia</div>'+E.map(j=>ubWatchRow(j)).join(''):'')+'</main>';}
 function ubPdfRow(it){const L=((ubData().pdfk||{})[it.id])||[],l=it.url&&/^https:\/\//.test(it.url)?'<a class="ubsrc" href="'+esc(it.url)+'" target="_blank" rel="noopener">Mở trang gốc ↗</a>':'';
   if(!L.length&&!l)return'';return'<div class="ubpdfr">'+L.map(a=>'<button class="ubjn o" data-act="ub-pdfopen" data-k="'+esc(a.k)+'">Xem PDF: '+esc(a.n)+'</button>').join('')+l+'</div>';}
-function ubIcons(j){return'<span class="stk"><button class="ubpn'+(j.memo||(j.att||[]).length?' has':'')+'" data-act="ub-gsheet" data-id="'+esc(j.id)+'" aria-label="Ghi chú và đính kèm">'+UB_NOTE_SVG+'</button></span>';}
+/* Kevin 01/01: một Note dùng chung cho Theo dõi và Tham gia của cùng một ưu đãi */
+function ubNk(j){return String(ubSrc(j)).split('~')[0];}
+function ubMemoOf(j){if(j.memo)return j.memo;const k=ubNk(j);const s=ubData().joins.find(x=>x!==j&&ubNk(x)===k&&x.memo);return s?s.memo:'';}
+function ubMemoSet(j,t){const k=ubNk(j);ubData().joins.forEach(x=>{if(x===j||ubNk(x)===k)x.memo=t;});}
+function ubIcons(j){return'<span class="stk"><button class="ubpn'+(ubMemoOf(j)||(j.att||[]).length?' has':'')+'" data-act="ub-notes" data-id="'+esc(j.id)+'" aria-label="Xem ghi chú">'+UB_NOTE_SVG+'</button></span>';}
 function ubGRow(j,st){const card=ubCard(j),full=true,P=card?ubProg(j):null;let sub='',extra='';
   if(st==='doing'){if(card){const lim=+j.lim||1,one=(!j.per&&j.need?(j.cnt||0):(+j.cnt||0))<=1,got=!j.per&&j.need?(fmtK(P.sum)||'0đ')+'/'+fmtK(j.need):P.n+'/'+P.gN+' giao dịch';
       sub=(j.per&&j.need?'Hóa đơn từ '+fmtK(j.need)+' · ':'')+'Đã tiêu <button class="ublk" data-act="ub-bar" data-id="'+esc(j.id)+'">'+got+'</button>'+(ubLeftTxt(j)?' · '+ubLeftTxt(j):'')+(one&&lim<=1?'':' · tối đa '+lim+' lượt');
@@ -3491,10 +3495,10 @@ function ubPop(title,body,acts,big){return new Promise(res=>{const o=document.cr
  else{const bar=o.querySelector('.ubpa');acts.forEach(x=>bar.appendChild(mk(x)));}
  const vv=window.visualViewport;const fit=()=>{if(!big)return;const pc=o.querySelector('.ubpc');const h=vv?vv.height:innerHeight,t=vv?vv.offsetTop:0;o.style.top=t+'px';o.style.height=h+'px';pc.style.maxHeight=(h-16)+'px';};
  if(big){fit();if(vv)vv.addEventListener('resize',fit);const ta0=o.querySelector('textarea');if(ta0){ta0.addEventListener('input',()=>ubAuto(ta0));setTimeout(()=>ubAuto(ta0),0);}}});}
-function ubNoteView(id){const j=ubData().joins.find(x=>x.id===id);if(!j)return;const memo=String(j.memo||'').trim();
+function ubNoteView(id){const j=ubData().joins.find(x=>x.id===id);if(!j)return;const memo=String(ubMemoOf(j)||'').trim();
  ubPop('Ghi chú','<div class="ubnvt">'+(memo?esc(memo).replace(/\n/g,'<br>'):'<span class="ubnone">Chưa có ghi chú</span>')+'</div>',[{label:'Đóng',v:null},{cls:'pri',html:UB_PEN_SVG+'<span>Sửa</span>',v:'edit'}]).then(v=>{if(v==='edit')ubNoteEdit(id);});}
 function ubNoteEdit(id){const j=ubData().joins.find(x=>x.id===id);
- ubPop('Sửa ghi chú','<textarea id="ubnE" maxlength="500" style="width:100%;border:1.5px solid #00897B;border-radius:12px;padding:12px;font:16px Inter,sans-serif;box-sizing:border-box;outline:none">'+esc(j&&j.memo||'')+'</textarea>',[{label:'Hủy',v:null},{cls:'pri',label:'Lưu',get:()=>$('ubnE').value}],1).then(v=>{if(v==null)return;const u=ubData(),x=u.joins.find(z=>z.id===id);if(!x)return;x.memo=String(v).trim().slice(0,500);touch('ub');render();toast('Đã lưu ghi chú');});}
+ ubPop('Sửa ghi chú','<textarea id="ubnE" maxlength="500" style="width:100%;border:1.5px solid #00897B;border-radius:12px;padding:12px;font:16px Inter,sans-serif;box-sizing:border-box;outline:none">'+esc(j?ubMemoOf(j):'')+'</textarea>',[{label:'Hủy',v:null},{cls:'pri',label:'Lưu',get:()=>$('ubnE').value}],1).then(v=>{if(v==null)return;const u=ubData(),x=u.joins.find(z=>z.id===id);if(!x)return;ubMemoSet(x,String(v).trim().slice(0,500));touch('ub');render();toast('Đã lưu ghi chú');});}
 let ubWatching=0;
 /* Kevin 01/01: bấm Theo dõi / Theo dõi thêm thì mở cài đặt rồi mới thêm vào danh sách */
 async function ubWatchAdd(id){const it=ubFind(id);if(!it)return;const u=ubData(),dup=u.joins.some(x=>x.id===id),nid=dup?ubSrc(it)+'~'+uid():id;ubTierOf=id;const card=(it.kind||'the')==='the',kd=UB_TY[it.kind]?it.kind:'khac';ubWatching=1;let r;try{r=card?await ubJoinDlg(it):await ubManDlg({kind:kd,b:it.b,t:it.t,rw:it.rw||'',from:it.from||todayISO(),to:it.to||'',need:it.need||0,sum:String(it.sum||'').slice(0,300)});}finally{ubWatching=0;}if(!r)return;const ws=r.ws;delete r.ws;
@@ -4655,7 +4659,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798782104';
+const APP_BUILD='1798782736';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
