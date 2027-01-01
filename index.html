@@ -3487,7 +3487,7 @@ function renderUbTrack(){const u=ubData(),td=todayISO(),fd=ubFinding();
   if(B&&ubBr&&J.concat(S).some(j=>ubBrK(ubBrOf(j)||ubBank(j.b).n)===ubBr))return'<main class="ub trk">'+ubBrMain(()=>J.map(j=>[j,()=>ubWatchRow(j),1]).concat(S.map(i=>[i,()=>ubWatchRow(i,1),1])))+'</main>';
   return'<main class="ub trk">'+(B?ubBrMain(()=>J.map(j=>[j,()=>ubWatchRow(j),1]).concat(S.map(i=>[i,()=>ubWatchRow(i,1),1]))):(C.length?hh('Chương trình thẻ',1)+C.join(''):'')+(O.length?hh('Tiết kiệm và khuyến mại khác',!C.length)+O.join(''):''))+
     (T.length?'<div class="ubh">Nhắc dự kiến</div>'+T.map(t=>{const dl=t.due?daysLeft(t.due):null;return'<div class="rm"><button class="c" data-act="td-done" data-id="'+esc(t.id)+'" aria-label="Đánh dấu xong"></button><button class="o" data-act="td-open" data-id="'+esc(t.id)+'"><span class="t">'+esc(t.title)+'</span><span class="s">'+(+t.remind?'Nhắc trước '+t.remind+' ngày':'Nhắc đúng ngày')+' · có trong Nhắc việc</span></button><span class="d'+(dl!=null&&dl<=3?' hot':'')+'">'+(t.due?ddmm(t.due):'')+'</span></div>';}).join(''):'')+
-    (C.length||O.length||T.length?'':fd?'<p class="empty">Không thấy chương trình nào khớp.</p>':'<p class="empty">Chưa theo dõi chương trình nào. Ở tab Ưu đãi, bấm Theo dõi hoặc chạm logo của chương trình.</p>')+(fd?'':'<button class="ubnew" data-act="ub-new">+ Tạo chương trình</button>')+(E.length?'<div class="ubh done">Đã hết hạn, chưa tham gia</div>'+E.map(j=>ubWatchRow(j)).join(''):'')+'</main>';}
+    (C.length||O.length||T.length?'':fd?'<p class="empty">Không thấy chương trình nào khớp.</p>':'<p class="empty">Chưa theo dõi chương trình nào. Ở tab Ưu đãi, bấm Theo dõi hoặc chạm logo của chương trình.</p>')+(E.length?'<div class="ubh done">Đã hết hạn, chưa tham gia</div>'+E.map(j=>ubWatchRow(j)).join(''):'')+'</main>';}
 function ubPdfRow(it){const L=((ubData().pdfk||{})[it.id])||[],l=it.url&&/^https:\/\//.test(it.url)?'<a class="ubsrc" href="'+esc(it.url)+'" target="_blank" rel="noopener">Mở trang gốc ↗</a>':'';
   if(!L.length&&!l)return'';return'<div class="ubpdfr">'+L.map(a=>'<button class="ubjn o" data-act="ub-pdfopen" data-k="'+esc(a.k)+'">Xem PDF: '+esc(a.n)+'</button>').join('')+l+'</div>';}
 /* Kevin 01/01: một Note dùng chung cho Theo dõi và Tham gia của cùng một ưu đãi */
@@ -4850,7 +4850,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798821463';
+const APP_BUILD='1798821646';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
