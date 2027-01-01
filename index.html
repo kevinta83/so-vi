@@ -3483,12 +3483,12 @@ function ubBrMain(L,end){const G=ubBrGroups(L()).filter(g=>ubT!=='t'||g.a>0),o=u
 function renderUbTrack(){const u=ubData(),td=todayISO(),fd=ubFinding();
   const J=ubSorted(u.joins.filter(j=>ubStage(j)==='watch'&&ubMatch(j))),S=ubStarred().filter(ubMatch),E=u.joins.filter(j=>ubStage(j)==='end'&&ubMatch(j));
   const T=ubTasks().filter(t=>!u.joins.some(j=>j.id===t.ubId)&&(!fd||ubHit([t.title]))).sort(byDue);
-  const C=J.filter(ubCard).map(j=>ubWatchRow(j)).concat(S.filter(ubCard).map(i=>ubWatchRow(i,1))),O=J.filter(j=>!ubCard(j)).map(j=>ubWatchRow(j)).concat(S.filter(i=>!ubCard(i)).map(i=>ubWatchRow(i,1)));
+  const isU=x=>x.lim===-1,NU=J.filter(isU).map(j=>ubWatchRow(j)).concat(S.filter(isU).map(i=>ubWatchRow(i,1))),J2=J.filter(j=>!isU(j)),S2=S.filter(i=>!isU(i));const C=J2.filter(ubCard).map(j=>ubWatchRow(j)).concat(S2.filter(ubCard).map(i=>ubWatchRow(i,1))),O=J2.filter(j=>!ubCard(j)).map(j=>ubWatchRow(j)).concat(S2.filter(i=>!ubCard(i)).map(i=>ubWatchRow(i,1)));
   const B=ubIsB()&&(J.length||S.length),hh=(t,x)=>'<div class="ubh'+(x?' fd':'')+'">'+(x?'<span>'+t+'</span>'+ubVwB():t)+'</div>';
   if(B&&ubBr&&J.concat(S).some(j=>ubBrK(ubBrOf(j)||ubBank(j.b).n)===ubBr))return'<main class="ub trk">'+ubBrMain(()=>J.map(j=>[j,()=>ubWatchRow(j),1]).concat(S.map(i=>[i,()=>ubWatchRow(i,1),1])))+'</main>';
-  return'<main class="ub trk">'+(B?ubBrMain(()=>J.map(j=>[j,()=>ubWatchRow(j),1]).concat(S.map(i=>[i,()=>ubWatchRow(i,1),1]))):(C.length?hh('Chương trình thẻ',1)+C.join(''):'')+(O.length?hh('Tiết kiệm và khuyến mại khác',!C.length)+O.join(''):''))+
+  return'<main class="ub trk">'+(B?ubBrMain(()=>J.map(j=>[j,()=>ubWatchRow(j),1]).concat(S.map(i=>[i,()=>ubWatchRow(i,1),1]))):(NU.length?hh('Không giới hạn',1)+NU.join(''):'')+(C.length?hh('Chương trình thẻ',!NU.length)+C.join(''):'')+(O.length?hh('Tiết kiệm và khuyến mại khác',!C.length&&!NU.length)+O.join(''):''))+
     (T.length?'<div class="ubh">Nhắc dự kiến</div>'+T.map(t=>{const dl=t.due?daysLeft(t.due):null;return'<div class="rm"><button class="c" data-act="td-done" data-id="'+esc(t.id)+'" aria-label="Đánh dấu xong"></button><button class="o" data-act="td-open" data-id="'+esc(t.id)+'"><span class="t">'+esc(t.title)+'</span><span class="s">'+(+t.remind?'Nhắc trước '+t.remind+' ngày':'Nhắc đúng ngày')+' · có trong Nhắc việc</span></button><span class="d'+(dl!=null&&dl<=3?' hot':'')+'">'+(t.due?ddmm(t.due):'')+'</span></div>';}).join(''):'')+
-    (C.length||O.length||T.length?'':fd?'<p class="empty">Không thấy chương trình nào khớp.</p>':'<p class="empty">Chưa theo dõi chương trình nào. Ở tab Ưu đãi, bấm Theo dõi hoặc chạm logo của chương trình.</p>')+(E.length?'<div class="ubh done">Đã hết hạn, chưa tham gia</div>'+E.map(j=>ubWatchRow(j)).join(''):'')+'</main>';}
+    (C.length||O.length||NU.length||T.length?'':fd?'<p class="empty">Không thấy chương trình nào khớp.</p>':'<p class="empty">Chưa theo dõi chương trình nào. Ở tab Ưu đãi, bấm Theo dõi hoặc chạm logo của chương trình.</p>')+(E.length?'<div class="ubh done">Đã hết hạn, chưa tham gia</div>'+E.map(j=>ubWatchRow(j)).join(''):'')+'</main>';}
 function ubPdfRow(it){const L=((ubData().pdfk||{})[it.id])||[],l=it.url&&/^https:\/\//.test(it.url)?'<a class="ubsrc" href="'+esc(it.url)+'" target="_blank" rel="noopener">Mở trang gốc ↗</a>':'';
   if(!L.length&&!l)return'';return'<div class="ubpdfr">'+L.map(a=>'<button class="ubjn o" data-act="ub-pdfopen" data-k="'+esc(a.k)+'">Xem PDF: '+esc(a.n)+'</button>').join('')+l+'</div>';}
 /* Kevin 01/01: một Note dùng chung cho Theo dõi và Tham gia của cùng một ưu đãi */
@@ -4854,7 +4854,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798826035';
+const APP_BUILD='1798826138';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
