@@ -665,7 +665,7 @@ main{padding-top:26px;padding-bottom:40px}
 .cth.cash{background:#E6F4EA;font-size:17px}
 .hsrch{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;margin-left:8px;flex:none;padding:0}
 .hsrch svg{width:20px;height:20px}
-.hero.hc.bk:not(.ioff) .hsrch{visibility:visible;position:absolute;right:22px;top:12px;z-index:7;margin:0}
+.hero.hc.bk:not(.ioff) .hsrch{visibility:visible;position:absolute;right:22px;top:12px;z-index:7;margin:0}.hsrch.hrpt{right:66px}
 .srov{position:fixed;inset:0;background:rgba(8,20,18,.42);z-index:70;display:flex;align-items:flex-end}
 .srov[hidden]{display:none}
 .srsh{background:#fff;width:100%;height:75vh;border-radius:22px 22px 0 0;padding:8px 14px 0;display:flex;flex-direction:column;box-sizing:border-box}
@@ -1235,7 +1235,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #vcLb img{max-width:100vw;max-height:100vh;width:100%;height:100%;object-fit:contain}
 #vcLb button{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:18px}
 /* Ưu đãi bank */
-@media (max-width:1020px){.tabbar.six{grid-template-columns:repeat(4,1fr) 1.18fr 1fr}.six .tab{font-size:11px;letter-spacing:-.2px;white-space:nowrap}}
+@media (max-width:1020px){.tabbar.six{grid-template-columns:repeat(4,1fr) 1.18fr 1fr}.tabbar.five{grid-template-columns:repeat(5,1fr)}.six .tab{font-size:11px;letter-spacing:-.2px;white-space:nowrap}}
 @media (max-width:360px){.six .tab{font-size:10px}}
 .ub{padding:10px 0 110px!important;background:#fff}
 .ub .st{display:flex;align-items:center;gap:7px;padding:2px 16px 9px;font-size:12.5px;color:#5F6F6B}
@@ -2227,7 +2227,7 @@ function monthOpts(){return keys().slice().reverse().map(k=>'<option value="'+k+
 function navKey(){if(view==='spend')return spTab==='report'?'report':spTab==='cards'?'cards':'book';if(view==='todo')return'todo';if(view==='ub')return'ub';return'more';}
 function renderNav(){const v=navKey(),bd=alerts().length;
   const t=(id,lb,attrs,extra)=>'<button class="'+(v===id?'on':'')+'" data-act="tab" '+attrs+'>'+lb+(extra||'')+'</button>';
-  return'<nav class="nav desk">'+t('book','Sổ chi tiêu','data-v="spend" data-t="book"')+t('cards','Thẻ tín dụng','data-v="spend" data-t="cards"')+t('report','Báo cáo','data-v="spend" data-t="report"')+t('todo','Nhắc việc','data-v="todo"',bd?'<span class="bd">'+bd+'</span>':'')+
+  return'<nav class="nav desk">'+t('book','Sổ chi tiêu','data-v="spend" data-t="book"')+t('cards','Thẻ tín dụng','data-v="spend" data-t="cards"')+t('todo','Nhắc việc','data-v="todo"',bd?'<span class="bd">'+bd+'</span>':'')+
     (UB_ON?t('ub','Ưu đãi bank','data-v="ub"'):'')+'<button class="'+(view==='month'||view==='alloc'?'on':'')+'" data-act="tab" data-v="month">Phân bổ tháng</button>'+t('more','Thêm','data-v="more"')+'</nav>';}
 function renderHero(m){
   return'<header class="hero"><div class="wrap"><div class="htop">'+(keys().length?'<select class="mon" data-act="month" aria-label="Chọn tháng">'+monthOpts()+'</select>':'')+renderNav()+
@@ -2239,15 +2239,14 @@ function renderHero(m){
     '<button class="fa" data-act="to-panel"><span class="ic" style="background:#E6EDFF;color:var(--fund)">'+IC.pie+'</span>Phân bổ</button></div></div></div>';
 }
 function renderPageHead_old(title,noMon,compact){
-  if(compact){if(spTab==='book')spEnsureW();return'<header class="hero hc'+(spTab==='book'?' bk':'')+(spInfoOff?' ioff':'')+'"><div class="wrap"><div class="htop"><span class="hct">'+title+'</span>'+renderNav()+'<span class="grow"></span>'+(spTab==='book'?'<button class="hsrch" data-act="sp-search" aria-label="Tìm giao dịch hoặc tra MCC">'+IC.search+'</button>':'')+'<span class="sync" id="sync"></span></div>'+(spTab==='book'?spHeadPill()+'<div class="hchips">'+walletChips(spF.w)+'</div>':'')+'</div></header>';}
+  if(compact){if(spTab==='book')spEnsureW();return'<header class="hero hc'+(spTab==='book'?' bk':'')+(spInfoOff?' ioff':'')+'"><div class="wrap"><div class="htop"><span class="hct">'+title+'</span>'+renderNav()+'<span class="grow"></span>'+(spTab==='book'?'<button class="hsrch hrpt" data-act="tab" data-v="spend" data-t="report" aria-label="Báo cáo">'+IC.chart+'</button><button class="hsrch" data-act="sp-search" aria-label="Tìm giao dịch hoặc tra MCC">'+IC.search+'</button>':'')+'<span class="sync" id="sync"></span></div>'+(spTab==='book'?spHeadPill()+'<div class="hchips">'+walletChips(spF.w)+'</div>':'')+'</div></header>';}
   return'<header class="hero" style="padding-bottom:20px;border-radius:0 0 30px 30px"><div class="wrap"><div class="htop">'+(keys().length&&!noMon?'<select class="mon" data-act="month" aria-label="Chọn tháng">'+monthOpts()+'</select>':'')+renderNav()+
     '<span class="grow"></span><span class="sync" id="sync"></span></div><div class="hv" style="font-size:26px;font-weight:600;margin-top:22px">'+title+'</div></div></header>';
 }
 function renderTabbar(){const v=navKey();
   const t=(id,ic,lb,attrs,bd)=>'<button class="tab'+(v===id?' on':'')+'" data-act="tab" '+attrs+'>'+ic+'<span>'+lb+'</span>'+(bd?'<span class="bd">'+bd+'</span>':'')+'</button>';
-  return'<nav class="tabbar'+(UB_ON?' six':'')+'" aria-label="Điều hướng">'+t('book',IC.book,'Sổ','data-v="spend" data-t="book"')+t('cards',IC.card,'Thẻ','data-v="spend" data-t="cards"')+
-    t('report',IC.chart,'Báo cáo','data-v="spend" data-t="report"')+
-    t('todo',IC.bell,'Nhắc việc','data-v="todo"',alerts().length)+(UB_ON?t('ub',UB_IC,'Ưu đãi bank','data-v="ub"',ubDue()):'')+t('more',IC.grid,'Thêm','data-v="more"')+'</nav>';
+  return'<nav class="tabbar'+(UB_ON?' five':'')+'" aria-label="Điều hướng">'+t('book',IC.book,'Sổ','data-v="spend" data-t="book"')+t('cards',IC.card,'Thẻ','data-v="spend" data-t="cards"')+
+    (UB_ON?t('ub',UB_IC,'Ưu đãi bank','data-v="ub"',ubDue()):'')+t('todo',IC.bell,'Nhắc việc','data-v="todo"',alerts().length)+t('more',IC.grid,'Thêm','data-v="more"')+'</nav>';
 }
 function renderHistory(){
   const row=(bg,ic,t,d,v,s)=>'<div class="hr"><span class="ic" style="background:'+bg+'">'+ic+'</span><span><span class="t">'+t+'</span><br><span class="d">'+d+'</span></span><span><span class="v">'+v+'</span><br>'+s+'</span></div>';
@@ -4854,7 +4853,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798826138';
+const APP_BUILD='1798827546';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
