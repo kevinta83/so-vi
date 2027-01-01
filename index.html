@@ -1420,6 +1420,26 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #ubfUd .ubdp{max-height:none;overflow:visible}
 #ubfUd .ubdp .ok{position:static}
 .ubudel{margin-left:auto;flex:none;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:#6b7a78;font-size:20px;line-height:1;padding:0}
+.ubpdfr{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;align-items:center}
+.ubsrc{color:#00796B;font-weight:600;font-size:15px}
+.ubsh{width:100%;box-sizing:border-box;background:#fff;border-radius:26px 26px 0 0;padding:18px 20px calc(22px + env(safe-area-inset-bottom));font-family:Inter,sans-serif;color:#0f1d1b;max-height:90vh;overflow:auto}
+.ubsh *{box-sizing:border-box;font-family:Inter,sans-serif}
+.ubsh-t{text-align:center;font-weight:700;font-size:18px;margin-bottom:12px}
+.ubsh label{display:block;font-size:13px;color:#5d706d;margin:0 0 4px}
+.ubsh select{width:100%;border:1.5px solid #CFDAD7;border-radius:12px;padding:11px 12px;font-size:16px;background:#fff;color:#0f1d1b;margin-bottom:12px}
+.ubsh-l{display:flex;gap:8px;align-items:stretch;margin-bottom:12px}
+.ubsh-l textarea{flex:1;min-width:0;border:1.5px solid #00897B;border-radius:12px;padding:10px 12px;font-size:16px;line-height:1.35;outline:none;resize:none}
+.ubsh-l button{width:76px;border:0;border-radius:12px;background:#00897B;color:#fff;font-weight:700;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.ubsh-up{width:100%;min-height:132px;border:2px dashed #00897B;border-radius:18px;background:#EEF7F5;color:#00574B;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin-bottom:10px}
+.ubsh-up b{font-size:18px}.ubsh-up small{font-size:13px;color:#5d706d}
+.ubsh-f{display:flex;align-items:center;gap:10px;border:1px solid #DCE6E3;border-radius:12px;padding:4px 4px 4px 10px;margin-bottom:8px}
+.ubsh-f em{font-style:normal;font-weight:700;font-size:12px;color:#00574B;background:#E3F2EF;border-radius:6px;padding:3px 7px}
+.ubsh-f span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.ubsh-f button{width:40px;height:40px;border:0;background:transparent;font-size:22px;color:#5d706d}
+.ubsh-a{display:flex;gap:10px;margin-top:14px}
+.ubsh-a button{border-radius:16px;min-height:54px;font-weight:700;font-size:17px}
+#ubLC{width:96px;background:#fff;border:1.5px solid #CFDAD7;color:#0f1d1b}
+#ubLGo{flex:1;background:#00897B;border:0;color:#fff}
 </style>
 </head>
 <body>
@@ -3219,7 +3239,7 @@ function renderUbList(R){if(ubFinding())return renderUbFound(R);const f=R.L.filt
   return'<main class="ub">'+ubState()+
     (f.length?grp.map(g=>{const n=g.L.filter(x=>!x.seen).length,h=g.L.filter(x=>x.dl!=null&&x.dl<=7).length,op=!!ubBk[g.b.id];return'<section class="ubg'+(op?' gop':'')+'"><button class="gh" style="--bc:'+g.b.col+';--bt:'+g.b.col+'40" data-act="ub-grp" data-b="'+g.b.id+'" aria-expanded="'+op+'">'+ubLogo(g.b.id)+'<span class="m"><span class="t">'+esc(g.b.n)+'</span><span class="s">'+g.L.length+' chương trình'+(h?' · <em>'+h+' sắp hết</em>':'')+'</span></span>'+(n?'<span class="nw">'+n+' chưa đọc</span>':'<span class="nw ok">Đã đọc hết</span>')+'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+(op?g.L.map(ubRow).join(''):'')+'</section>';}).join(''):'<p class="empty">'+(ubD&&ubD.items&&ubD.items.length?'Không có chương trình nào ở mục này.':ubBusy||(ubD&&ubD.wait)?'AI đang đọc các chương trình. Kết quả hiện dần ở đây.':'Bấm Quét lại để lấy chương trình.')+'</p>')+
     (R.nofit.length?'<details class="ubn ubnf"><summary>Đã ẩn '+R.nofit.length+' chương trình không hợp với Kevin theo thể lệ</summary>'+R.nofit.map(i=>'<button data-act="ub-item" data-id="'+esc(i.id)+'"><b>'+esc(i.t)+'</b><span>'+esc(i.fitw||'Chỉ dành cho khách đang không giao dịch hoặc chưa có thẻ')+'</span></button>').join('')+'</details>':'')+
-    (R.other?'<p class="ubn">Đã bỏ '+R.other+' chương trình dành cho thẻ Kevin không có.</p>':'')+(er.length?'<p class="ubn">'+esc(er.map(b=>b.n).join(', '))+' chưa quét được. <button data-act="ub-gear">Xem trong cài đặt</button></p>':'')+'<p class="ubn"><button data-act="ub-addp">Thêm chương trình từ link, ảnh hoặc PDF</button></p></main>';}
+    (R.other?'<p class="ubn">Đã bỏ '+R.other+' chương trình dành cho thẻ Kevin không có.</p>':'')+(er.length?'<p class="ubn">'+esc(er.map(b=>b.n).join(', '))+' chưa quét được. <button data-act="ub-gear">Xem trong cài đặt</button></p>':'')+'<p class="ubn"></p></main>';}
 function ubFind(id){return((ubD&&ubD.items)||[]).find(x=>x.id===id)||ubData().joins.find(x=>x.id===id);}
 /* nội dung VPBank: máy chủ lấy nguyên từng dòng của trang, ở đây chỉ trình bày lại, không bỏ dòng nào */
 function ubBodyHtml(t){const mo=x=>esc(x).replace(/\d[\d.,]*\s?(?:VN[ĐD]|vn[đd]|đồng|triệu|tr|k|K|đ|Đ|%)(?![A-Za-zÀ-ỹ])/g,'<b>$&</b>'),L=String(t||'').split('\n').filter(x=>x.trim());let h='',ul=0,tb=0;
@@ -3233,7 +3253,7 @@ function renderUbDetail(id){const it=ubFind(id);if(!it)return ubSub('Chi tiết'
   const cs=it.kind==='the'?ubCards(it):[],li=a=>(a||[]).map(x=>'<li>'+esc(x)+'</li>').join(''),b=ubBtn(it),notes=(it.notes||[]).slice();
   if(it.net)notes.unshift('Chỉ áp dụng thẻ '+it.net[0].toUpperCase()+it.net.slice(1)+'. Kiểm tra logo trên thẻ trước khi dùng.');if(it.fit==='no')notes.unshift('Không phù hợp với Kevin: '+(it.fitw||'không đủ điều kiện trong thể lệ')+'.');else if(it.dorm)notes.unshift('Chỉ dành cho khách đang không giao dịch hoặc chưa có thẻ. Kevin đang dùng thẻ thì không tham gia được.');if(it.invite)notes.unshift('Chỉ dành cho khách được ngân hàng mời. Không thấy lời mời thì bỏ qua.');
   const q=ubQ&&ubQ.id===id?ubQ:null,old=!!it.body&&!it.man&&(+it.v||1)<2;/* old: AI đọc cách cũ, chỉ hiện nội dung gốc */
-  return ubSub('Chi tiết')+'<main class="ubd"><div class="hd hdj">'+ubLogo(it.b)+'<div><h2>'+esc(it.t)+'</h2><small>'+(cs.length?'Dùng thẻ '+esc(cs.map(w=>shortW(w.name)).join(', '))+' · ':'')+(it.from?ddmm(it.from)+' đến ':'Đến ')+(it.to?ddmm(it.to):'chưa rõ hạn')+'</small></div></div><div class="ubrow"><button class="ubjn ubw'+(ubData().star.includes(id)?' on':'')+'" data-act="'+(ubData().star.includes(id)?'ub-more':'ub-star')+'" data-id="'+esc(id)+'">'+(ubData().star.includes(id)?'Theo dõi thêm':'Theo dõi')+'</button>'+'<button class="ubjn'+(b[0]==='ub-gotrack'?' o':'')+'" data-act="'+b[0]+'" data-id="'+esc(id)+'">'+(b[0]==='ub-gotrack'?(b[1]!=='Đang tham gia'?b[1]:((ubData().joins.find(x=>x.id===id)||{}).to<todayISO())?'Đã kết thúc':'Đang tham gia '+ubData().joins.filter(x=>(x.id===id||x.src===id)&&ubIsG(x)).length):b[0]==='ub-join'||b[0]==='ub-gsheet'?'Tham gia':b[0]==='ub-plan'?'Dự kiến':b[1])+'</button>'+(b[0]==='ub-gotrack'&&b[1]==='Đang tham gia'?'<button class="ubjn" data-act="'+((it.kind||'the')==='the'?'ub-join':'ub-gsheet')+'" data-id="'+esc(id)+'">Tham gia</button>':'')+((b[0]==='ub-gsheet'||b[0]==='ub-join')?'<button class="ubjn o" data-act="ub-hide" data-id="'+esc(id)+'">Bỏ qua</button>':'')+'</div>'+
+  return ubSub('Chi tiết')+'<main class="ubd"><div class="hd hdj">'+ubLogo(it.b)+'<div><h2>'+esc(it.t)+'</h2><small>'+(cs.length?'Dùng thẻ '+esc(cs.map(w=>shortW(w.name)).join(', '))+' · ':'')+(it.from?ddmm(it.from)+' đến ':'Đến ')+(it.to?ddmm(it.to):'chưa rõ hạn')+'</small></div></div><div class="ubrow"><button class="ubjn ubw'+(ubData().star.includes(id)?' on':'')+'" data-act="'+(ubData().star.includes(id)?'ub-more':'ub-star')+'" data-id="'+esc(id)+'">'+(ubData().star.includes(id)?'Theo dõi thêm':'Theo dõi')+'</button>'+'<button class="ubjn'+(b[0]==='ub-gotrack'?' o':'')+'" data-act="'+b[0]+'" data-id="'+esc(id)+'">'+(b[0]==='ub-gotrack'?(b[1]!=='Đang tham gia'?b[1]:((ubData().joins.find(x=>x.id===id)||{}).to<todayISO())?'Đã kết thúc':'Đang tham gia '+ubData().joins.filter(x=>(x.id===id||x.src===id)&&ubIsG(x)).length):b[0]==='ub-join'||b[0]==='ub-gsheet'?'Tham gia':b[0]==='ub-plan'?'Dự kiến':b[1])+'</button>'+(b[0]==='ub-gotrack'&&b[1]==='Đang tham gia'?'<button class="ubjn" data-act="'+((it.kind||'the')==='the'?'ub-join':'ub-gsheet')+'" data-id="'+esc(id)+'">Tham gia</button>':'')+((b[0]==='ub-gsheet'||b[0]==='ub-join')?'<button class="ubjn o" data-act="ub-hide" data-id="'+esc(id)+'">Bỏ qua</button>':'')+'</div>'+ubPdfRow(it)+
     (old?'':ubTierBox(it))+((it.miss||[]).length?'<p class="ubw">Trang gốc còn ghi: '+it.miss.map(p=>'nhận '+ubMo(p.get)+' khi từ '+ubMo(p.need)).join('; ')+'. AI chưa ghép được, xem link gốc.</p>':'')+(it.url&&it.t&&(+it.v||1)<2&&!it.w&&!it.body?'<p class="ubw">Bản này AI đọc theo cách cũ, có thể lẫn các mức. App sẽ tự đọc lại, hoặc bấm Đọc lại ở dưới.</p>':'')+(it.chk&&!old?'<p class="ubw">Số tiền AI ghi không thấy trên trang. Kiểm tra lại ở link gốc trước khi tham gia.</p>':'')+(it.pdf===0?'<p class="ubw">Chưa đọc PDF thể lệ, có thể thiếu điều kiện.</p>':'')+
     (it.body?'<h3>Nội dung chương trình</h3>'+ubBodyHtml(it.body):'')+(old?'':(it.steps&&it.steps.length?'<h3>Kevin cần làm</h3><ol>'+li(it.steps)+'</ol>':it.sum?'<h3>Kevin cần làm</h3><p>'+esc(it.sum)+'</p>':'')+(it.excl&&it.excl.length?'<h3>Không được tính</h3><ul>'+li(it.excl)+'</ul>':'')+(notes.length?'<h3>Lưu ý</h3><ul>'+li(notes)+'</ul>':''))+
     '<div class="lk3">'+(it.url?'<a href="'+esc(it.url)+'" target="_blank" rel="noopener">Trang chương trình ↗</a>':'')+(it.pdfs||[]).map((p,i)=>'<a class="pdf" href="'+esc(p)+'" target="_blank" rel="noopener">Thể lệ PDF'+(it.pdfs.length>1?' '+(i+1):'')+' ↗</a>').join('')+'</div>'+
@@ -3335,6 +3355,8 @@ function renderUbTrack(){const u=ubData(),td=todayISO(),fd=ubFinding();
   return'<main class="ub trk">'+(C.length?'<div class="ubh">Chương trình thẻ</div>'+C.join(''):'')+(O.length?'<div class="ubh">Tiết kiệm và khuyến mại khác</div>'+O.join(''):'')+
     (T.length?'<div class="ubh">Nhắc dự kiến</div>'+T.map(t=>{const dl=t.due?daysLeft(t.due):null;return'<div class="rm"><button class="c" data-act="td-done" data-id="'+esc(t.id)+'" aria-label="Đánh dấu xong"></button><button class="o" data-act="td-open" data-id="'+esc(t.id)+'"><span class="t">'+esc(t.title)+'</span><span class="s">'+(+t.remind?'Nhắc trước '+t.remind+' ngày':'Nhắc đúng ngày')+' · có trong Nhắc việc</span></button><span class="d'+(dl!=null&&dl<=3?' hot':'')+'">'+(t.due?ddmm(t.due):'')+'</span></div>';}).join(''):'')+
     (C.length||O.length||T.length?'':fd?'<p class="empty">Không thấy chương trình nào khớp.</p>':'<p class="empty">Chưa theo dõi chương trình nào. Ở tab Ưu đãi, bấm Theo dõi hoặc chạm logo của chương trình.</p>')+(fd?'':'<button class="ubnew" data-act="ub-new">+ Tạo chương trình</button>')+(E.length?'<div class="ubh done">Đã hết hạn, chưa tham gia</div>'+E.map(j=>ubWatchRow(j)).join(''):'')+'</main>';}
+function ubPdfRow(it){const L=((ubData().pdfk||{})[it.id])||[],l=it.url&&/^https:\/\//.test(it.url)?'<a class="ubsrc" href="'+esc(it.url)+'" target="_blank" rel="noopener">Mở trang gốc ↗</a>':'';
+  if(!L.length&&!l)return'';return'<div class="ubpdfr">'+L.map(a=>'<button class="ubjn o" data-act="ub-pdfopen" data-k="'+esc(a.k)+'">Xem PDF: '+esc(a.n)+'</button>').join('')+l+'</div>';}
 function ubIcons(j){return'<span class="stk"><button class="ubpn'+(j.memo||(j.att||[]).length?' has':'')+'" data-act="ub-gsheet" data-id="'+esc(j.id)+'" aria-label="Ghi chú và đính kèm">'+UB_NOTE_SVG+'</button></span>';}
 function ubGRow(j,st){const card=ubCard(j),full=true,P=card?ubProg(j):null;let sub='',extra='';
   if(st==='doing'){if(card){const lim=+j.lim||1,one=(!j.per&&j.need?(j.cnt||0):(+j.cnt||0))<=1,got=!j.per&&j.need?(fmtK(P.sum)||'0đ')+'/'+fmtK(j.need):P.n+'/'+P.gN+' giao dịch';
@@ -3405,7 +3427,7 @@ function renderUbGear(){const D=ubD||{},S=D.banks||{};
       (fix?'<div class="fixl'+(er?' er':'')+'"><input id="ubL-'+b.id+'" value="'+esc(b.url)+'" inputmode="url" autocapitalize="off" aria-label="Link ưu đãi '+esc(b.n)+'"><button data-act="ub-savelink" data-b="'+b.id+'">Lưu link</button></div>'+(b.cus?'<button class="dl" data-act="ub-delbank" data-b="'+b.id+'">Xóa ngân hàng này</button>':''):'')+'</div>';}).join('')+
     '<div class="addb" id="ubUsesP"><b>Cách dùng thẻ</b><div class="uses">'+ubUses().map(x=>'<em>'+esc(x)+(UB_USES.includes(x)?'':'<button data-act="ub-usedel" data-v="'+esc(x)+'" aria-label="Xóa '+esc(x)+'">×</button>')+'</em>').join('')+'</div><input id="ubUn" maxlength="20" placeholder="Thêm cách dùng, ví dụ: Google Pay" aria-label="Cách dùng mới"><button class="jb" data-act="ub-useadd">Thêm</button></div>'+
     '<div class="addb"><b>Thêm ngân hàng</b><input id="ubNn" placeholder="Tên ngân hàng" maxlength="24" aria-label="Tên ngân hàng"><input id="ubNu" placeholder="Dán link trang ưu đãi" inputmode="url" autocapitalize="off" aria-label="Link trang ưu đãi"><button class="jb" data-act="ub-addbank">Đọc thử và lưu</button></div>'+
-    '<div class="addb" id="ubAddP"><b>Thêm một chương trình</b><select id="ubPb" aria-label="Ngân hàng">'+ubBanks().map(b=>'<option value="'+b.id+'">'+esc(b.n)+'</option>').join('')+'</select><input id="ubPu" placeholder="Dán link chương trình hoặc PDF" inputmode="url" autocapitalize="off" aria-label="Link chương trình"><div class="two"><button class="jb o" data-act="ub-addfile">Chọn ảnh, PDF</button><button class="jb" data-act="ub-addlink">Đọc link</button></div></div>'+
+    ''+
     (ubData().hide.length?'<p class="ubn">Đã bỏ qua '+ubData().hide.length+' chương trình. <button data-act="ub-unhide">Đưa về danh sách</button></p>':'')+
     '<p class="ubn">'+(D.timer?'Máy chủ tự quét, cả khi không mở app: đọc hết hàng chờ rồi quét lại sau 3 ngày.':'App tự quét khi Kevin mở app: đọc hết hàng chờ rồi quét lại sau 3 ngày.')+' Gemini đọc trước, hết lượt thì đến Groq. AI chỉ nhận nội dung khuyến mãi, không nhận thẻ hay chi tiêu của Kevin. Riêng ảnh, file Kevin bấm cho AI đọc trong bảng Tham gia thì được gửi tới Gemini.</p></main>';}
 function renderUb(){if(!UB_ON)return ubSub('Ưu đãi bank')+'<main class="ub"><p class="empty">Tính năng này chạy ở bản web nối Google Sheets.</p></main>';
@@ -3453,24 +3475,49 @@ let ubTierOf='';
 function ubFile(accept,cb){const i=document.createElement('input');i.type='file';i.accept=accept;i.hidden=true;document.body.appendChild(i);i.onchange=()=>{const f=i.files[0];i.remove();if(f)cb(f);};i.click();}
 async function ubShrink(f,box,max,q){const bmp=await createImageBitmap(f),cv=document.createElement('canvas'),k=box?Math.min(box/bmp.width,box/bmp.height):Math.min(1,max/Math.max(bmp.width,bmp.height)),w=Math.round(bmp.width*k),h=Math.round(bmp.height*k);cv.width=box||w;cv.height=box||h;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.drawImage(bmp,box?(box-w)/2:0,box?(box-h)/2:0,w,h);return cv.toDataURL('image/jpeg',q);}
 function ubLinkDlg(){
- let d=$('ubLD');if(d){d.style.display='flex';return;}
- d=document.createElement('div');d.id='ubLD';
+ const old=$('ubLD');if(old)old.remove();
+ const d=document.createElement('div');d.id='ubLD';
  d.style.cssText='position:fixed;inset:0;background:rgba(0,40,35,.55);z-index:999;display:flex;align-items:flex-end';
- d.innerHTML='<div style="width:100%;background:#fff;border-radius:26px 26px 0 0;padding:18px 20px 26px;font-family:Inter,sans-serif;color:#0f1d1b;max-height:90vh;overflow:auto"><div style="text-align:center;font-weight:700;font-size:18px;margin-bottom:12px">Thêm chương trình từ link</div><label style="font-size:12.5px;color:#5d706d">Dán link (mỗi dòng 1 link)</label><textarea id="ubPu" rows="4" inputmode="url" autocapitalize="off" placeholder="https://... hoặc nội dung chép từ trang" style="width:100%;border:1.5px solid #00897B;border-radius:12px;padding:10px 12px;font:14px Inter;margin-top:4px;outline:none"></textarea><div style="display:flex;justify-content:space-between;margin:8px 2px 12px;font-size:13px;font-weight:700;color:#00796B"><span id="ubPaste" style="cursor:pointer">Dán từ bộ nhớ</span><span id="ubFileBtn" style="cursor:pointer">Chọn ảnh, PDF</span></div><label style="font-size:12.5px;color:#5d706d">Ngân hàng</label><select id="ubPb" style="width:100%;border:1px solid #cfdcda;border-radius:12px;padding:11px 12px;font:14px Inter;margin-top:4px;background:#fff">'+ubBanks().map(b=>'<option value="'+b.id+'">'+esc(b.n)+'</option>').join('')+'</select><div style="font-size:12px;color:#5d706d;margin:8px 2px 14px">AI đọc trang và PDF thể lệ, rồi tạo chương trình trong danh sách.</div><div style="display:flex;justify-content:flex-end;gap:12px"><span id="ubLC" style="padding:11px 24px;border-radius:24px;border:1px solid #e3e9e8;font-weight:700;cursor:pointer">Hủy</span><span id="ubLGo" style="padding:11px 24px;border-radius:24px;background:#00897B;color:#fff;font-weight:700;cursor:pointer">Đọc link</span></div></div>';
+ d.innerHTML='<div class="ubsh"><div class="ubsh-t">Thêm chương trình</div>'
+  +'<label for="ubPb">Ngân hàng</label><select id="ubPb">'+ubBanks().map(b=>'<option value="'+b.id+'">'+esc(b.n)+'</option>').join('')+'</select>'
+  +'<label for="ubPu">Link trang ưu đãi</label><div class="ubsh-l"><textarea id="ubPu" rows="2" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="https://…"></textarea><button id="ubPaste" type="button">'+ubSvgPaste+'<span>Dán</span></button></div>'
+  +'<button id="ubFileBtn" type="button" class="ubsh-up">'+ubSvgUp+'<b>Tải ảnh hoặc PDF</b><small>Chọn được nhiều file, tối đa 3</small></button>'
+  +'<div id="ubStgBox">'+ubStgRows()+'</div>'
+  +'<div class="ubsh-a"><button id="ubLC" type="button">Hủy</button><button id="ubLGo" type="button">Đọc tài liệu</button></div></div>';
  document.body.appendChild(d);
- const hide=()=>{d.style.display='none';};
+ const hide=()=>{d.style.display='none';},refresh=()=>{$('ubStgBox').innerHTML=ubStgRows();};
  d.onclick=e=>{if(e.target===d)hide();};
  $('ubLC').onclick=hide;
- $('ubPaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();$('ubPu').value=($('ubPu').value?$('ubPu').value+'\n':'')+t.trim();}catch(e){toast('Không đọc được bộ nhớ, hãy giữ ô và dán');}};
- $('ubFileBtn').onclick=()=>{hide();ubFile('image/*,application/pdf',async f=>{try{let s,m;if(f.type==='application/pdf'){if(f.size>8e6){toast('PDF quá 8MB');return;}m=f.type;s=await new Promise((r,j)=>{const x=new FileReader();x.onload=()=>r(x.result);x.onerror=j;x.readAsDataURL(f);});}else{m='image/jpeg';s=await ubShrink(f,0,2200,.85);}await ubAddItem('',s.split(',')[1],m);}catch(e){toast('Không đọc được file này');}});};
+ $('ubStgBox').onclick=e=>{const x=e.target.closest('[data-del]');if(x){ubStg.splice(+x.dataset.del,1);refresh();}};
+ $('ubPaste').onclick=async()=>{try{const t=(await navigator.clipboard.readText()).trim();if(!t){toast('Bộ nhớ đang trống');return;}const v=$('ubPu').value.trim();$('ubPu').value=/^https:\/\/\S+$/.test(t)||!v?t:v+'\n'+t;}catch(e){toast('Không đọc được bộ nhớ, hãy giữ ô và dán');}};
+ $('ubFileBtn').onclick=()=>{ubFiles('image/*,application/pdf',async list=>{for(const f of list){
+   if(ubStg.length>=3){toast('Tối đa 3 ảnh hoặc PDF');break;}
+   try{let x;
+    if(f.type==='application/pdf'){if(f.size>8e6){toast('PDF quá 8MB: '+f.name);continue;}x={mime:'application/pdf',b64:(await ubDataUrl(f)).split(',')[1],blob:f};}
+    else x={mime:'image/jpeg',b64:(await ubShrink(f,0,2200,.85)).split(',')[1]};
+    if(ubStg.reduce((n,y)=>n+y.b64.length,x.b64.length)>16e6){toast('Tổng các file quá 12MB, bớt file rồi đọc');break;}
+    ubStg.push(Object.assign({n:f.name||'File'},x));refresh();
+   }catch(e){toast('Không đọc được file này');}}});};
  $('ubLGo').onclick=async()=>{const raw=$('ubPu').value.trim(),tk=raw.split(/\s+/).filter(Boolean),lk=tk.filter(u=>/^https:\/\/\S+\.\S+/.test(u));
-  /* dán nội dung trang (trang ngân hàng không cho máy đọc): link đi kèm, nếu có, là link gốc */
-  if(tk.length>lk.length&&raw.length>=120){const first=(raw.match(/^https:\/\/\S+/)||[''])[0];hide();const er=await ubAddItem(first,'','',raw.slice(first.length));if(er)d.style.display='flex';else d.remove();return;}
-  const urls=raw.split(/\s+/).map(x=>x.trim()).filter(Boolean);if(!urls.length){toast('Dán ít nhất 1 link');return;}if(urls.some(u=>!/^https:\/\/\S+\.\S+/.test(u))){toast('Link phải bắt đầu bằng https://');return;}hide();const bad=[];for(const u of urls){const er=await ubAddItem(u);if(/chặn quét/.test(er||''))bad.push(u);}
-  if(bad.length){$('ubPu').value=bad[0]+'\n';d.style.display='flex';toast('Ngân hàng này không cho máy đọc link. Mở link bằng Safari, chép cả trang rồi dán xuống dưới link');}else d.remove();};
+  let url='',text='';
+  /* dán cả nội dung trang (trang ngân hàng không cho máy đọc): link đầu, nếu có, là link gốc */
+  if(tk.length>lk.length&&raw.length>=120){url=(raw.match(/^https:\/\/\S+/)||[''])[0];text=raw.slice(url.length);}
+  else if(lk.length>1){toast('Mỗi lần đọc 1 link. Xóa bớt link');return;}
+  else if(lk.length===1&&tk.length===1)url=lk[0];
+  else if(raw){toast('Link phải bắt đầu bằng https://');return;}
+  if(!url&&!text&&!ubStg.length){toast('Thêm link, ảnh hoặc PDF trước');return;}
+  hide();const err=await ubAddItems(url,ubStg.map(f=>({b64:f.b64,mime:f.mime})),ubStg.filter(f=>f.blob).map(f=>({blob:f.blob,n:f.n})),text);
+  if(err){d.style.display='flex';if(/chặn quét/.test(err))toast('Ngân hàng này không cho máy đọc link. Mở link bằng Safari, chép cả trang rồi dán xuống dưới link');return;}
+  ubStg=[];d.remove();};
 }
-async function ubAddItem(url,b64,mime,text){const b=ubV('ubPb');toast('AI đang đọc chương trình…');try{const r=await gs('ubAdd',b,url||'',b64||'',mime||'',text||'');ubD=ubD||{items:[]};ubD.items=(ubD.items||[]).filter(x=>x.id!==r.item.id).concat(r.item);if(!+ubBank(b).on){ubData().banks[b]=Object.assign({},ubData().banks[b],{on:1});touch('ub');}
-    try{localStorage.setItem(UB_LS,JSON.stringify(ubD));}catch(e){}ubS={k:'d',id:r.item.id};view='ub';render();window.scrollTo(0,0);toast(r.warn?'Lưu ý: '+r.warn:'Đã thêm chương trình');return'';}catch(e){const m=String((e&&e.message)||e);toast(m);return m||'Lỗi';}}
+const ubSvg=(p,n)=>'<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+const ubSvgPaste=ubSvg('<rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>',22),ubSvgUp=ubSvg('<path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',34);
+function ubFiles(accept,cb){const i=document.createElement('input');i.type='file';i.accept=accept;i.multiple=true;i.hidden=true;document.body.appendChild(i);i.onchange=()=>{const L=Array.from(i.files);i.remove();if(L.length)cb(L);};i.click();}
+function ubStgRows(){return ubStg.map((x,i)=>'<div class="ubsh-f"><em>'+(x.mime==='application/pdf'?'PDF':'Ảnh')+'</em><span>'+esc(x.n)+'</span><button type="button" data-del="'+i+'" aria-label="Bỏ file này">×</button></div>').join('');}
+let ubStg=[];
+async function ubAddItem(url,b64,mime,text){const files=b64?[{b64,mime}]:[];return ubAddItems(url,files,[],text);}
+async function ubAddItems(url,files,keep,text){files=files||[];keep=keep||[];const b=ubV('ubPb');toast('AI đang đọc chương trình…');try{const r=await gs('ubAdd',b,url||'',files.length?JSON.stringify(files.map(f=>({b64:f.b64,mime:f.mime}))):'','',text||'');ubD=ubD||{items:[]};ubD.items=(ubD.items||[]).filter(x=>x.id!==r.item.id).concat(r.item);if(!+ubBank(b).on){ubData().banks[b]=Object.assign({},ubData().banks[b],{on:1});touch('ub');}
+    try{localStorage.setItem(UB_LS,JSON.stringify(ubD));}catch(e){}if(keep.length){const u2=ubData(),K=u2.pdfk=u2.pdfk||{};K[r.item.id]=await Promise.all(keep.map(async f=>{const k='ubd'+uid();await vcPutImg(k,f.blob);return{k,n:f.n};}));touch('ub');}ubS={k:'d',id:r.item.id};view='ub';render();window.scrollTo(0,0);toast(r.warn?'Lưu ý: '+r.warn:'Đã thêm chương trình');return'';}catch(e){const m=String((e&&e.message)||e);toast(m);return m||'Lỗi';}}
 async function ubClick(a,b){const id=b.getAttribute('data-id'),bk=b.getAttribute('data-b'),u=ubData(),top=()=>{render();window.scrollTo(0,0);},J=u.joins.find(x=>x.id===id);
   switch(a){
   case'ub-back':{const y=ubS&&ubS.k==='d'?ubY:0;ubS=null;ubOpen=null;render();window.scrollTo(0,y);break;}
@@ -3488,12 +3535,12 @@ async function ubClick(a,b){const id=b.getAttribute('data-id'),bk=b.getAttribute
   case'ub-gotrack':ubT=ubData().joins.some(j=>(j.id===id||j.src===id)&&ubIsG(j))?'g':'t';ubS=null;ubOpen=null;top();break;
   case'ub-linkdlg':{ubLinkDlg();break;}
   case'ub-gear':ubS={k:'g'};ubOpen=null;top();break;
-  case'ub-addp':ubS={k:'g'};top();$('ubAddP').scrollIntoView({block:'center'});break;
   case'ub-cat':ubC=b.getAttribute('data-c');render();break;
   case'ub-grp':ubBk[bk]=!ubBk[bk];render();break;
   case'ub-scan':ubPump(true);break;
   case'ub-item':if(document.querySelector('.ubfg.open,.tkfg.open')){document.querySelectorAll('.ubfg.open,.tkfg.open').forEach(e=>e.classList.remove('open'));break;}if(!ubS)ubY=window.scrollY;ubS={k:'d',id};if(ubD&&ubD.items.some(x=>x.id===id)&&!u.seen.includes(id)){u.seen=u.seen.concat(id).slice(-500);touch('ub');}top();break;
   case'ub-more':await ubWatchAdd(id);break;
+  case'ub-pdfopen':{const k=b.getAttribute('data-k'),bl=VCI.blob[k];if(bl){window.open(URL.createObjectURL(bl),'_blank');break;}vcIdbOp('readonly',s=>s.get(k)).then(x=>{if(x){VCI.blob[k]=x;window.open(URL.createObjectURL(x),'_blank');}else toast('File này chỉ lưu trên máy đã chèn');}).catch(()=>toast('Không mở được file'));break;}
   case'ub-star':{if(u.star.includes(id)){u.star=u.star.filter(x=>x!==id);touch('ub');const y=window.scrollY;render();window.scrollTo(0,y);break;}await ubWatchAdd(id);break;}
   case'ub-hide':{ubOpen=null;const y=ubS?ubY:window.scrollY;if(!u.hide.includes(id))u.hide.push(id);u.hide=u.hide.slice(-500);touch('ub');ubS=null;render();window.scrollTo(0,y);
     toast('Đã bỏ qua. Chạm vào đây để hoàn tác.');ubUndo=id;const te=$('toast');te.classList.add('undo');clearTimeout(toast.t);toast.t=setTimeout(()=>{te.classList.remove('show','undo');ubUndo=null;},5000);break;}
@@ -3551,8 +3598,6 @@ async function ubClick(a,b){const id=b.getAttribute('data-id'),bk=b.getAttribute
   case'ub-addbank':{const n=ubV('ubNn'),v=ubV('ubNu');if(!n||!/^https:\/\/\S+\.\S+/.test(v)){toast(n?'Link phải bắt đầu bằng https://':'Nhập tên ngân hàng');break;}b.disabled=true;b.textContent='Đang đọc…';let er='',c=0;try{c=(await gs('ubTest','',v)).n;}catch(e){er=String((e&&e.message)||e);}
     if(er&&!await ask('Chưa đọc được trang này','<p>'+esc(er)+'.</p><p>Vẫn lưu ngân hàng để Kevin thêm chương trình bằng ảnh hoặc PDF?</p>','Vẫn lưu')){render();break;}
     const nid='x'+uid().slice(0,6);u.banks[nid]={n:n.slice(0,24),url:v,on:1};touch('ub');render();toast(er?'Đã lưu '+n:'Đã lưu '+n+', thấy '+c+' chương trình');break;}
-  case'ub-addlink':{const v=ubV('ubPu');if(!/^https:\/\/\S+\.\S+/.test(v)){toast('Link phải bắt đầu bằng https://');break;}b.disabled=true;await ubAddItem(v);if(b.isConnected)b.disabled=false;break;}
-  case'ub-addfile':{const v=ubV('ubPu');ubFile('image/*,application/pdf',async f=>{try{let s,m;if(f.type==='application/pdf'){if(f.size>8e6){toast('PDF quá 8MB');return;}m=f.type;s=await new Promise((r,j)=>{const x=new FileReader();x.onload=()=>r(x.result);x.onerror=j;x.readAsDataURL(f);});}else{m='image/jpeg';s=await ubShrink(f,0,2200,.85);}await ubAddItem(/^https:\/\//.test(v)?v:'',s.split(',')[1],m);}catch(e){toast('Không đọc được file này');}});break;}
   }}
 app.addEventListener('change',e=>{const k=e.target.getAttribute&&e.target.getAttribute('data-ubon');if(!k)return;const u=ubData();u.banks[k]=Object.assign({},u.banks[k],{on:e.target.checked?1:0});touch('ub');render();});
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ubQ'){e.preventDefault();const b=app.querySelector('[data-act="ub-ask"]');if(b&&!b.disabled)b.click();}});
@@ -4571,7 +4616,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798777954';
+const APP_BUILD='1798778671';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
