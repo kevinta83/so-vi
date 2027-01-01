@@ -1,4 +1,4 @@
-/*LOGIC {"v": "2027-01-01 22:51", "n": "Cập nhật máy chủ"} */
+/*LOGIC {"v": "2027-01-01 22:56", "n": "Cập nhật máy chủ"} */
 /**
  * Phân bổ tiền đầu tháng — bản chạy trên Google Apps Script
  * Số liệu lưu trong chính file Google Sheets này:
@@ -945,7 +945,9 @@ function ubClean_(raw, x, src) {
   let j; try { j = JSON.parse(String(raw).replace(/^\s*```(?:json)?/i, '').replace(/```\s*$/, '').trim()); } catch (e) { return null; }
   if (Array.isArray(j)) j = j[0]; if (!j || typeof j !== 'object') return null;
   const S = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').replace(/[0-9]{10,}/g, '').trim().slice(0, n), A = (v, k, n) => (Array.isArray(v) ? v : []).map(z => S(z, n)).filter(Boolean).slice(0, k), N = v => Math.max(0, Math.round(+v || 0));
-  const o = { t: S(j.title, 60) || S(x.t, 60), kind: /^(the|tk|khac)$/.test(j.kind) ? j.kind : 'khac', cat: /^(an|st|onl|ms|dl|xe|gt|khac)$/.test(j.cat) ? j.cat : 'khac', cards: A(j.cards, 12, 50), xcards: A(j.xcards, 8, 50), net: /^(mastercard|visa|jcb|amex)$/.test(j.net) ? j.net : '',
+  /* chương trình không nhắc thẻ tín dụng hay thẻ nào (ví dụ giảm giá Grab) thì không xếp vào nhóm thẻ */
+  const noCard = !(Array.isArray(j.cards) && j.cards.length) && !(Array.isArray(j.tiers) && j.tiers.some(t => t && t.card)) && !/th[eẻ]|visa|master|jcb|amex|napas/i.test(String(x.t || '') + ' ' + String(j.sum || '') + ' ' + String(x.addr || ''));
+  const o = { t: S(j.title, 60) || S(x.t, 60), kind: /^(the|tk|khac)$/.test(j.kind) && !(j.kind === 'the' && noCard) ? j.kind : (j.kind === 'tk' ? 'tk' : 'khac'), cat: /^(an|st|onl|ms|dl|xe|gt|khac)$/.test(j.cat) ? j.cat : 'khac', cards: A(j.cards, 12, 50), xcards: A(j.xcards, 8, 50), net: /^(mastercard|visa|jcb|amex)$/.test(j.net) ? j.net : '',
     from: ubIso_(j.from) || x.from || '', to: ubIso_(j.to) || x.end || '',
     sum: S(j.sum, 120), steps: A(j.steps, 5, 220), excl: A(j.excl, 5, 160), notes: A(j.notes, 5, 200), xt: A(j.xt, 8, 12), kw: A(j.kw, 5, 40), invite: j.invite === true ? 1 : 0, dorm: j.dorm === true ? 1 : 0, fit: x.who ? (/^(yes|no)$/.test(j.fit) ? j.fit : 'unsure') : undefined, fitw: x.who && j.fit === 'no' ? S(j.fitWhy, 160) : undefined, fk: x.who ? x.fk : undefined, reg: j.reg === true ? 1 : 0, url: x.url || '', v: UB_V_ };
   const I = (v, a, b) => (Array.isArray(v) ? v : []).map(Number).filter((z, i, L) => z >= a && z <= b && z % 1 === 0 && L.indexOf(z) === i).slice(0, 31);
