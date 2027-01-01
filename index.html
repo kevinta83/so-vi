@@ -1407,6 +1407,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .ubfs.ubz .tri .ubf input,.ubfs.ubz .tri .ubf select,.ubfs.ubz .tri .ubseg{box-sizing:border-box;height:44px;min-height:44px;margin:0;width:100%;min-width:0}
 .ubfs.ubz .tri .ubseg label,.ubfs.ubz .tri .ubseg label>span{height:100%;display:flex;align-items:center;justify-content:center;white-space:nowrap}
 .ubfs.ubz .tri .ubseg label{flex:1}.ubfs.ubz .tri .ubseg label>span{width:100%}
+.ubuadd{display:flex;gap:8px;align-items:center;padding:8px 10px 6px;border-top:1px solid #e3e9e8}.ubuadd input{flex:1;min-width:0;min-height:38px;padding:6px 10px;font:inherit;font-size:16px;border:1px solid #c9d4d2;border-radius:10px}.ubuab{flex:none;min-height:38px;padding:0 14px;border:0;border-radius:10px;background:var(--teal,#00897B);color:#fff;font:inherit;font-weight:600}
 </style>
 </head>
 <body>
@@ -3259,8 +3260,16 @@ function ubShortTitle(it,T,wid){const get=T.max?ubMo(T.max):String(T.get||it.rw|
 function ubDd(id,label,sum,body){return'<div class="ubf"><span>'+label+'</span><details class="ubdd" id="'+id+'"><summary><i>'+sum+'</i></summary><div class="ubdp">'+body+'<button type="button" class="ok">Xong</button></div></details></div>';}
 function ubCardSum(ids){const L=ids.map(id=>spWallet(id)).filter(Boolean);return L.length?cardThumb(L[0])+'<span>'+esc(L.length>1?L.map(w=>shortW(w.name)).join(', '):L[0].name)+'</span>':'<span>Chọn thẻ</span>';}
 function ubCardPick(list,sel){return ubDd('ubfWd','Thẻ dùng',ubCardSum(sel.filter(Boolean)),'<em class="ubckh">Chọn nhiều thẻ: mỗi thẻ một mục.</em><div class="ubck" id="ubfW">'+list.map(w=>'<label><input type="checkbox" value="'+esc(w.id)+'"'+(sel.includes(w.id)?' checked':'')+'>'+cardThumb(w)+'<span>'+esc(w.name)+'</span></label>').join('')+'</div>');}
-function ubUsePick(sel){const L=ubUses().concat(sel.filter(x=>!ubUses().includes(x)));return ubDd('ubfUd','Cách dùng','<span>'+esc(sel.join(', ')||'Chưa chọn')+'</span>','<div class="ubck" id="ubfU">'+L.map(u=>'<label><input type="checkbox" value="'+esc(u)+'"'+(sel.includes(u)?' checked':'')+'><span>'+esc(u)+'</span></label>').join('')+'</div>');}
+function ubUsePick(sel){const L=ubUses().concat(sel.filter(x=>!ubUses().includes(x)));return ubDd('ubfUd','Cách dùng','<span>'+esc(sel.join(', ')||'Chưa chọn')+'</span>','<div class="ubck" id="ubfU">'+L.map(u=>'<label><input type="checkbox" value="'+esc(u)+'"'+(sel.includes(u)?' checked':'')+'><span>'+esc(u)+'</span></label>').join('')+'<div class="ubuadd"><input id="ubfUn" maxlength="20" placeholder="Thêm cách dùng mới" aria-label="Cách dùng mới"><button type="button" class="ubuab">Thêm</button></div></div>');}
 const ubUseRead=()=>$('ubfU')?{use:[...document.querySelectorAll('#ubfU input:checked')].map(i=>i.value)}:{};
+/* Kevin 01/01: thêm cách dùng mới ngay trong form, không giới hạn 3 cách sẵn có */
+function ubAddUse(inp){const v=(inp.value||'').trim().slice(0,20),box=inp.closest('#ubfU');if(!v||!box)return;
+  let cb=[...box.querySelectorAll('input')].find(i=>noAcc(i.value)===noAcc(v));
+  if(!cb){if(!ubUses().some(x=>noAcc(x)===noAcc(v))){const u=ubData();u.uses=(u.uses||[]).concat(v).slice(-12);touch('ub');}
+    const l=document.createElement('label');l.innerHTML='<input type="checkbox" value="'+esc(v)+'"><span>'+esc(v)+'</span>';box.insertBefore(l,inp.closest('.ubuadd'));cb=l.querySelector('input');}
+  cb.checked=true;inp.value='';const dd=box.closest('.ubdd');if(dd){const i=dd.querySelector('summary i');if(i)i.innerHTML='<span>'+esc([...box.querySelectorAll('input:checked')].map(x=>x.value).join(', ')||'Chưa chọn')+'</span>';}}
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('.ubuab');if(b){e.preventDefault();ubAddUse(b.parentNode.querySelector('input'));}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='ubfUn'){e.preventDefault();e.stopPropagation();ubAddUse(e.target);}},true);
 document.addEventListener('change',e=>{const b=e.target&&e.target.closest&&e.target.closest('.ubdd');if(!b)return;const v=[...b.querySelectorAll('input:checked')].map(i=>i.value);b.querySelector('summary i').innerHTML=b.id==='ubfWd'?ubCardSum(v):'<span>'+esc(v.join(', ')||'Chưa chọn')+'</span>';});
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target;if(!t)return;const ok=t.closest('.ubdd .ok');if(ok){e.preventDefault();ok.closest('details').open=false;return;}const sm=t.closest('.ubdd summary');if(sm)document.querySelectorAll('.ubdd[open]').forEach(d=>{if(d!==sm.parentNode)d.open=false;});});
 function ubPicked(first){const L=[...document.querySelectorAll('#ubfW input:checked')].map(i=>i.value);if(first&&L.includes(first))return[first].concat(L.filter(x=>x!==first));return L.length?L:(first?[first]:[]);}
@@ -4535,7 +4544,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798740540';
+const APP_BUILD='1798775401';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
