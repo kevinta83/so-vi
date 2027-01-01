@@ -2534,7 +2534,9 @@ function renderVc(){if(!vcGroups().find(g=>g.id===vcF))vcF='all';
   else{const G=[];const get=(k,lb,c)=>{let x=G.find(y=>y.k===k);if(!x){x={k,lb,c,A:[]};G.push(x);}return x;};
     open.forEach(v=>{const n=vcDays(v);if(n===null)get('zz','Không có hạn','').A.push(v);else if(n<=7)get('a1','7 ngày tới','r').A.push(v);else{const d=dOf(v.exp);get('m'+v.exp.slice(0,7),'Tháng '+(d.getMonth()+1)+'/'+d.getFullYear(),'').A.push(v);}});
     G.sort((a,b)=>a.k==='zz'?1:b.k==='zz'?-1:a.k<b.k?-1:1).forEach(g=>{h+=blk('<div class="mh4'+(g.c?' '+g.c:'')+'"><span>'+g.lb+'</span></div>',g.A);});}
-  if(used.length){const sh=used.slice(0,vcShowUsed?80:5);h+=blk('<div class="mh4"><span>Đã dùng</span></div>',sh)+(used.length>5?'<button class="fch more" data-act="vc-showused">'+(vcShowUsed?'Thu gọn':'Xem thêm '+(used.length-5)+' mã')+'</button>':'');}
+  if(used.length){const eye='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'+(vcShowUsed?'<path d="M3 3l18 18"/>':'')+'</svg>';
+    const hd='<div class="mh4" style="align-items:center;margin:8px 0 4px;padding:4px 6px"><span>Đã dùng · '+used.length+'</span><button class="vcused-tog" data-act="vc-showused" aria-expanded="'+(vcShowUsed?'true':'false')+'" aria-label="'+(vcShowUsed?'Ẩn danh sách đã dùng':'Hiển thị danh sách đã dùng')+'" style="border:0;background:none;color:var(--ink3);padding:4px;cursor:pointer;line-height:0">'+eye+'</button></div>';
+    if(!vcShowUsed){h+=hd;}else{const sh=used.slice(0,80);h+=blk(hd,sh)+(used.length>5?'<button class="fch more" data-act="vc-showused">Thu gọn</button>':'');}}
   h+='<div class="tdaddbar"><button class="plus2" data-act="vc-new" aria-label="Thêm voucher chi tiết">'+IC.plus+'</button><input id="vcNew" placeholder="Thêm voucher, mã giảm giá" aria-label="Thêm voucher" autocomplete="off" enterkeyhint="next"><button class="go" data-act="vc-add" id="vcGo" hidden>Thêm</button></div>';
   return h+'</main>';}
 function vcFind(id){return data.vc.find(v=>v.id===id)||null;}
@@ -4853,7 +4855,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798827546';
+const APP_BUILD='1798827808';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
