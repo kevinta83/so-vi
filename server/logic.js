@@ -1,4 +1,4 @@
-/*LOGIC {"v": "2027-01-01 22:28", "n": "Cập nhật máy chủ"} */
+/*LOGIC {"v": "2027-01-01 22:51", "n": "Cập nhật máy chủ"} */
 /**
  * Phân bổ tiền đầu tháng — bản chạy trên Google Apps Script
  * Số liệu lưu trong chính file Google Sheets này:
@@ -520,7 +520,7 @@ const UB_DEF_ = {
   bidv: { n: 'BIDV', on: 1, url: 'https://bidv.com.vn/vn/ca-nhan/uu-dai' },
   msb: { n: 'MSB', on: 1, url: 'https://www.msb.com.vn/ve-chung-toi/tin-tuc-va-su-kien/uu-dai/' },
   stb: { n: 'Sacombank', on: 1, url: 'https://www.sacombank.com.vn/trang-chu/khuyen-mai/khcn/chuong-trinh-uu-dai.html' },
-  uob: { n: 'UOB', on: 0, url: 'https://www.uob.com.vn/personal/promotions/index.page' },
+  uob: { n: 'UOB', on: 1, url: 'https://www.uob.com.vn/personal/promotions/index.page' },
   vna: { n: 'Vietnam Airlines', on: 1, url: 'https://www.vietnamairlines.com/vn/vi/monthly-offers' }
 };
 function ubToday_() { return Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd'); }
@@ -688,7 +688,53 @@ function ubListStb_(url) {
   });
   return out;
 }
-function ubLister_(k, url) { return ubIsStb_(url) ? ubListStb_(url) : ubIsVna_(url) ? ubListVna_(url) : k === 'vpb' && url === UB_DEF_.vpb.url ? ubListVpb_() : k === 'tcb' && ubIsTcbUu_(url) ? ubListTcb_() : ubListAny_(url, k); }
+/** UOB: phần lớn ưu đãi nằm trong các cửa sổ bật lên ngay trong trang, còn lại là thể lệ PDF. */
+function ubIsUob_(url) { return /^https:\/\/www\.uob\.com\.vn\/personal\/promotions\//.test(String(url || '')); }
+const UB_UOB_NO_ = /hotel|resort|khach san|hyatt|accor|ascott|centara|six senses|\bspa\b|golf|agoda|qatar|onboard|cruise/;
+function ubUobGet_(url) {
+  const f = ubFetch_(url); if (f.code !== 200) throw new Error('Trang ưu đãi UOB báo lỗi ' + f.code);
+  return f.r.getContentText();
+}
+function ubUobModals_(h) {
+  const re = /<div\b[^>]*class="modal modal-lightbox fade"[^>]*>/g, at = []; let m;
+  while ((m = re.exec(h))) at.push({ i: m.index, id: (m[0].match(/\sid="([^"]+)"/) || [])[1] });
+  return at.map((a, k) => {
+    let b = h.slice(a.i, k + 1 < at.length ? at[k + 1].i : a.i + 30000); const end = b.indexOf('modal-footer'); const body = end > 0 ? b.slice(0, end) : b;
+    return { id: a.id, t: ubTidy_(ubText_((b.match(/modal-title[^>]*>([\s\S]*?)<\/h\d>/) || ['', ''])[1])).replace(/\n/g, ' '), html: body };
+  }).filter(x => x.id && x.t);
+}
+function ubUobAbs_(u) { return u.charAt(0) === '/' ? 'https://www.uob.com.vn' + u : u; }
+function ubUobPdfs_(h) {
+  const out = [], re = /href="([^"]+\.pdf)"/gi; let m;
+  while ((m = re.exec(h))) { const u = ubUobAbs_(ubEnt_(m[1])); if (/promotion/i.test(u) && /terms|t-?n-?c|the-le|dieu-khoan/i.test(u) && !/privacy/i.test(u) && out.indexOf(u) < 0) out.push(u); }
+  return out;
+}
+function ubListUob_(url) {
+  const base = 'https://www.uob.com.vn/personal/promotions/', today = ubToday_(), out = [], seen = {}, pages = [base + 'cards/for-all-you-love.page'], inModal = {};
+  let idx = ubUobGet_(url); try { idx += ubUobGet_(pages[0]); } catch (e) { } let m; const re = /href="(?:https:\/\/www\.uob\.com\.vn)?\/personal\/promotions\/(cards\/[a-z0-9-]+\.page)/g; // trang con có khi chỉ được dẫn từ trang ưu đãi thẻ
+  while ((m = re.exec(idx))) { const u = base + m[1]; if (pages.indexOf(u) < 0 && !/michelin|experiences/.test(u)) pages.push(u); } // michelin chỉ là khách sạn nước ngoài, experiences trùng trang for-all
+  const pdfs = [];
+  pages.slice(0, 8).forEach(pg => {
+    let h; try { h = ubUobGet_(pg); } catch (e) { if (pg === pages[0]) throw e; return; }
+    ubUobModals_(h).forEach(x => {
+      ubUobPdfs_(x.html).forEach(u => inModal[u] = 1);
+      const u = pg + '#' + x.id; if (seen[x.id]) return; seen[x.id] = 1;
+      const d = (ubText_(x.html).match(/\d{1,2}\/\d{1,2}\/20\d\d/g) || []).map(z => { const a = z.split('/'); return a[2] + '-' + ('0' + a[1]).slice(-2) + '-' + ('0' + a[0]).slice(-2); }).sort();
+      if (d.length && d[d.length - 1] < today) return;
+      if (UB_UOB_NO_.test(ubNA_(x.t + ' ' + x.id.replace(/-/g, ' '))) || ubSkip_('uob', x.t, u)) return;
+      out.push({ url: u, t: x.t.slice(0, 200), from: '', end: '', addr: '' });
+    });
+    ubUobPdfs_(h).forEach(u => { if (pdfs.indexOf(u) < 0) pdfs.push(u); });
+  });
+  pdfs.forEach(u => {
+    const name = u.split('/').pop().replace(/\.pdf$/i, '').replace(/^uobv-terms-and-conditions-/, '').replace(/-/g, ' '), y = name.match(/20\d\d/g);
+    if (inModal[u] || (y && y.every(z => +z < +today.slice(0, 4) - 1)) || UB_UOB_NO_.test(ubNA_(name)) || ubSkip_('uob', name, u)) return;
+    out.push({ url: u, t: 'UOB ' + name, from: '', end: '', addr: '' });
+  });
+  if (!out.length) throw new Error('Mở được trang nhưng không thấy danh sách chương trình');
+  return out;
+}
+function ubLister_(k, url) { return ubIsUob_(url) ? ubListUob_(url) : ubIsStb_(url) ? ubListStb_(url) : ubIsVna_(url) ? ubListVna_(url) : k === 'vpb' && url === UB_DEF_.vpb.url ? ubListVpb_() : k === 'tcb' && ubIsTcbUu_(url) ? ubListTcb_() : ubListAny_(url, k); }
 /** Trang bất kỳ (ngân hàng khác hoặc link chủ app dán): lấy các link con giống bài ưu đãi. */
 function ubListAny_(url, b, loose) {
   if (!/^https:\/\/[^\s"'<>]{4,500}$/.test(String(url || ''))) throw new Error('Link phải bắt đầu bằng https://');
@@ -712,7 +758,7 @@ function ubListAny_(url, b, loose) {
 }
 
 /** Bước 1, không dùng AI: cập nhật danh sách của các ngân hàng đang bật. */
-const UB_LV_ = 2; // tăng số này khi cách quét đổi, để app quét lại ngay chứ không đợi lịch
+const UB_LV_ = 3; // tăng số này khi cách quét đổi, để app quét lại ngay chứ không đợi lịch
 function ubList_(only) {
   const bk = ubBanks_(), s = ubTab_(), rows = ubRows_(s), by = {}, seen = {}, st = {};
   rows.forEach(x => by[x.id] = x);
@@ -748,6 +794,10 @@ function ubPage_(url) {
     const x = ubVna_(url).find(z => z.url.split('#')[1] === String(url).split('#')[1]); if (!x) throw new Error('Chương trình không còn trên trang Vietnam Airlines');
     let more = { text: '', pdfs: [] }; if (x.cta && !ubIsVna_(x.cta) && x.text.length < 900) { try { more = ubPage_(x.cta); } catch (e) { } } // mô tả quá ngắn thì đọc thêm trang chi tiết
     return { text: (x.text + (more.text ? '\nTRANG CHI TIẾT:\n' + more.text : '')).slice(0, 24000), body: undefined, pdfs: x.pdfs.concat(more.pdfs).slice(0, 2) };
+  }
+  if (ubIsUob_(url) && url.indexOf('#') > 0) {
+    const id = url.split('#')[1], x = ubUobModals_(ubUobGet_(url.split('#')[0])).find(z => z.id === id); if (!x) throw new Error('Chương trình không còn trên trang UOB');
+    return { text: (x.t + '\n' + ubTidy_(ubText_(x.html))).slice(0, 24000), body: undefined, pdfs: ubUobPdfs_(x.html).slice(0, 2) };
   }
   let f; try { f = ubFetch_(url); } catch (e) { throw new Error('Không kết nối được tới trang này'); }
   if (f.code !== 200) throw new Error('Không mở được trang (lỗi ' + f.code + ')');
