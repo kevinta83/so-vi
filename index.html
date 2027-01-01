@@ -3127,7 +3127,7 @@ document.addEventListener('click',e=>{const mn=$('menu');if(mn&&!mn.contains(e.t
    data.ub = {banks:{id:{on,url,n}}, hide:[id], joins:[{id,b,t,url,rw,w,from,to,need,per,cnt,kw,xt,ex:[tx],add:[tx]}]}. Việc nhắc nằm trong data.todo.promo, có ubId. */
 const UB_ON=WEB&&!!API,UB_LS='sovi-ub',UB_DAY=864e5;
 const UB_BK={vpb:['VPBank','VPB','#00A650',1,'https://www.vpbank.com.vn/uu-dai'],tcb:['Techcombank','TCB','#E1251B',1,'https://techcombank.com/khach-hang-ca-nhan/uu-dai'],vib:['VIB','VIB','#0067B2',1,'https://www.vib.com.vn/vn/promotion'],bidv:['BIDV','BIDV','#006B68',1,'https://bidv.com.vn/vn/ca-nhan/uu-dai'],
-  msb:['MSB','MSB','#F26A21',1,'https://www.msb.com.vn/ve-chung-toi/tin-tuc-va-su-kien/uu-dai/'],stb:['Sacombank','STB','#0B5CAD',1,'https://www.sacombank.com.vn/trang-chu/khuyen-mai/khcn/chuong-trinh-uu-dai.html'],uob:['UOB','UOB','#0B3B8C',0,'https://www.uob.com.vn/personal/promotions/index.page'],
+  msb:['MSB','MSB','#F26A21',1,'https://www.msb.com.vn/ve-chung-toi/tin-tuc-va-su-kien/uu-dai/'],stb:['Sacombank','STB','#0B5CAD',1,'https://www.sacombank.com.vn/trang-chu/khuyen-mai/khcn/chuong-trinh-uu-dai.html'],uob:['UOB','UOB','#0B3B8C',1,'https://www.uob.com.vn/personal/promotions/index.page'],
   vna:['Vietnam Airlines','VNA','#006885',1,'https://www.vietnamairlines.com/vn/vi/monthly-offers']};
 /* ưu đãi của Vietnam Airlines dùng thẻ nhiều ngân hàng: tìm tên ngân hàng trong bài; không nhắc ngân hàng nào thì thẻ nào cũng được */
 const UB_BN=[['vpb',/\bvp ?bank\b/],['tcb',/techcombank/],['vib',/\bvib\b/],['bidv',/\bbidv\b/],['msb',/\bmsb\b/],['stb',/sacombank/],['uob',/\buob\b/],['',/vietcombank|\bvcb\b|vietinbank|agribank|lp ?bank|lien ?viet|hsbc|\bacb\b|\bshb\b|\bocb\b|tp ?bank|hd ?bank|\bmb ?bank\b|standard chartered|shinhan|woori|citi|eximbank|nam a bank|sea ?bank|\bvbi?bank\b|kienlong|bac a|pvcombank|home credit|fe credit/]];
@@ -4789,7 +4789,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798817842';
+const APP_BUILD='1798818672';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
