@@ -1417,6 +1417,8 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #ubfU .ubuadd .ubuab{flex:1 1 100%!important;width:100%!important;height:36px!important;min-height:36px!important}
 .ubrow .ubjn.ubw,.ubrow .ubjn.ubw.on{background:#00574B!important;color:#fff!important;border-color:#00574B!important}
 .ubman:not([data-k="the"]):not([data-k="bill"]) .tri{grid-template-columns:1fr!important}
+#ubfUd .ubdp{max-height:none;overflow:visible}
+#ubfUd .ubdp .ok{position:static}
 </style>
 </head>
 <body>
@@ -3278,6 +3280,8 @@ function ubAddUse(inp){const v=(inp.value||'').trim().slice(0,20),box=inp.closes
     const l=document.createElement('label');l.innerHTML='<input type="checkbox" value="'+esc(v)+'"><span>'+esc(v)+'</span>';box.insertBefore(l,inp.closest('.ubuadd'));cb=l.querySelector('input');}
   cb.checked=true;inp.value='';toast('Đã thêm cách dùng '+cb.value);const dd=box.closest('.ubdd');if(dd){const i=dd.querySelector('summary i');if(i)i.innerHTML='<span>'+esc([...box.querySelectorAll('input:checked')].map(x=>x.value).join(', ')||'Chưa chọn')+'</span>';}}
 /* iPhone: chạm nút làm bàn phím đóng, khung dịch đi nên mất cú bấm. Thêm ngay lúc nhấc tay, và cả khi rời ô (bấm Xong, Lưu) */
+document.addEventListener('touchend',e=>{const k=e.target&&e.target.closest&&e.target.closest('#ubfUd .ok'),n=k&&$('ubfUn');if(n&&n.value.trim()){e.preventDefault();ubAddUse(n);k.closest('details').open=false;}},{passive:false});
+document.addEventListener('touchend',e=>{const k=e.target&&e.target.closest&&e.target.closest('#dlgOk'),n=k&&$('ubfUn');if(n&&n.value.trim()){e.preventDefault();ubAddUse(n);k.click();}},{passive:false});
 document.addEventListener('touchend',e=>{const b=e.target&&e.target.closest&&e.target.closest('.ubuab');if(b){e.preventDefault();ubAddUse(b.parentNode.querySelector('input'));}},{passive:false});
 document.addEventListener('mousedown',e=>{if(e.target&&e.target.closest&&e.target.closest('.ubuab'))e.preventDefault();});
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='ubfUn')ubAddUse(e.target);});
@@ -4562,7 +4566,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798777008';
+const APP_BUILD='1798777213';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
