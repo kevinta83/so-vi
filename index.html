@@ -3419,7 +3419,7 @@ function ubUses(){return UB_USES.concat((ubData().uses||[]).filter(x=>!UB_USES.i
 function ubUse(j){if(j.use)return[].concat(j.use);const x=[j.t,j.sum,(j.steps||[]).join(' ')].join(' '),o=[];
   if(/apple\s?pay/i.test(x))o.push('ApplePay');if(/quẹt|chạm thẻ|máy pos|thẻ vật lý/i.test(x))o.push('Quẹt thẻ');if(/online|trực tuyến/i.test(x))o.push('Online');return o;}
 function ubDaysLeft(j){if(!j.to)return'không ghi hạn';if(j.to<todayISO())return'đã hết hạn';const d=daysLeft(j.to);return(d?'còn ':'')+'<b class="dl'+(d<=7?' red':'')+'">'+(d?d+' ngày':'hết hạn hôm nay')+'</b>';}
-function ubWatchRow(j,star){const card=ubCard(j),end=j.to&&j.to<todayISO();let sub=ubDaysLeft(j);
+function ubWatchRow(j,star){const card=ubCard(j),end=j.to&&j.to<todayISO();let sub=ubDaysLeft(j)+(card?'':ubUse(j).map(u=>' <em class="use">'+esc(u)+'</em>').join(''));
   if(card){const P=star?null:ubOwn(j),T=ubTiers(j)[0]||{},lim=+j.lim||+T.times||1,limp=j.limp||'m',used=star?0:ubUsedN(j),N=+(star?T.cnt:j.cnt)||0,A=P&&!j.per&&j.need&&P.sum?P.sum:0;
     sub='Đã dùng <b>'+Math.min(used,lim)+'/'+lim+'</b> lần '+(limp==='m'?'tháng':'cả đợt')+' · '+sub+ubUse(j).map(u=>' <em class="use">'+esc(u)+'</em>').join('')+(N>1?' <span class="nd">Đã chi tiêu '+Math.min(P?P.n:0,N)+'/'+N+'</span>':'')+(A?' <span class="nd">Đã tiêu '+fmtK(A)+'/'+fmtK(j.need)+'</span>':'')+(P&&j.kw&&!(j.add||[]).length&&ubProg(j).ok?' <b>Sổ có giao dịch khớp, bấm +</b>':'');}
   const noteB=ubMemoOf(j)?'<button class="ubnotei" data-act="ub-notes" data-id="'+esc(j.id)+'" aria-label="Xem ghi chú">'+UB_NOTE_SVG+'</button>':'';
@@ -4789,7 +4789,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798817580';
+const APP_BUILD='1798817842';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
