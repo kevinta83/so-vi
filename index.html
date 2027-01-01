@@ -3457,7 +3457,8 @@ function ubHd(k,t,n,extra){return'<div class="ubh fd"><span>'+t+(ubShut[k]?' ('+
 /* xem theo thương hiệu: ô logo, bấm vào thấy các chương trình của thương hiệu đó trong tab đang mở */
 let ubBr=null,ubBrS='H';
 const UB_VI={b:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>',l:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11.5M9 12h11.5M9 18h11.5"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>'};
-const ubIsB=()=>ubData().vw==='b';
+const ubVk=()=>ubT==='g'?'vwg':'vw';/* Kevin 01/01: Theo dõi và Tham gia có cách xem riêng */
+const ubIsB=()=>ubData()[ubVk()]==='b';
 const ubVwB=()=>'<button class="ubvw" data-act="ub-vw" aria-label="'+(ubIsB()?'Xem dạng danh sách':'Xem theo thương hiệu')+'">'+UB_VI[ubIsB()?'l':'b']+'</button>';
 function ubBrLogo(g){const u=data.imgs[g.i];if(okImg(u))return'<span class="ubbl im"><img src="'+esc(u)+'" alt=""></span>';if(g.bk&&okImg(data.imgs['ub'+g.bk]))return'<span class="ubbl im"><img src="'+esc(data.imgs['ub'+g.bk])+'" alt=""></span>';
   const w=g.n.split(/\s+/).filter(Boolean),H=['#00796B','#1565C0','#AD1457','#6A1B9A','#B45309','#2E7D32','#B3261E','#37474F'];let h=0;for(const c of g.k)h=(h*31+c.charCodeAt(0))>>>0;
@@ -3741,7 +3742,7 @@ async function ubClick(a,b){const id=b.getAttribute('data-id'),bk=b.getAttribute
   case'ub-back':{if(ubS&&/^g[bp]$/.test(ubS.k)&&!ubS.d){ubS={k:'g'};ubOpen=null;top();break;}const y=ubS&&ubS.k==='d'?ubY:0;ubS=null;ubOpen=null;render();window.scrollTo(0,y);break;}
   case'ub-whyno':ubFindWhy(ubFind(id)).then(z=>{if(!z)toast('Chưa tìm được lý do, thử lại sau.');});break;
   case'ub-lrnrm':{u.lrn=ubLrn().filter(x=>x.id!==id);touch('ub');ubDraw();toast('Đã xóa, app lọc lại như cũ');break;}
-  case'ub-vw':u.vw=ubIsB()?'l':'b';ubBr=null;touch('ub');render();break;
+  case'ub-vw':u[ubVk()]=ubIsB()?'l':'b';ubBr=null;touch('ub');render();break;
   case'ub-br':ubY=window.scrollY;ubBr=b.getAttribute('data-v');ubOpen=null;top();break;
   case'ub-brx':ubBr=null;ubOpen=null;render();window.scrollTo(0,ubY);break;
   case'ub-brlogo':{const ik=ubBrI(b.getAttribute('data-v'));if(data.imgs[ik]){const r=await ask('Logo thương hiệu','<p>Chọn ảnh mới, hoặc bỏ ảnh để dùng logo chữ.</p><label class="ubck"><input type="checkbox" id="ubRm"> Bỏ ảnh</label>','Tiếp');if(r==null)break;if($('ubRm').checked){delete data.imgs[ik];touch('img-'+ik);render();break;}}
@@ -4851,7 +4852,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798822746';
+const APP_BUILD='1798824557';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
