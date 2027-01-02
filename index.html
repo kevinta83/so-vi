@@ -3530,6 +3530,7 @@ function ubPdfRow(it){const L=((ubData().pdfk||{})[it.id])||[],l=it.url&&/^https
 /* Kevin 01/01: một Note dùng chung cho Theo dõi và Tham gia của cùng một ưu đãi */
 function ubNk(j){return String(ubSrc(j)).split('~')[0];}
 function ubMemoOf(j){if(j.memo)return j.memo;const k=ubNk(j);const s=ubData().joins.find(x=>x!==j&&ubNk(x)===k&&x.memo);return s?s.memo:'';}
+function ubMemoAi(memo,it){const parts=[];const sum=String(it.sum||'').trim();if(sum)parts.push(sum);const st=(it.steps||[]).map(x=>String(x||'').trim()).filter(Boolean);if(st.length)parts.push('Việc cần làm:\n'+st.map((x,i)=>(i+1)+'. '+x).join('\n'));const nt=(it.notes||[]).map(x=>String(x||'').trim()).filter(Boolean);if(nt.length)parts.push('Lưu ý:\n'+nt.map(x=>'• '+x).join('\n'));const ai=parts.join('\n\n'),m=String(memo||'').trim();if(!ai||m.includes(ai))return m;return m?m+'\n\n'+ai:ai;}
 function ubMemoSet(j,t){const k=ubNk(j);ubData().joins.forEach(x=>{if(x===j||ubNk(x)===k)x.memo=t;});}
 function ubIcons(j){return'<span class="stk"><button class="ubpn'+(ubMemoOf(j)||(j.att||[]).length?' has':'')+'" data-act="ub-notes" data-id="'+esc(j.id)+'" aria-label="Xem ghi chú">'+UB_NOTE_SVG+'</button></span>';}
 const ubJd=j=>({tk:'Gửi ',cctg:'Mua ',sodu:'Giữ từ '}[j.kind]||'Tham gia ')+ddmm(j.jd);
@@ -3716,7 +3717,7 @@ let ubWatching=0;
 /* Kevin 01/01: bấm Theo dõi / Theo dõi thêm thì mở cài đặt rồi mới thêm vào danh sách */
 async function ubWatchAdd(id){const it=ubFind(id);if(!it)return;const u=ubData(),dup=u.joins.some(x=>x.id===id),nid=dup?ubSrc(it)+'~'+uid():id;ubTierOf=id;const card=(it.kind||'the')==='the',kd=UB_TY[it.kind]?it.kind:'khac';ubWatching=1;let r;try{r=card?await ubJoinDlg(it):await ubManDlg({src:id,kind:kd,b:it.b,t:it.t,rw:it.rw||'',from:it.from||todayISO(),to:it.to||'',need:it.need||0,tiers:it.tiers});}finally{ubWatching=0;}if(!r)return;const ws=r.ws;delete r.ws;
   u.joins.push(Object.assign({id:nid,src:dup?ubSrc(it):undefined,b:it.b,kind:card?'the':kd,t:it.t,rw:it.rw||'',url:it.url||'',pdfs:it.pdfs||[],sum:it.sum||'',body:String(it.body||'').slice(0,5000),v:it.v,steps:it.steps||[],excl:it.excl||[],cards:it.cards||[],notes:it.notes||[],net:it.net||'',invite:it.invite||0,ai:it.ai||'',at:it.at||'',pdf:it.pdf,addr:it.addr||'',cat:it.cat||'',per:it.per?1:0,xt:it.xt||[],ex:[],add:[]},r));
-  ubMemoSet(u.joins[u.joins.length-1],r.memo||'');ubLearn(it);ubSpread(u.joins[u.joins.length-1],ws);if(!u.star.includes(id))u.star.push(id);u.star=u.star.slice(-200);touch('ub');if(r.to&&r.to>=todayISO()&&!ubTasks().some(t=>t.ubId===id))ubTask(it,r.to,3,'Đủ điều kiện: '+it.t);ubS=null;ubT='t';ubOpen=null;render();window.scrollTo(0,0);toast('Đã theo dõi');}
+  ubMemoSet(u.joins[u.joins.length-1],ubMemoAi(r.memo,it));ubLearn(it);ubSpread(u.joins[u.joins.length-1],ws);if(!u.star.includes(id))u.star.push(id);u.star=u.star.slice(-200);touch('ub');if(r.to&&r.to>=todayISO()&&!ubTasks().some(t=>t.ubId===id))ubTask(it,r.to,3,'Đủ điều kiện: '+it.t);ubS=null;ubT='t';ubOpen=null;render();window.scrollTo(0,0);toast('Đã theo dõi');}
 function ubPickTier(i){const n=$('ubfNm'),it=window.__ubIt,TL=window.__ubTL||[];if(!n||!it||n.dataset.manual)return;const x=ubSplit(ubShortTitle(it,TL[+i]||TL[0],window.__ubSel));n.value=x[1];if(x[0]&&$('ubfBr'))$('ubfBr').value=x[0];}
 async function ubJoinDlg(it,j,man,o){const X=o&&o.join?ubExtra(j,o.src,'the',0):null;const TL=ubTiers(it).filter(t=>ubWhen(it,t).k!=='end'||j),ti=j?Math.max(0,TL.findIndex(t=>t.get===j.rw0&&t.need===j.need0)):0;let T=TL[ti]||ubTiers(it)[0];if(!j)it=Object.assign({},it,{need:T.need||0,per:T.per||0,cnt:T.cnt||0});const all=spWallets().filter(w=>w.kind!=='cash'),fit=j?[]:ubCards(it),cs=fit.length?fit.concat(all.filter(w=>!fit.some(f=>f.id===w.id))):all,td=todayISO(),fr=j?j.from:it.reg||it.invite?(it.from>td?it.from:td):it.from||td,sel=j?j.w:cs[0]&&cs[0].id;
   if(!cs.length){toast('Chưa có thẻ nào trong app');return null;}
@@ -3818,7 +3819,7 @@ async function ubClick(a,b){const id=b.getAttribute('data-id'),bk=b.getAttribute
     toast('Đã bỏ qua. Chạm vào đây để hoàn tác.');ubUndo=id;const te=$('toast');te.classList.add('undo');clearTimeout(toast.t);toast.t=setTimeout(()=>{te.classList.remove('show','undo');ubUndo=null;},5000);break;}
   case'ub-unhide':u.hide=[];touch('ub');render();toast('Đã đưa các chương trình bỏ qua về danh sách');break;
   case'ub-join':{const it=ubFind(id);if(!it)break;ubTierOf=id;const r=await ubJoinDlg(it);if(!r)break;const dup=u.joins.some(x=>x.id===id),jid=dup?id+'~'+uid():id;const ws=r.ws;delete r.ws;
-    u.joins.push(Object.assign({id:jid,st:'g',jd:todayISO(),src:dup?id:undefined,b:it.b,kind:'the',t:it.t,rw:it.rw||'',url:it.url||'',pdfs:it.pdfs||[],sum:it.sum||'',body:String(it.body||'').slice(0,5000),v:it.v,steps:it.steps||[],excl:it.excl||[],cards:it.cards||[],notes:it.notes||[],net:it.net||'',invite:it.invite||0,ai:it.ai||'',at:it.at||'',pdf:it.pdf,addr:it.addr||'',cat:it.cat||'',per:it.per?1:0,xt:it.xt||[],ex:[],add:[]},r));ubMemoSet(u.joins[u.joins.length-1],r.memo||'');ubLearn(it);ubSpread(u.joins[u.joins.length-1],ws);touch('ub');if(r.to&&r.to>=todayISO()&&!ubTasks().some(t=>t.ubId===id))ubTask(it,r.to,3,'Đủ điều kiện: '+it.t);ubS=null;ubT='g';ubOpen=null;top();toast('Đã tham gia. Đã đặt nhắc trước hạn 3 ngày');break;}
+    u.joins.push(Object.assign({id:jid,st:'g',jd:todayISO(),src:dup?id:undefined,b:it.b,kind:'the',t:it.t,rw:it.rw||'',url:it.url||'',pdfs:it.pdfs||[],sum:it.sum||'',body:String(it.body||'').slice(0,5000),v:it.v,steps:it.steps||[],excl:it.excl||[],cards:it.cards||[],notes:it.notes||[],net:it.net||'',invite:it.invite||0,ai:it.ai||'',at:it.at||'',pdf:it.pdf,addr:it.addr||'',cat:it.cat||'',per:it.per?1:0,xt:it.xt||[],ex:[],add:[]},r));ubMemoSet(u.joins[u.joins.length-1],ubMemoAi(r.memo,it));ubLearn(it);ubSpread(u.joins[u.joins.length-1],ws);touch('ub');if(r.to&&r.to>=todayISO()&&!ubTasks().some(t=>t.ubId===id))ubTask(it,r.to,3,'Đủ điều kiện: '+it.t);ubS=null;ubT='g';ubOpen=null;top();toast('Đã tham gia. Đã đặt nhắc trước hạn 3 ngày');break;}
   case'ub-shut':{const k=b.getAttribute('data-v'),y=window.scrollY;ubShut[k]=ubShut[k]?0:1;render();window.scrollTo(0,y);break;}
   case'ub-unstar':{u.star=u.star.filter(x=>x!==id);touch('ub');render();toast('Đã bỏ theo dõi');break;}
   case'ub-spend':{/* + ở Theo dõi: chọn chi tiêu rồi mục tự sang Tham gia */
@@ -4892,7 +4893,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798856411';
+const APP_BUILD='1798857655';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
