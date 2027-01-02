@@ -1584,6 +1584,7 @@ main.ub{padding-bottom:170px!important}.ub.gr{padding-bottom:120px!important}
 .tmc>span{display:block;min-width:0}.tmc b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}.tmc input{margin-top:3px;flex:none;width:18px;height:18px;accent-color:var(--brand)}
 .tmc em{font-style:normal;font-weight:700;margin-right:4px}.tmc em.add{color:var(--in)}.tmc em.del{color:var(--card)}.tmc.info{background:var(--soft);border-color:transparent}
 .tmnote{display:block;margin-top:4px;white-space:pre-wrap;color:var(--ink)}
+.vbsug{display:flex;gap:6px;overflow-x:auto;padding:6px 2px 2px;scrollbar-width:none}.vbsug[hidden]{display:none}.vbs{flex:none;display:flex;align-items:center;gap:6px;border:0;background:var(--paper);box-shadow:var(--sh);border-radius:999px;padding:4px 10px 4px 4px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}.vbsm{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;overflow:hidden;background:var(--brand-t);color:#00695C;font-size:11px;font-weight:700}.vbsm img{width:100%;height:100%;object-fit:cover}
 </style>
 <div id="svLock" hidden></div>
 <div id="svSet" hidden></div>
@@ -1810,7 +1811,7 @@ const SVL=(()=>{
   <div class="db vcf">
     <div class="vgrp" id="vcGrp" role="group" aria-label="Nhóm"></div>
     <div class="vbox">
-      <div class="vtrow"><button type="button" class="vblogo" id="vcBlogo" data-act="vc-blogo" aria-label="Logo thương hiệu"></button><input class="vt vbr" id="vcBrand" placeholder="Thương hiệu" aria-label="Thương hiệu" autocomplete="off" maxlength="40"><input class="vt vct" id="vcTitle" placeholder="Nội dung, ví dụ: giảm 40K/159K" aria-label="Nội dung ưu đãi" autocomplete="off" maxlength="80"></div>
+      <div class="vtrow"><button type="button" class="vblogo" id="vcBlogo" data-vc="blogo" aria-label="Logo thương hiệu"></button><input class="vt vbr" id="vcBrand" placeholder="Thương hiệu" aria-label="Thương hiệu" autocomplete="off" maxlength="40"><input class="vt vct" id="vcTitle" placeholder="Nội dung, ví dụ: giảm 40K/159K" aria-label="Nội dung ưu đãi" autocomplete="off" maxlength="80"></div><div class="vbsug" id="vcBSug" hidden></div>
       <label class="vln"><span class="k">Hết hạn</span><input type="date" id="vcExp" aria-label="Ngày hết hạn"><i id="vcExpTxt"></i></label>
       <div class="vln"><span class="k">Mã</span><input id="vcCode" placeholder="Dán mã voucher" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Mã code"><button type="button" class="vtb" data-vc="paste" aria-label="Dán mã">Dán</button><button type="button" class="vtb" data-vc="copy" id="vcCopyIn" aria-label="Chép mã">Chép</button></div>
       <div class="vcdup" id="vcDupMsg" role="alert" hidden></div>
@@ -2517,6 +2518,15 @@ function vcGuessSplit(t){const sp=ubSplit(t);if(sp[0])return sp;const s=String(t
 function vcBrLogoKey(name){return ubBrI(ubBrK(String(name||'').trim()));}
 function vcBrMark(name,cls){const u=data.imgs[vcBrLogoKey(name)];if(okImg(u))return'<span class="'+cls+'"><img src="'+esc(u)+'" alt=""></span>';return'<span class="'+cls+'">'+esc((String(name||'').trim().charAt(0)||'?').toUpperCase())+'</span>';}
 function vcBlogoDraw(){const b=$('vcBlogo');if(b)b.innerHTML=vcBrMark($('vcBrand')?$('vcBrand').value:'','vblg');}
+function brandLibAdd(name){const s=data.settings;const L=Array.isArray(s.brandLib)?s.brandLib:[];if(L.some(x=>noAcc(x)===noAcc(name)))return;s.brandLib=L.concat([name]).sort((a,b)=>a.localeCompare(b,'vi'));touch('settings');}
+async function vcLogoPick(name){name=String(name||'').trim();if(!name){toast('Nhập tên thương hiệu trước');return;}const ik=vcBrLogoKey(name);brandLibAdd(name);
+  if(data.imgs[ik]){const r=await ask('Logo '+esc(name),'<p>Chọn ảnh mới, hoặc bỏ ảnh để dùng chữ cái đầu.</p><label class="ubck"><input type="checkbox" id="ubRm"> Bỏ ảnh</label>','Tiếp');if(r==null)return;if($('ubRm').checked){delete data.imgs[ik];touch('img-'+ik);vcBlogoDraw();render();return;}}
+  ubFile('image/*',async f=>{try{const s=await ubShrink(f,160,0,.86);if(!okImg(s))throw 0;data.imgs[ik]=s;touch('img-'+ik);vcBlogoDraw();render();toast('Đã lưu logo');}catch(e){toast('Không đọc được ảnh này');}});}
+function vcBSugNames(){const M={};const add=n=>{n=String(n||'').trim();if(n&&!M[noAcc(n)])M[noAcc(n)]=n;};(Array.isArray(data.settings.brandLib)?data.settings.brandLib:[]).forEach(add);data.vc.forEach(v=>{const b=ubSplit(v.title)[0];if(b)add(b);});try{ubBrNames().forEach(add);}catch(e){}return Object.values(M);}
+function vcBSugDraw(){const box=$('vcBSug');if(!box)return;const raw=$('vcBrand').value.trim(),q=noAcc(raw);if(!q){box.hidden=true;box.innerHTML='';return;}const L=vcBSugNames().filter(n=>noAcc(n).includes(q)&&noAcc(n)!==q).sort((a,b)=>((noAcc(a).startsWith(q)?0:1)-(noAcc(b).startsWith(q)?0:1))||a.localeCompare(b,'vi')).slice(0,6);box.hidden=!L.length;box.innerHTML=L.map(n=>'<button type="button" class="vbs" data-vc="bsug" data-v="'+esc(n)+'">'+vcBrMark(n,'vbsm')+'<span>'+esc(n)+'</span></button>').join('');}
+let vcLPT=0,vcLPF=false;
+document.addEventListener('pointerdown',e=>{const f=e.target.closest&&e.target.closest('.vfo');if(!f)return;vcLPF=false;clearTimeout(vcLPT);const nm=f.getAttribute('data-b')||'';vcLPT=setTimeout(()=>{vcLPF=true;vcLogoPick(nm);},480);},{passive:true});
+['pointerup','pointercancel','pointerleave','pointermove'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(vcLPT),{capture:true,passive:true}));
 function vcBKey(g,b){return g+'|'+noAcc(b).replace(/[^a-z0-9]/g,'');}
 function vcGid(v){const g=v&&v.g;return g&&vcGroups().find(x=>x.id===g)?g:'o';}
 function vcGrp(id){const G=vcGroups();return G.find(x=>x.id===id)||G.find(x=>x.id==='o');}
@@ -2552,7 +2562,7 @@ function renderVc(){if(!vcGroups().find(g=>g.id===vcF))vcF='all';
     BR.forEach(x=>x.A.sort(vcBy));BR.sort((a,b)=>vcBy(a.A[0],b.A[0]));
     h+='<div class="vfg">';
     BR.forEach(x=>{const o=!!vcBOpen[x.k],w=x.A.filter(v=>vcLevel(v)>=2).length,nm=x.b.charAt(0).toUpperCase()+x.b.slice(1);
-      h+='<button type="button" class="vfo'+(o?' on':'')+'" data-act="vc-bopen" data-k="'+esc(x.k)+'" aria-expanded="'+o+'">'+vcBrMark(x.b,'vfl')+'<span class="vfn">'+esc(nm)+'</span><small>'+x.A.length+' mã'+(w?'<b class="wrn"> · '+w+' hạn</b>':'')+'</small>'+(w?'<em class="vfw">'+w+'</em>':'')+'<em class="vfc">'+x.A.length+'</em></button>'+(o?'<div class="grp4 vcl vfp">'+x.A.map(vcRow).join('')+'</div>':'');});h+='</div>';});
+      h+='<button type="button" class="vfo'+(o?' on':'')+'" data-act="vc-bopen" data-b="'+esc(x.b)+'" data-k="'+esc(x.k)+'" aria-expanded="'+o+'">'+vcBrMark(x.b,'vfl')+'<span class="vfn">'+esc(nm)+'</span><small>'+x.A.length+' mã'+(w?'<b class="wrn"> · '+w+' hạn</b>':'')+'</small>'+(w?'<em class="vfw">'+w+'</em>':'')+'<em class="vfc">'+x.A.length+'</em></button>'+(o?'<div class="grp4 vcl vfp">'+x.A.map(vcRow).join('')+'</div>':'');});h+='</div>';});
   else{const G=[];const get=(k,lb,c)=>{let x=G.find(y=>y.k===k);if(!x){x={k,lb,c,A:[]};G.push(x);}return x;};
     open.forEach(v=>{const n=vcDays(v);if(n===null)get('zz','Không có hạn','').A.push(v);else if(n<=7)get('a1','7 ngày tới','r').A.push(v);else{const d=dOf(v.exp);get('m'+v.exp.slice(0,7),'Tháng '+(d.getMonth()+1)+'/'+d.getFullYear(),'').A.push(v);}});
     G.sort((a,b)=>a.k==='zz'?1:b.k==='zz'?-1:a.k<b.k?-1:1).forEach(g=>{h+=blk('<div class="mh4'+(g.c?' '+g.c:'')+'"><span>'+g.lb+'</span></div>',g.A);});}
@@ -2585,7 +2595,7 @@ function vcSuggest(){
   if(!best){vcGroups().forEach(g=>{const gn=vcNorm(g.n);let h=0;Object.keys(VC_HINT).forEach(k=>{const H=VC_HINT[k];if(H.name.some(w=>gn.indexOf(w)>=0)&&H.title.some(w=>t.indexOf(w)>=0))h+=2;});if(h>bs){bs=h;best=g.id;}});}
   document.querySelectorAll('#vcGrp button').forEach(b=>b.classList.toggle('sugg',b.getAttribute('data-g')===best&&best!==vcS.g));
 }
-$('vcTitle').addEventListener('input',()=>vcSuggest());$('vcBrand').addEventListener('input',()=>{vcBlogoDraw();vcSuggest();});
+$('vcTitle').addEventListener('input',()=>vcSuggest());$('vcBrand').addEventListener('input',()=>{vcBlogoDraw();vcBSugDraw();vcSuggest();});$('vcBSug').addEventListener('pointerdown',e=>e.preventDefault());$('vcBrand').addEventListener('blur',()=>setTimeout(()=>{const b=$('vcBSug');if(b)b.hidden=true;},250));
 /* Cảnh báo mã trùng: mã giống (bỏ khoảng trắng, không phân biệt hoa thường) với voucher khác còn hiệu lực. Chỉ cảnh báo, vẫn cho lưu. */
 const vcCodeKey=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 function vcDupCheck(){const M=$('vcDupMsg');if(!M)return;const k=vcCodeKey($('vcCode').value);if(!k){M.hidden=true;return;}
@@ -3095,10 +3105,9 @@ app.addEventListener('click',async e=>{
     if(await ask('Xóa mã','<p>Xóa <b>'+esc(v.title||'mã này')+'</b>?</p>','Xóa',true)){vcDropImgs(v.id);data.vc=data.vc.filter(x=>x.id!==v.id);touch('vc');render();toast('Đã xóa');}break;}
   case'vc-copy':vcCopy(b.getAttribute('data-id'));break;
   case'vc-showused':vcShowUsed=!vcShowUsed;render();break;
-  case'vc-blogo':{const name=$('vcBrand').value.trim();if(!name){toast('Nhập tên thương hiệu trước');break;}const ik=vcBrLogoKey(name);
-    if(data.imgs[ik]){const r=await ask('Logo thương hiệu','<p>Chọn ảnh mới, hoặc bỏ ảnh để dùng chữ cái đầu.</p><label class="ubck"><input type="checkbox" id="ubRm"> Bỏ ảnh</label>','Tiếp');if(r==null)break;if($('ubRm').checked){delete data.imgs[ik];touch('img-'+ik);vcBlogoDraw();render();break;}}
-    ubFile('image/*',async f=>{try{const s=await ubShrink(f,160,0,.86);if(!okImg(s))throw 0;data.imgs[ik]=s;touch('img-'+ik);vcBlogoDraw();render();toast('Đã lưu logo');}catch(e){toast('Không đọc được ảnh này');}});break;}
-  case'vc-bopen':{const k=b.getAttribute('data-k');vcBOpen[k]=!vcBOpen[k];render();break;}
+  case'vc-blogo':vcLogoPick($('vcBrand').value.trim());break;
+  case'vc-bsug':{$('vcBrand').value=b.getAttribute('data-v')||'';vcBlogoDraw();vcBSugDraw();break;}
+  case'vc-bopen':{if(vcLPF){vcLPF=false;break;}const k=b.getAttribute('data-k');vcBOpen[k]=!vcBOpen[k];render();break;}
   case'vc-gmore':{const k=b.getAttribute('data-g');vcGOpen[k]=!vcGOpen[k];render();break;}
   case'td-reuse':reuseTask(b.getAttribute('data-id'));break;
   case'td-star':{const f=findTask(b.getAttribute('data-id'));if(f){f.t.star=!f.t.star;touchList(f.l);render();}break;}
@@ -3403,7 +3412,7 @@ function ubBrOf(j){const b=ubSplit(j.t)[0]||(j.src&&j.b==='vna'?'Vietnam Airline
 const ubBrK=n=>{let k=noAcc(n).replace(/[^a-z0-9]/g,'');if(k==='vnairlines'||k==='vna')k='vietnamairlines';return k;};
 /* khóa ảnh logo thương hiệu: img-ubr + mã băm, hợp với KEY_RE của máy chủ */
 const ubBrI=k=>{let h=5381;for(const c of k)h=(h*33^c.charCodeAt(0))>>>0;return'ubr'+h.toString(36);};
-function ubBrNames(){const M={};ubData().joins.concat(ubStarred()).forEach(j=>{const b=ubBrOf(j);if(b&&!M[ubBrK(b)])M[ubBrK(b)]=b;});return Object.values(M).sort((a,b)=>a.localeCompare(b,'vi'));}
+function ubBrNames(){const M={};ubData().joins.concat(ubStarred()).forEach(j=>{const b=ubBrOf(j);if(b&&!M[ubBrK(b)])M[ubBrK(b)]=b;});(Array.isArray(data.settings.brandLib)?data.settings.brandLib:[]).forEach(b=>{if(b&&!M[ubBrK(b)])M[ubBrK(b)]=b;});return Object.values(M).sort((a,b)=>a.localeCompare(b,'vi'));}
 function ubNmF(t,guess,ph){const[a,b]=ubSplit(t);return'<div class="two brn">'+ubF('Thương hiệu','<input id="ubfBr" maxlength="40" list="ubBrL" autocomplete="off" oninput="document.getElementById(\'ubfNm\').dataset.manual=1" value="'+esc(a||guess||'')+'" placeholder="Aeon Mall">')+ubF('Chương trình','<input id="ubfNm" maxlength="100" oninput="this.dataset.manual=1" value="'+esc(b)+'" placeholder="'+ph+'">')+'</div><datalist id="ubBrL">'+ubBrNames().map(n=>'<option value="'+esc(n)+'">').join('')+'</datalist>';}
 const ubNmV=d=>ubJoinNm(ubV('ubfBr'),ubV('ubfNm')||d);
 function ubShortTitle(it,T,wid){const get=T.max?ubMo(T.max):String(T.get||it.rw||''),w=spWallet(wid),m=String(it.t||'').match(/(?:tại|ở)\s+(.+?)(?=\s+(?:cùng|với|bằng|khi|dành|cho|qua)\s|[,:|(–-]|$)/i),place=((it.kw||[])[0]||(m&&m[1])||'').trim();
@@ -3948,6 +3957,8 @@ $('vcFile').addEventListener('change',async e=>{const fs=[...e.target.files];e.t
   if(used.length)vcAiRead(used);});
 $('vcOv').addEventListener('click',async e=>{if(e.target===$('vcOv'))return vcClose();const b=e.target.closest('[data-vc]');if(!b)return;const a=b.getAttribute('data-vc');
   if(a==='close')vcClose();
+  else if(a==='blogo')await vcLogoPick($('vcBrand').value.trim());
+  else if(a==='bsug'){$('vcBrand').value=b.getAttribute('data-v')||'';vcBlogoDraw();vcBSugDraw();}
   else if(a==='grp'){vcS.g=b.getAttribute('data-g');vcS.manual=true;vcSync();}
   else if(a==='save'){if(vcSave()){vcClose();render();}}
   else if(a==='used'){if(!vcSave())return;const id=vcCur;vcClose();vcToggleUsed(id);}
@@ -4881,7 +4892,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798854212';
+const APP_BUILD='1798856411';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
