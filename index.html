@@ -1486,6 +1486,18 @@ main.ub{padding-bottom:170px!important}.ub.gr{padding-bottom:120px!important}
 .ubbg.sF .w{margin-bottom:4px}.ubbg.sF em{position:absolute;top:-8px;right:-8px;min-width:28px;height:28px;border-radius:14px;background:#C62828;color:#fff;border:2.5px solid #fff;font:700 14px/23px Inter,sans-serif;font-style:normal;padding:0 6px;box-sizing:border-box}
 .ubbg.sG .ubbl{margin-bottom:4px}.ubbg.sG .num{font-size:12px;color:#00695C;background:#E6F3F0;border-radius:10px;padding:2px 9px;margin:1px 0}.ubbg.sG strong{font-size:14px;font-weight:800}
 .ubbg.sH .w{margin-bottom:12px}.ubbg.sH em{position:absolute;left:50%;transform:translateX(-50%);bottom:-9px;white-space:nowrap;border-radius:11px;background:#00796B;color:#fff;border:2px solid #fff;font:700 12px/18px Inter,sans-serif;font-style:normal;padding:0 9px}
+.vfg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row dense;gap:8px;margin:6px 0}
+.vfo{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;border:0;font:inherit;color:var(--ink);cursor:pointer;text-align:center}
+.vfo .vfn{max-width:100%;font-size:12.5px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vfo small{font-size:11.5px;color:var(--ink3);font-weight:500}.vfo b.wrn{color:#D64545;font-weight:700}
+.vfo em{font-style:normal;position:absolute;display:none;min-width:19px;height:19px;border-radius:10px;font-size:11px;font-weight:700;line-height:19px;padding:0 5px}
+.vfp{grid-column:1/-1}.todo.vc4 .vfo .vfn{color:#14201F}.todo.vc4 .vfg .vfp{border-radius:14px;overflow:hidden;margin:0}
+.vfl img{width:100%;height:100%;object-fit:cover}
+.vfl{flex:none;display:grid;place-items:center;overflow:hidden;background:var(--brand-t);color:#00695C;font-weight:700}
+.vfg{gap:10px 8px;margin:8px 0 12px}.vfo{background:none;padding:0}
+.vfl{width:74px;height:74px;border-radius:20px;font-size:28px;background:var(--paper);box-shadow:var(--sh);margin-bottom:3px}
+.vfo small{display:none}.vfo .vfc{display:block;top:-5px;right:calc(50% - 44px);background:#5F6F6C;color:#fff;border:2px solid #F2F4F3;line-height:15px}
+.vfo:has(.vfw) .vfc{background:#D64545}.vfo.on .vfl{outline:2.5px solid #00897B}
 </style>
 </head>
 <body>
@@ -2538,8 +2550,9 @@ function renderVc(){if(!vcGroups().find(g=>g.id===vcF))vcF='all';
     h+='<div class="mhg"><i>'+esc(g.ic)+'</i>'+esc(g.n)+'<small>'+A.length+' mã'+(warn?' <b class="wrn">('+warn+' đến hạn)</b>':'')+'</small></div>';
     const BR=[];A.forEach(v=>{const b=vcBrandOf(v),k=vcBKey(g.id,b);let x=BR.find(y=>y.k===k);if(!x){x={k,b,A:[]};BR.push(x);}x.A.push(v);});
     BR.forEach(x=>x.A.sort(vcBy));BR.sort((a,b)=>vcBy(a.A[0],b.A[0]));
+    h+='<div class="vfg">';
     BR.forEach(x=>{const o=!!vcBOpen[x.k],w=x.A.filter(v=>vcLevel(v)>=2).length,nm=x.b.charAt(0).toUpperCase()+x.b.slice(1);
-      h+='<div class="vbwrap"><button type="button" class="vbrand'+(o?' on':'')+'" data-act="vc-bopen" data-k="'+esc(x.k)+'" aria-expanded="'+o+'">'+vcBrMark(x.b,'vbmk')+'<span class="vbn">'+esc(nm)+'</span><small>'+x.A.length+' mã'+(w?' · <b class="wrn">'+w+' đến hạn</b>':'')+'</small><span aria-hidden="true">'+(o?'▴':'▾')+'</span></button>'+(o?'<div class="grp4 vcl">'+x.A.map(vcRow).join('')+'</div>':'')+'</div>';});});
+      h+='<button type="button" class="vfo'+(o?' on':'')+'" data-act="vc-bopen" data-k="'+esc(x.k)+'" aria-expanded="'+o+'">'+vcBrMark(x.b,'vfl')+'<span class="vfn">'+esc(nm)+'</span><small>'+x.A.length+' mã'+(w?'<b class="wrn"> · '+w+' hạn</b>':'')+'</small>'+(w?'<em class="vfw">'+w+'</em>':'')+'<em class="vfc">'+x.A.length+'</em></button>'+(o?'<div class="grp4 vcl vfp">'+x.A.map(vcRow).join('')+'</div>':'');});h+='</div>';});
   else{const G=[];const get=(k,lb,c)=>{let x=G.find(y=>y.k===k);if(!x){x={k,lb,c,A:[]};G.push(x);}return x;};
     open.forEach(v=>{const n=vcDays(v);if(n===null)get('zz','Không có hạn','').A.push(v);else if(n<=7)get('a1','7 ngày tới','r').A.push(v);else{const d=dOf(v.exp);get('m'+v.exp.slice(0,7),'Tháng '+(d.getMonth()+1)+'/'+d.getFullYear(),'').A.push(v);}});
     G.sort((a,b)=>a.k==='zz'?1:b.k==='zz'?-1:a.k<b.k?-1:1).forEach(g=>{h+=blk('<div class="mh4'+(g.c?' '+g.c:'')+'"><span>'+g.lb+'</span></div>',g.A);});}
@@ -4868,7 +4881,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798828740';
+const APP_BUILD='1798854212';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
