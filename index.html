@@ -1585,6 +1585,7 @@ main.ub{padding-bottom:170px!important}.ub.gr{padding-bottom:120px!important}
 .tmc em{font-style:normal;font-weight:700;margin-right:4px}.tmc em.add{color:var(--in)}.tmc em.del{color:var(--card)}.tmc.info{background:var(--soft);border-color:transparent}
 .tmnote{display:block;margin-top:4px;white-space:pre-wrap;color:var(--ink)}
 .vbsug{display:flex;gap:6px;overflow-x:auto;padding:6px 2px 2px;scrollbar-width:none}.vbsug[hidden]{display:none}.vbs{flex:none;display:flex;align-items:center;gap:6px;border:0;background:var(--paper);box-shadow:var(--sh);border-radius:999px;padding:4px 10px 4px 4px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}.vbsm{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;overflow:hidden;background:var(--brand-t);color:#00695C;font-size:11px;font-weight:700}.vbsm img{width:100%;height:100%;object-fit:cover}
+.vfo,.vbrand{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 </style>
 <div id="svLock" hidden></div>
 <div id="svSet" hidden></div>
@@ -2516,17 +2517,20 @@ function vcGroups(){const S=Array.isArray(data.settings.vcGroups)?data.settings.
 function vcBrandOf(v){const b=ubSplit(v.title)[0];if(b)return b;const m=String(v.title||'').trim().match(/^(.*?)\s+(?:giảm|giam|tặng|tang|mua|hoàn|hoan|miễn|mien|free|\d)/i);const r=m&&m[1].trim();return r?r:'Khác';}
 function vcGuessSplit(t){const sp=ubSplit(t);if(sp[0])return sp;const s=String(t||'').trim();const m=s.match(/^(.*?)\s+(?=(?:giảm|giam|tặng|tang|mua|hoàn|hoan|miễn|mien|free))/i);if(m&&m[1].trim()&&m[1].trim().length<=40)return[m[1].trim(),s.slice(m[0].length).trim()];return['',s];}
 function vcBrLogoKey(name){return ubBrI(ubBrK(String(name||'').trim()));}
-function vcBrMark(name,cls){const u=data.imgs[vcBrLogoKey(name)];if(okImg(u))return'<span class="'+cls+'"><img src="'+esc(u)+'" alt=""></span>';return'<span class="'+cls+'">'+esc((String(name||'').trim().charAt(0)||'?').toUpperCase())+'</span>';}
+function vcBrMark(name,cls){const n=String(name||'').trim();const u=data.imgs[vcBrLogoKey(n)];if(okImg(u))return'<span class="'+cls+'"><img src="'+esc(u)+'" alt=""></span>';const w=n.split(/\s+/).filter(Boolean);const ab=(w.length>1?(w[0][0]+w[1][0]):(w[0]||'?').slice(0,2)).toUpperCase();let h=0;for(const c of (noAcc(n)||'?'))h=(h*31+c.charCodeAt(0))>>>0;const hue=h%360;return'<span class="'+cls+' vfab" style="background:hsl('+hue+',60%,86%);color:hsl('+hue+',65%,26%)">'+esc(ab)+'</span>';}
 function vcBlogoDraw(){const b=$('vcBlogo');if(b)b.innerHTML=vcBrMark($('vcBrand')?$('vcBrand').value:'','vblg');}
 function brandLibAdd(name){const s=data.settings;const L=Array.isArray(s.brandLib)?s.brandLib:[];if(L.some(x=>noAcc(x)===noAcc(name)))return;s.brandLib=L.concat([name]).sort((a,b)=>a.localeCompare(b,'vi'));touch('settings');}
-async function vcLogoPick(name){name=String(name||'').trim();if(!name){toast('Nhập tên thương hiệu trước');return;}const ik=vcBrLogoKey(name);brandLibAdd(name);
+async function vcLogoPick(name,hold){name=String(name||'').trim();if(!name){toast('Nhập tên thương hiệu trước');return;}const ik=vcBrLogoKey(name);brandLibAdd(name);
   if(data.imgs[ik]){const r=await ask('Logo '+esc(name),'<p>Chọn ảnh mới, hoặc bỏ ảnh để dùng chữ cái đầu.</p><label class="ubck"><input type="checkbox" id="ubRm"> Bỏ ảnh</label>','Tiếp');if(r==null)return;if($('ubRm').checked){delete data.imgs[ik];touch('img-'+ik);vcBlogoDraw();render();return;}}
+  if(!data.imgs[ik]&&hold){const r=await ask('Logo '+esc(name),'<p>Thêm logo cho thương hiệu này.</p>','Chọn ảnh');if(r==null)return;}
   ubFile('image/*',async f=>{try{const s=await ubShrink(f,160,0,.86);if(!okImg(s))throw 0;data.imgs[ik]=s;touch('img-'+ik);vcBlogoDraw();render();toast('Đã lưu logo');}catch(e){toast('Không đọc được ảnh này');}});}
 function vcBSugNames(){const M={};const add=n=>{n=String(n||'').trim();if(n&&!M[noAcc(n)])M[noAcc(n)]=n;};(Array.isArray(data.settings.brandLib)?data.settings.brandLib:[]).forEach(add);data.vc.forEach(v=>{const b=ubSplit(v.title)[0];if(b)add(b);});try{ubBrNames().forEach(add);}catch(e){}return Object.values(M);}
 function vcBSugDraw(){const box=$('vcBSug');if(!box)return;const raw=$('vcBrand').value.trim(),q=noAcc(raw);if(!q){box.hidden=true;box.innerHTML='';return;}const L=vcBSugNames().filter(n=>noAcc(n).includes(q)&&noAcc(n)!==q).sort((a,b)=>((noAcc(a).startsWith(q)?0:1)-(noAcc(b).startsWith(q)?0:1))||a.localeCompare(b,'vi')).slice(0,6);box.hidden=!L.length;box.innerHTML=L.map(n=>'<button type="button" class="vbs" data-vc="bsug" data-v="'+esc(n)+'">'+vcBrMark(n,'vbsm')+'<span>'+esc(n)+'</span></button>').join('');}
-let vcLPT=0,vcLPF=false;
-document.addEventListener('pointerdown',e=>{const f=e.target.closest&&e.target.closest('.vfo');if(!f)return;vcLPF=false;clearTimeout(vcLPT);const nm=f.getAttribute('data-b')||'';vcLPT=setTimeout(()=>{vcLPF=true;vcLogoPick(nm);},480);},{passive:true});
-['pointerup','pointercancel','pointerleave','pointermove'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(vcLPT),{capture:true,passive:true}));
+let vcLPT=0,vcLPF=false,vcLPX=0,vcLPY=0;
+document.addEventListener('pointerdown',e=>{const f=e.target.closest&&e.target.closest('.vfo');if(!f)return;vcLPF=false;clearTimeout(vcLPT);const nm=f.getAttribute('data-b')||'';vcLPX=e.clientX;vcLPY=e.clientY;vcLPT=setTimeout(()=>{vcLPF=true;vcLogoPick(nm,true);},450);},{passive:true});
+document.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-vcLPX)+Math.abs(e.clientY-vcLPY)>12)clearTimeout(vcLPT);},{capture:true,passive:true});
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.vfo'))e.preventDefault();});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(vcLPT),{capture:true,passive:true}));
 function vcBKey(g,b){return g+'|'+noAcc(b).replace(/[^a-z0-9]/g,'');}
 function vcGid(v){const g=v&&v.g;return g&&vcGroups().find(x=>x.id===g)?g:'o';}
 function vcGrp(id){const G=vcGroups();return G.find(x=>x.id===id)||G.find(x=>x.id==='o');}
@@ -4893,7 +4897,7 @@ $('toast').addEventListener('click',()=>{if(!spUndo)return;const t=spUndo;spUndo
     s0.row._sw=Date.now();});
 })();
 /* Tự cập nhật bản mới trên trang GitHub (iPhone hay giữ bản cũ trong bộ nhớ đệm) */
-const APP_BUILD='1798857655';
+const APP_BUILD='1798858163';
 (()=>{if(!WEB||APP_BUILD==='dev')return;const base=location.pathname.replace(/[^/]*$/,'');let busy=false;
   /* lưu app trên máy: mở ngay cả khi mạng yếu hoặc mất mạng (sw.js do build-repo.py tạo) */
   if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register(base+'sw.js').catch(()=>{});});
